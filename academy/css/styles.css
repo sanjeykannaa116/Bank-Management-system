@@ -122,3 +122,8 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px
 .mcq label { display: block; padding: 2px 0; }
 .mcq label.correct { color: var(--done); font-weight: 600; }
 @media (max-width: 800px) { .runner { grid-template-columns: 1fr; } }
+.tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+.tab { border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 4px 12px; border-radius: 6px; cursor: pointer; }
+.tab.active { background: var(--accent, #2563eb); color: #fff; }
+.editors, .editors textarea { min-width: 0; }
+.editors textarea[hidden] { display: none; }

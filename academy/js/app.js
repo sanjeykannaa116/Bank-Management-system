@@ -102,11 +102,30 @@ function searchPage(q) {
 
 // ---------- Lessons ----------
 // Reusable live code runner: editor + sandboxed preview (scripts disabled).
-function runner(key, code) {
-  return `<div class="runner">
-    <textarea data-runner="${key}" spellcheck="false" aria-label="Code editor">${esc(code)}</textarea>
-    <iframe sandbox="" title="Preview" data-preview="${key}" srcdoc="${esc(code)}"></iframe>
+// Pass css (a string) to add a CSS tab; the preview combines HTML + <style>.
+const combine = (html, css) => css == null ? html : `${html}\n<style>${css}</style>`;
+function runner(key, code, css) {
+  const tabs = css == null ? "" : `<div class="tabs"><button class="tab active" data-tab="html" data-key="${key}">HTML</button><button class="tab" data-tab="css" data-key="${key}">CSS</button></div>`;
+  return `${tabs}<div class="runner">
+    <div class="editors"><textarea data-runner="${key}" spellcheck="false" aria-label="HTML editor">${esc(code)}</textarea>
+    ${css == null ? "" : `<textarea data-css="${key}" spellcheck="false" aria-label="CSS editor" hidden>${esc(css)}</textarea>`}</div>
+    <iframe sandbox="" title="Preview" data-preview="${key}" srcdoc="${esc(combine(code, css))}"></iframe>
   </div>`;
+}
+const runnerCode = key => {
+  const h = content.querySelector(`[data-runner="${key}"]`).value, c = content.querySelector(`[data-css="${key}"]`);
+  return combine(h, c ? c.value : null);
+};
+// CSS checks need computed styles: render in a hidden same-origin iframe (scripts still disabled).
+function renderHidden(code, width = 1000) {
+  return new Promise(resolve => {
+    const f = document.createElement("iframe");
+    f.setAttribute("sandbox", "allow-same-origin");
+    f.style.cssText = `position:absolute;left:-9999px;top:0;width:${width}px;height:600px;border:0`;
+    f.onload = () => { resolve({ doc: f.contentDocument, win: f.contentWindow }); setTimeout(() => f.remove(), 0); };
+    f.srcdoc = code;
+    document.body.appendChild(f);
+  });
 }
 const exId = (topic, ch) => `ex:${topic}:${ch}`;
 const parseHTML = code => new DOMParser().parseFromString(code, "text/html");
@@ -122,7 +141,7 @@ function lessonPage(topic) {
       <h4>Syntax</h4><pre><code>${esc(c.syntax)}</code></pre>
       <h4>Real-world example</h4><p>${esc(c.realWorld)}</p>
       <h4>Exercise</h4><p>${esc(c.exercise.task)}</p>
-      ${runner(c.id, c.exercise.starter)}
+      ${runner(c.id, c.exercise.starter, c.exercise.css)}
       <p><button class="btn" data-check="${c.id}">Check answer</button> <span class="result" id="res-${c.id}"></span></p>
     </section>`;
   }).join("");
@@ -139,12 +158,12 @@ function lessonPage(topic) {
       <p><button class="btn" id="quizBtn">Submit quiz</button> <span class="result" id="quizRes"></span></p></section>
     <section class="card chapter"><h3>${esc(a.title)}</h3><p>${esc(a.brief)}</p>
       <ul>${a.requirements.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-      <p class="muted">Build it in the editor below; the preview updates as you type.</p>${runner("assignment", "")}</section>`;
+      <p class="muted">Build it in the editor below; the preview updates as you type.</p>${runner("assignment", a.starter || "", a.css)}</section>`;
 }
 
 function playgroundPage() {
-  return `<h2>Coding Playground</h2><p class="muted">Write HTML and see it rendered live. Scripts are disabled in the preview.</p>
-    ${runner("play", "<h1>Hello</h1>\n<p>Edit me!</p>")}`;
+  return `<h2>Coding Playground</h2><p class="muted">Write HTML and CSS and see it rendered live. Scripts are disabled in the preview.</p>
+    ${runner("play", "<h1>Hello</h1>\n<p>Edit me!</p>", "h1 { color: teal; }")}`;
 }
 
 // Topic is completed only when every exercise passes and the quiz score is at least 80%.
@@ -160,12 +179,18 @@ const currentLesson = () => location.hash.startsWith("#lesson/") ? location.hash
 
 let previewTimer;
 content.addEventListener("input", e => {
-  const key = e.target.dataset.runner;
+  const key = e.target.dataset.runner || e.target.dataset.css;
   if (!key) return;
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { content.querySelector(`[data-preview="${key}"]`).srcdoc = e.target.value; }, 250);
+  previewTimer = setTimeout(() => { content.querySelector(`[data-preview="${key}"]`).srcdoc = runnerCode(key); }, 250);
 });
-content.addEventListener("click", e => {
+content.addEventListener("click", async e => {
+  if (e.target.dataset.tab) {
+    const k = e.target.dataset.key, isCss = e.target.dataset.tab === "css";
+    content.querySelector(`[data-runner="${k}"]`).hidden = isCss;
+    content.querySelector(`[data-css="${k}"]`).hidden = !isCss;
+    e.target.parentElement.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === e.target));
+  }
   const topic = currentLesson();
   if (e.target.dataset.jump) { e.preventDefault(); document.getElementById(e.target.dataset.jump).scrollIntoView({ behavior: "smooth" }); }
   if (!topic) return;
@@ -173,9 +198,12 @@ content.addEventListener("click", e => {
   const chId = e.target.dataset.check;
   if (chId) {
     const ch = L.chapters.find(c => c.id === chId);
-    const code = content.querySelector(`[data-runner="${chId}"]`).value;
+    const code = runnerCode(chId);
     let ok = false;
-    try { ok = !!ch.exercise.check(parseHTML(code)); } catch (err) { ok = false; }
+    try {
+      if (ch.exercise.css == null) ok = !!ch.exercise.check(parseHTML(code));
+      else { const r = await renderHidden(code, ch.exercise.width); ok = !!ch.exercise.check(r.doc, r.win); }
+    } catch (err) { ok = false; }
     if (ok) Progress.toggle(exId(topic, chId), true);
     const res = $("#res-" + chId);
     res.textContent = ok ? "✔ Correct! Exercise passed." : "✘ Not yet — re-read the task and try again.";
