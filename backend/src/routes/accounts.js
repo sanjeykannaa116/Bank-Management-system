@@ -1,0 +1,60 @@
+'use strict';
+
+const router = require('express').Router();
+const crypto = require('node:crypto');
+const { z } = require('zod');
+const { Account, Transaction } = require('../models');
+const { authenticate } = require('../middleware/auth');
+const { validate } = require('../middleware/validate');
+const { execute } = require('../services/transactions');
+const { formatAmount } = require('../utils/money');
+const { AppError } = require('../utils/errors');
+
+router.use(authenticate);
+
+const view = (a) => ({ number: a.number, type: a.type, status: a.status, balance: formatAmount(a.balance) });
+
+router.get('/', async (req, res, next) => {
+  try { res.json((await Account.find({ owner: req.user.id })).map(view)); } catch (e) { next(e); }
+});
+
+router.post('/', validate(z.object({ type: z.enum(['SAVINGS', 'CURRENT']) })), async (req, res, next) => {
+  try {
+    const number = `50${crypto.randomInt(1e9, 1e10)}`;
+    const minimumBalance = req.body.type === 'SAVINGS' ? '100000' : '1000000'; // ₹1,000 / ₹10,000
+    res.status(201).json(view(await Account.create({ number, owner: req.user.id, type: req.body.type, minimumBalance })));
+  } catch (e) { next(e); }
+});
+
+const amount = z.string().regex(/^\d{1,15}(\.\d{1,2})?$/, 'amount must be a decimal string, e.g. "1500.00"');
+const acct = z.string().regex(/^\d{12}$/);
+
+router.post('/transactions', validate(z.object({
+  type: z.enum(['DEPOSIT', 'WITHDRAWAL', 'TRANSFER']),
+  amount,
+  fromAccount: acct.optional(),
+  toAccount: acct.optional(),
+})), async (req, res, next) => {
+  try {
+    const idempotencyKey = req.get('Idempotency-Key');
+    if (!idempotencyKey || idempotencyKey.length > 64) throw new AppError(400, 'IDEMPOTENCY_KEY_REQUIRED', 'Idempotency-Key header required');
+    const txn = await execute({ ...req.body, user: req.user, idempotencyKey, ip: req.ip });
+    res.status(201).json({ reference: txn.reference, type: txn.type, amount: formatAmount(txn.amount), createdAt: txn.createdAt });
+  } catch (e) { next(e); }
+});
+
+router.get('/:number/transactions', async (req, res, next) => {
+  try {
+    const account = await Account.findOne({ number: String(req.params.number) });
+    if (!account || (req.user.role === 'CUSTOMER' && String(account.owner) !== req.user.id)) throw new AppError(404, 'NOT_FOUND', 'Account not found');
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const txns = await Transaction.find({ 'postings.account': account.number })
+      .sort({ createdAt: -1 }).skip((page - 1) * 20).limit(20);
+    res.json(txns.map((t) => {
+      const p = t.postings.find((x) => x.account === account.number);
+      return { reference: t.reference, type: t.type, side: p.side, amount: formatAmount(p.amount), createdAt: t.createdAt };
+    }));
+  } catch (e) { next(e); }
+});
+
+module.exports = router;

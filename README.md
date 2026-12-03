@@ -1,1 +1,38 @@
-# Bank-Management-system
+# Bank Management System
+
+A banking application built step by step: Node.js/Express API, MongoDB (Mongoose), and later a React + Tailwind frontend.
+
+> Learning/portfolio project. It is **not** production-certified or compliant with banking regulations.
+
+## Quick start (backend)
+
+```bash
+docker compose up -d          # MongoDB replica set (needed for atomic transactions)
+cd backend
+cp .env.example .env          # then set JWT_SECRET
+npm install
+npm test
+npm run dev
+```
+
+## API (so far)
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` | – | Create customer (bcrypt-hashed password) |
+| POST | `/api/auth/login` | – | Get JWT; locks for 15 min after 5 failures |
+| GET | `/api/accounts` | JWT | List my accounts |
+| POST | `/api/accounts` | JWT | Open SAVINGS or CURRENT account |
+| POST | `/api/accounts/transactions` | JWT + `Idempotency-Key` | Deposit / withdrawal / transfer |
+| GET | `/api/accounts/:number/transactions?page=` | JWT | Paginated history |
+
+Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as integer paise. No floating-point math.
+
+## Design notes
+
+- **Double-entry:** every transaction stores balanced DEBIT/CREDIT postings. Deposits and withdrawals offset against a `BANK_CASH` ledger account.
+- **Atomicity:** balance updates, the transaction record and the audit log are written in one MongoDB transaction.
+- **Immutability:** transaction documents block update and delete hooks. Corrections will be made as reversal entries.
+- **Security:** helmet headers, rate-limited auth, strict zod validation, Mongoose `sanitizeFilter`, audit log for logins and transactions.
+
+See [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for cycle history.
