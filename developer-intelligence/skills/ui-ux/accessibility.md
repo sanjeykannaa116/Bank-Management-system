@@ -80,3 +80,9 @@ react
 - **[DouyinFE/semi-design](https://github.com/DouyinFE/semi-design)** — 🚀A modern, comprehensive, flexible design system and React UI library, AI-friendly built-in.🎨Provide 3000+ Design Tokens, easy to build your design system. Make Semi Design to Any Design.🧑🏻‍💻 Design t <!-- repo:DouyinFE/semi-design -->
   - Meta: TypeScript, license NOASSERTION, ★10,512; seen 2026-12-03; topics: ai-friendly, code2design, dark-mode, design-system, design2code, designops
   - Status: unverified lead — review before relying on it.
+- **[mocasus/unprompted](https://github.com/mocasus/unprompted)** — Art-directed web design engine & anti-slop filter for AI coding agents: 6 WCAG archetypes, Tailwind v4 & shadcn exporters, 25-rule CLI gate + auto-fixer, and 5-tool MCP server. <!-- repo:mocasus/unprompted -->
+  - Meta: JavaScript, license MIT, ★569; seen 2026-12-04; topics: accessibility, agent-skills, ai-agents, anti-slop, antigravity, claude-code
+  - Status: unverified lead — review before relying on it.
+- **[DEEIX-AI/cpui](https://github.com/DEEIX-AI/cpui)** — Native desktop apps in Rust, rendered on the CPU. <!-- repo:DEEIX-AI/cpui -->
+  - Meta: Rust, license Apache-2.0, ★547; seen 2026-12-04; topics: cpui, framework, gui, icons, immediate-mode, rust
+  - Status: unverified lead — review before relying on it.
