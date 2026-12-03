@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0f1a">
+<title>FC 27 Browser Football</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <section id="scr-loading" class="screen active">
+    <div class="logo big">FC<span>27</span></div>
+    <div class="loadbar"><i id="loadfill"></i></div>
+    <p class="hint" id="loadtext">Building player database…</p>
+  </section>
+
+  <section id="scr-title" class="screen">
+    <div class="orbs"><i></i><i></i><i></i></div>
+    <div class="logo big">FC<span>27</span></div>
+    <p class="tag">Browser Football Project</p>
+    <button class="btn primary pulse" data-go="menu">Press Start</button>
+    <p class="hint">Press Enter or tap to start</p>
+  </section>
+
+  <section id="scr-menu" class="screen">
+    <header class="topbar">
+      <div class="logo sm">FC<span>27</span></div>
+      <div class="wallet"><span class="coin"></span><b id="coins">0</b></div>
+      <button class="chip" data-go="profile" id="profile-chip">Manager</button>
+    </header>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section id="scr-kickoff" class="screen scroll">
+    <header class="bar"><button class="back" data-go="menu">‹ Back</button><h2>Kick Off</h2></header>
+    <div class="ko-teams">
+      <div class="team-pick" id="ko-home"><span class="side">HOME · YOU</span>
+        <button class="arrow" data-pick="home" data-d="-1" aria-label="Previous home team">‹</button>
+        <div class="crest"></div><div class="tinfo"><b></b><small></small></div>
+        <button class="arrow" data-pick="home" data-d="1" aria-label="Next home team">›</button></div>
+      <div class="vs">VS</div>
+      <div class="team-pick" id="ko-away"><span class="side">AWAY · CPU</span>
+        <button class="arrow" data-pick="away" data-d="-1" aria-label="Previous away team">‹</button>
+        <div class="crest"></div><div class="tinfo"><b></b><small></small></div>
+        <button class="arrow" data-pick="away" data-d="1" aria-label="Next away team">›</button></div>
+    </div>
+    <div class="opts">
+      <label>Stadium<select id="ko-stadium"></select></label>
+      <label>Difficulty<select id="ko-diff"></select></label>
+      <label>Match length<select id="ko-dur"></select></label>
+      <label>Your formation<select id="ko-form"></select></label>
+      <label class="check"><input type="checkbox" id="ko-watch"> Watch CPU vs CPU (no rewards)</label>
+    </div>
+    <button class="btn primary wide" id="ko-start">Start Match</button>
+  </section>
+
+  <section id="scr-match" class="screen">
+    <canvas id="pitch"></canvas>
+    <div class="hud">
+      <div class="sb"><i id="hud-hc"></i><span id="hud-h">HOM</span><b id="hud-score">0 - 0</b><span id="hud-a">AWY</span><i id="hud-ac"></i><em id="hud-clock">0'</em></div>
+      <button class="pausebtn" id="btn-pause" aria-label="Pause">II</button>
+    </div>
+    <div id="banner" class="banner"></div>
+    <div id="power" class="power"><i></i></div>
+    <div id="sel-name" class="sel-name"></div>
+    <div class="touch" id="touch">
+      <div class="stick" id="stick"><i></i></div>
+      <div class="tbtns">
+        <button data-k="lob" id="tb-lob">LOB</button>
+        <button data-k="through" id="tb-through">THRU</button>
+        <button data-k="switch" id="tb-skill">SKILL</button>
+        <button data-k="pass" id="tb-pass" class="big">PASS</button>
+        <button data-k="shoot" id="tb-shoot" class="big">SHOOT</button>
+        <button data-k="sprint" id="tb-sprint">SPRINT</button>
+      </div>
+    </div>
+    <div class="overlay" id="ov-pause"><div class="panel">
+      <h3>Paused</h3><div id="pause-stats" class="mini"></div>
+      <button class="btn primary" id="pz-resume">Resume</button>
+      <button class="btn" id="pz-help">Controls</button>
+      <button class="btn danger" id="pz-quit">Quit match</button></div></div>
+    <div class="overlay" id="ov-half"><div class="panel">
+      <h3>Half-time</h3><div id="half-stats" class="mini"></div>
+      <button class="btn primary" id="half-go">Start 2nd half</button></div></div>
+    <div class="overlay" id="ov-help"><div class="panel help">
+      <h3>Controls</h3>
+      <table>
+        <tr><th></th><th>Attacking</th><th>Defending</th></tr>
+        <tr><td>Arrows</td><td colspan="2">Move player</td></tr>
+        <tr><td>Shift</td><td colspan="2">Sprint</td></tr>
+        <tr><td>S</td><td>Short pass</td><td>Standing tackle</td></tr>
+        <tr><td>W</td><td>Through ball</td><td>—</td></tr>
+        <tr><td>A</td><td>Lob / cross</td><td>—</td></tr>
+        <tr><td>D (hold)</td><td>Shoot, hold for power</td><td>Sliding tackle</td></tr>
+        <tr><td>E</td><td>Skill move</td><td>—</td></tr>
+        <tr><td>C (hold)</td><td>Shield ball</td><td>—</td></tr>
+        <tr><td>Q</td><td>Skill move</td><td>Switch player</td></tr>
+        <tr><td>Mouse</td><td>Left: pass to point · Right (hold): shoot</td><td>Left: tackle</td></tr>
+        <tr><td>P / Esc</td><td colspan="2">Pause</td></tr>
+      </table>
+      <p class="hint">Touch: left half is a joystick; buttons change to TACKLE / SLIDE / SWITCH when defending.</p>
+      <button class="btn primary" id="help-close">Got it</button></div></div>
+  </section>
+
+  <section id="scr-post" class="screen scroll">
+    <h2 class="post-title" id="post-title">Full-time</h2>
+    <div class="post-score" id="post-score"></div>
+    <div id="post-scorers" class="scorers"></div>
+    <table class="stats" id="post-stats"></table>
+    <div id="post-reward" class="reward"></div>
+    <div class="row"><button class="btn primary" id="post-again">Rematch</button><button class="btn" data-go="menu">Main menu</button></div>
+  </section>
+
+  <section id="scr-database" class="screen scroll">
+    <header class="bar"><button class="back" data-go="menu">‹ Back</button><h2>Player Database</h2></header>
+    <div class="tabs" id="db-tabs"></div>
+    <div class="dbwrap"><table class="dbt" id="db-table"></table><div id="db-detail" class="detail"></div></div>
+  </section>
+
+  <section id="scr-profile" class="screen scroll">
+    <header class="bar"><button class="back" data-go="menu">‹ Back</button><h2>Profile</h2></header>
+    <div class="card-panel">
+      <label>Manager name<input id="pf-name" maxlength="20"></label>
+      <div class="kv" id="pf-kv"></div>
+    </div>
+    <h3 class="sub">Match history</h3>
+    <div id="pf-history" class="history"></div>
+  </section>
+
+  <section id="scr-settings" class="screen scroll">
+    <header class="bar"><button class="back" data-go="menu">‹ Back</button><h2>Settings</h2></header>
+    <div class="opts">
+      <label>Default difficulty<select id="st-diff"></select></label>
+      <label>Default match length<select id="st-dur"></select></label>
+      <label>Camera<select id="st-cam"><option value="follow">Follow ball</option><option value="full">Full pitch</option></select></label>
+      <label class="check"><input type="checkbox" id="st-help"> Show controls before each match</label>
+    </div>
+    <button class="btn danger wide" id="st-reset">Reset all progress</button>
+    <p class="hint" id="st-note"></p>
+  </section>
+
+  <div id="toast" class="toast"></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
