@@ -18,3 +18,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** indexes on account owner, postings.account + createdAt, and the idempotency key
 11. **Remaining issues:** no integration tests yet; no refresh tokens or logout; the race between concurrent idempotent requests relies on a unique index (the duplicate returns 409 instead of the original result); no frontend
 12. **Next priorities:** Supertest + mongodb-memory-server integration tests, including concurrent transfers; refresh tokens and logout; reversal workflow; RBAC for employee and admin
+
+---
+
+## Cycle 2 — 2026-12-04 02:10 IST
+
+1. **Existing condition:** Cycle 1 backend (auth, savings/current accounts, double-entry transactions, audit log, 10 unit tests). No refresh tokens, reversals or role checks on cash movements.
+2. **Problems identified:** **security/financial bug** — any customer could post a `DEPOSIT` from `BANK_CASH` into their own account, creating money from nothing (and a `WITHDRAWAL` with no teller); concurrent requests sharing an idempotency key returned a 500/409 instead of the original result; no reversal path; no refresh tokens or logout; error message for unavailable accounts echoed the account number.
+3. **Features implemented:** cash deposits/withdrawals restricted to EMPLOYEE/ADMIN; reversal workflow (staff only, mandatory reason, mirror postings, original record untouched, DB-enforced one reversal per transaction, reversal debit still blocked if it would overdraw); refresh tokens with rotation, family-wide revocation on replay, logout; idempotency race now returns the winning transaction.
+4. **Files created:** `backend/src/services/tokens.js`, `backend/test/cycle2.test.js`
+5. **Files modified:** `backend/src/services/ledger.js`, `backend/src/services/transactions.js`, `backend/src/models/index.js`, `backend/src/routes/auth.js`, `backend/src/routes/accounts.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 170 source + 49 test
+7. **Tests performed:** `npm test` (node:test), 5 new unit tests (cash-role rule, reversal nets to zero, no reversal of reversal, refresh token hashing, refresh classification), plus `node --check` on all source files
+8. **Test results:** 15/15 passed. **Not run:** HTTP and MongoDB integration tests (refresh/logout endpoints, reversal endpoint, concurrent idempotency) — npm packages could not be installed (no network), so `node_modules` is absent and the routes were only syntax-checked.
+9. **Security:** closed the self-deposit money-creation hole; refresh tokens stored as SHA-256 hashes with TTL index; atomic rotation; replay detection with audit entry; logout revokes the session family.
+10. **Performance:** partial unique index on `reverses`; TTL index purges expired refresh tokens.
+11. **Remaining issues:** no integration tests yet; staff accounts can only be created directly in the DB; no maker-checker on reversals; no KYC; no frontend.
+12. **Next priorities:** integration test suite (Supertest + mongodb-memory-server) once installs work; admin endpoint to create staff + maker-checker for reversals; customer KYC profile; login history and suspicious-login detection; daily transfer limits.

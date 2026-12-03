@@ -20,10 +20,13 @@ npm run dev
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | POST | `/api/auth/register` | – | Create customer (bcrypt-hashed password) |
-| POST | `/api/auth/login` | – | Get JWT; locks for 15 min after 5 failures |
+| POST | `/api/auth/login` | – | Get access JWT + refresh token; locks for 15 min after 5 failures |
+| POST | `/api/auth/refresh` | – | Rotate refresh token (replay of an old token revokes the whole session) |
+| POST | `/api/auth/logout` | – | Revoke the session's refresh tokens |
 | GET | `/api/accounts` | JWT | List my accounts |
 | POST | `/api/accounts` | JWT | Open SAVINGS or CURRENT account |
-| POST | `/api/accounts/transactions` | JWT + `Idempotency-Key` | Deposit / withdrawal / transfer |
+| POST | `/api/accounts/transactions` | JWT + `Idempotency-Key` | Transfer (customers); cash deposit / withdrawal (staff only) |
+| POST | `/api/accounts/transactions/:reference/reverse` | JWT (EMPLOYEE/ADMIN) | Reverse a transaction with mirror postings; one reversal per transaction |
 | GET | `/api/accounts/:number/transactions?page=` | JWT | Paginated history |
 
 Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as integer paise. No floating-point math.

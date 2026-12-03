@@ -39,4 +39,23 @@ function checkDebit({ balance, minimumBalance = 0n, perTxnLimit }, amount) {
   return null;
 }
 
-module.exports = { buildPostings, assertBalanced, checkDebit, CASH_ACCOUNT };
+// Cash movements create or destroy customer money, so only bank staff (tellers) may post them.
+const STAFF = new Set(['EMPLOYEE', 'ADMIN']);
+function canInitiate(role, type) {
+  if (type === 'TRANSFER') return true;
+  return STAFF.has(role);
+}
+
+/** Mirror image of an original transaction's postings: every debit becomes a credit and vice versa. */
+function buildReversalPostings(original) {
+  if (original.type === 'REVERSAL') throw new RangeError('A reversal cannot be reversed');
+  const postings = original.postings.map((p) => ({
+    account: p.account,
+    side: p.side === 'DEBIT' ? 'CREDIT' : 'DEBIT',
+    amount: BigInt(p.amount),
+  }));
+  assertBalanced(postings);
+  return postings;
+}
+
+module.exports = { buildPostings, buildReversalPostings, assertBalanced, checkDebit, canInitiate, STAFF, CASH_ACCOUNT };

@@ -38,9 +38,22 @@ const transactionSchema = new Schema({
 }, { timestamps: { createdAt: true, updatedAt: false } });
 transactionSchema.index({ initiatedBy: 1, idempotencyKey: 1 }, { unique: true });
 transactionSchema.index({ 'postings.account': 1, createdAt: -1 });
+// At most one reversal per original transaction, enforced by the database.
+transactionSchema.index({ reverses: 1 }, { unique: true, partialFilterExpression: { reverses: { $type: 'string' } } });
 for (const op of ['updateOne', 'updateMany', 'findOneAndUpdate', 'deleteOne', 'deleteMany', 'findOneAndDelete']) {
   transactionSchema.pre(op, () => { throw new Error('Transactions are immutable'); });
 }
+
+// Refresh tokens: only a SHA-256 hash is stored. Tokens rotate on use; a family is revoked on reuse.
+const refreshTokenSchema = new Schema({
+  user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  tokenHash: { type: String, required: true, unique: true },
+  family: { type: String, required: true, index: true },
+  expiresAt: { type: Date, required: true },
+  revokedAt: { type: Date, default: null },
+  ip: String,
+}, { timestamps: { createdAt: true, updatedAt: false } });
+refreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const auditSchema = new Schema({
   actor: { type: Schema.Types.ObjectId, ref: 'User' },
@@ -54,5 +67,6 @@ module.exports = {
   User: mongoose.model('User', userSchema),
   Account: mongoose.model('Account', accountSchema),
   Transaction: mongoose.model('Transaction', transactionSchema),
+  RefreshToken: mongoose.model('RefreshToken', refreshTokenSchema),
   AuditLog: mongoose.model('AuditLog', auditSchema),
 };

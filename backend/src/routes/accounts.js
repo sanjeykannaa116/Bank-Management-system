@@ -4,9 +4,10 @@ const router = require('express').Router();
 const crypto = require('node:crypto');
 const { z } = require('zod');
 const { Account, Transaction } = require('../models');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorize } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
-const { execute } = require('../services/transactions');
+const { execute, reverse } = require('../services/transactions');
+const { STAFF } = require('../services/ledger');
 const { formatAmount } = require('../utils/money');
 const { AppError } = require('../utils/errors');
 
@@ -43,6 +44,15 @@ router.post('/transactions', validate(z.object({
   } catch (e) { next(e); }
 });
 
+router.post('/transactions/:reference/reverse', authorize(...STAFF), validate(z.object({
+  reason: z.string().trim().min(5).max(300),
+})), async (req, res, next) => {
+  try {
+    const txn = await reverse({ reference: req.params.reference, user: req.user, reason: req.body.reason, ip: req.ip });
+    res.status(201).json({ reference: txn.reference, type: txn.type, reverses: txn.reverses, amount: formatAmount(txn.amount), createdAt: txn.createdAt });
+  } catch (e) { next(e); }
+});
+
 router.get('/:number/transactions', async (req, res, next) => {
   try {
     const account = await Account.findOne({ number: String(req.params.number) });
@@ -52,7 +62,7 @@ router.get('/:number/transactions', async (req, res, next) => {
       .sort({ createdAt: -1 }).skip((page - 1) * 20).limit(20);
     res.json(txns.map((t) => {
       const p = t.postings.find((x) => x.account === account.number);
-      return { reference: t.reference, type: t.type, side: p.side, amount: formatAmount(p.amount), createdAt: t.createdAt };
+      return { reference: t.reference, type: t.type, reverses: t.reverses, side: p.side, amount: formatAmount(p.amount), createdAt: t.createdAt };
     }));
   } catch (e) { next(e); }
 });
