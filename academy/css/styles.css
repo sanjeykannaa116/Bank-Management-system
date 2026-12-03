@@ -61,7 +61,7 @@ body {
 .sidebar a:hover { background: var(--bg); }
 .sidebar a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .sidebar .soon { font-size: .7rem; color: var(--muted); align-self: center; }
-.content { flex: 1; padding: 24px; max-width: 1100px; }
+.content { flex: 1; min-width: 0; padding: 24px; max-width: 1100px; }
 .content h2 { margin-top: 0; }
 .grid {
   display: grid; gap: 16px;
@@ -104,3 +104,21 @@ mark { background: var(--accent-soft); color: var(--accent); }
   .content { padding: 16px; }
   .logo { display: none; }
 }
+
+/* Lessons & code runner */
+.btn.small { margin-left: auto; padding: 4px 10px; font-size: .8rem; text-decoration: none; }
+.chapter { margin-bottom: 16px; }
+.chapter h4 { margin: 14px 0 6px; }
+.pass, .result.ok { color: var(--done); font-size: .9rem; }
+.result.bad { color: #dc2626; font-size: .9rem; }
+pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: .85rem; }
+.runner { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.runner textarea, .runner iframe { width: 100%; min-height: 200px; border: 1px solid var(--border); border-radius: 8px; }
+.runner textarea { font: .85rem/1.4 ui-monospace, monospace; padding: 10px; background: var(--bg); color: var(--text); resize: vertical; }
+.runner iframe { background: #fff; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { font-size: .85rem; color: var(--accent); }
+.mcq { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 10px; }
+.mcq label { display: block; padding: 2px 0; }
+.mcq label.correct { color: var(--done); font-weight: 600; }
+@media (max-width: 800px) { .runner { grid-template-columns: 1fr; } }
