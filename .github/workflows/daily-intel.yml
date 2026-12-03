@@ -1,0 +1,46 @@
+name: Daily developer-intelligence scan
+
+on:
+  schedule:
+    - cron: "30 18 * * *"   # 18:30 UTC = 00:00 Asia/Kolkata
+  workflow_dispatch: {}
+  push:
+    branches: [skill-sets]
+    paths: ["tools/**", "tests/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: devintel
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m unittest discover -s tests -v
+
+  scan:
+    needs: test
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: skill-sets }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Run research cycle
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m tools.devintel scan
+      - name: Commit knowledge updates
+        run: |
+          git config user.name "devintel-bot"
+          git config user.email "devintel-bot@users.noreply.github.com"
+          git add developer-intelligence
+          git diff --cached --quiet || git commit -m "devintel: daily scan $(TZ=Asia/Kolkata date +%F)"
+          git push origin HEAD:skill-sets

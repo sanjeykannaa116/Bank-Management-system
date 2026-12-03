@@ -1,0 +1,277 @@
+[
+ {
+  "slug": "ai-ml-ecosystem-watch",
+  "name": "Ai Ml Ecosystem Watch",
+  "category": "ai-ml",
+  "path": "skills/ai-ml/ai-ml-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "ai-ml-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "authorization",
+  "name": "Authorization (RBAC / ownership)",
+  "category": "backend",
+  "path": "skills/backend/authorization.md",
+  "description": "Role- and ownership-based access control enforced server-side on every request.",
+  "tags": [
+   "authorization",
+   "rbac",
+   "roles",
+   "permissions",
+   "access-control",
+   "multi-tenancy",
+   "bank"
+  ],
+  "related": [
+   "secure-authentication",
+   "api-security"
+  ],
+  "confidence": "high",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "backend-ecosystem-watch",
+  "name": "Backend Ecosystem Watch",
+  "category": "backend",
+  "path": "skills/backend/backend-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "backend-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "mongodb",
+  "name": "MongoDB (with transactions for money movement)",
+  "category": "database",
+  "path": "skills/database/mongodb.md",
+  "description": "Schema design, indexes and multi-document ACID transactions in MongoDB/Mongoose.",
+  "tags": [
+   "mongodb",
+   "mongoose",
+   "database",
+   "transactions",
+   "ledger",
+   "nosql",
+   "mern",
+   "bank"
+  ],
+  "related": [
+   "database-design",
+   "api-security"
+  ],
+  "confidence": "high",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "desktop-ecosystem-watch",
+  "name": "Desktop Ecosystem Watch",
+  "category": "desktop",
+  "path": "skills/desktop/desktop-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "desktop-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "ci-cd",
+  "name": "CI/CD with GitHub Actions",
+  "category": "devops",
+  "path": "skills/devops/ci-cd.md",
+  "description": "Build, test, audit and deploy pipelines on GitHub Actions, including scheduled jobs.",
+  "tags": [
+   "ci-cd",
+   "ci",
+   "cd",
+   "github-actions",
+   "devops",
+   "docker",
+   "deploy",
+   "pipeline"
+  ],
+  "related": [
+   "api-security"
+  ],
+  "confidence": "high",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "devops-ecosystem-watch",
+  "name": "Devops Ecosystem Watch",
+  "category": "devops",
+  "path": "skills/devops/devops-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "devops-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "frontend-ecosystem-watch",
+  "name": "Frontend Ecosystem Watch",
+  "category": "frontend",
+  "path": "skills/frontend/frontend-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "frontend-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "react",
+  "name": "React Application Architecture",
+  "category": "frontend",
+  "path": "skills/frontend/react.md",
+  "description": "Structuring React apps \u2014 routing, server state, forms, error boundaries.",
+  "tags": [
+   "react",
+   "frontend",
+   "vite",
+   "typescript",
+   "state-management",
+   "forms",
+   "mern",
+   "dashboard"
+  ],
+  "related": [
+   "accessibility",
+   "api-security"
+  ],
+  "confidence": "medium",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "game-development-ecosystem-watch",
+  "name": "Game Development Ecosystem Watch",
+  "category": "game-development",
+  "path": "skills/game-development/game-development-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "game-development-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "mobile-ecosystem-watch",
+  "name": "Mobile Ecosystem Watch",
+  "category": "mobile",
+  "path": "skills/mobile/mobile-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "mobile-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "api-security",
+  "name": "API Security",
+  "category": "security",
+  "path": "skills/security/api-security.md",
+  "description": "Input validation, rate limiting, headers, CORS and secrets handling for HTTP APIs.",
+  "tags": [
+   "api-security",
+   "security",
+   "validation",
+   "rate-limit",
+   "cors",
+   "helmet",
+   "express",
+   "api"
+  ],
+  "related": [
+   "authorization",
+   "secure-authentication"
+  ],
+  "confidence": "high",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "secure-authentication",
+  "name": "Secure Authentication",
+  "category": "security",
+  "path": "skills/security/secure-authentication.md",
+  "description": "Password hashing, session/JWT handling, refresh rotation and MFA for web and API apps.",
+  "tags": [
+   "authentication",
+   "auth",
+   "jwt",
+   "session",
+   "password",
+   "mfa",
+   "login",
+   "bank",
+   "fintech"
+  ],
+  "related": [
+   "authorization",
+   "api-security"
+  ],
+  "confidence": "high",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "testing-ecosystem-watch",
+  "name": "Testing Ecosystem Watch",
+  "category": "testing",
+  "path": "skills/testing/testing-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "testing-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "accessibility",
+  "name": "Accessibility (WCAG 2.2 AA)",
+  "category": "ui-ux",
+  "path": "skills/ui-ux/accessibility.md",
+  "description": "Practical accessibility rules for web UIs \u2014 semantics, focus, contrast, forms.",
+  "tags": [
+   "accessibility",
+   "a11y",
+   "wcag",
+   "ui",
+   "forms",
+   "responsive-design",
+   "premium-ui-design"
+  ],
+  "related": [
+   "react"
+  ],
+  "confidence": "high",
+  "last_verified": "2026-12-03"
+ },
+ {
+  "slug": "ui-ux-ecosystem-watch",
+  "name": "Ui Ux Ecosystem Watch",
+  "category": "ui-ux",
+  "path": "skills/ui-ux/ui-ux-ecosystem-watch.md",
+  "description": "Auto-created from GitHub research; needs human/agent curation.",
+  "tags": [
+   "ui-ux-ecosystem-watch"
+  ],
+  "related": [],
+  "confidence": "low",
+  "last_verified": "2026-12-03"
+ }
+]
