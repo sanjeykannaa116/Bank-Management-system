@@ -32,7 +32,7 @@
     { id: 'database', title: 'Player Database', desc: DB.players.length + ' original players' },
     { id: 'profile', title: 'Profile', desc: 'Record & match history' },
     { id: 'settings', title: 'Settings', desc: 'Difficulty, camera, save' },
-    { id: 'ut', title: 'Ultimate Team', desc: 'Cards, squads & packs', locked: true },
+    { id: 'ut', title: 'Ultimate Team', desc: 'Cards, squads & packs' },
     { id: 'career', title: 'Career Mode', desc: 'Manager & player career', locked: true },
     { id: 'tournament', title: 'Tournaments', desc: 'Groups & knockouts', locked: true },
     { id: 'training', title: 'Training', desc: 'Drills & set pieces', locked: true },
@@ -74,19 +74,26 @@
   $('#ko-dur').onchange = e => { ko.duration = +e.target.value; };
   $('#ko-form').onchange = e => { ko.formation = e.target.value; };
   $('#ko-watch').onchange = e => { ko.watch = e.target.checked; };
-  $('#ko-start').onclick = () => startMatch();
+  $('#ko-start').onclick = () => {
+    const home = DB.teams[ko.home], away = DB.teams[ko.away];
+    startMatch({ home, away, homeStarters: D.lineup(home.squad, D.FORMATIONS[ko.formation]), formH: ko.formation, stadium: ko.stadium,
+      difficulty: ko.difficulty, duration: ko.duration, watch: ko.watch });
+  };
 
   /* ---------- match flow ---------- */
-  function startMatch() {
-    const home = DB.teams[ko.home], away = DB.teams[ko.away];
-    const fH = D.FORMATIONS[ko.formation], fA = D.FORMATIONS[away.formation];
-    stadium = D.STADIUMS[ko.stadium];
+  // cfg: { home, away, homeStarters, formH, stadium, difficulty, duration, watch, mode, onFinish }
+  let lastCfg = null;
+  function startMatch(cfg) {
+    cfg = cfg || lastCfg; lastCfg = cfg;
+    const { home, away } = cfg, fH = D.FORMATIONS[cfg.formH], fA = D.FORMATIONS[away.formation];
+    stadium = D.STADIUMS[cfg.stadium] || D.STADIUMS[0];
     match = new FCEngine.Match({
-      home: Object.assign({}, home, { starters: D.lineup(home.squad, fH) }),
+      home: Object.assign({}, home, { starters: cfg.homeStarters }),
       away: Object.assign({}, away, { starters: D.lineup(away.squad, fA) }),
-      formations: [fH, fA], humanTeam: ko.watch ? null : 0, difficulty: ko.difficulty, halfLength: ko.duration * 30
+      formations: [fH, fA], humanTeam: cfg.watch ? null : 0, difficulty: cfg.difficulty, halfLength: cfg.duration * 30
     });
-    match.meta = { home, away, difficulty: ko.difficulty, watch: ko.watch, duration: ko.duration };
+    match.meta = Object.assign({}, cfg);
+    const ko = cfg;
     $('#hud-h').textContent = home.id; $('#hud-a').textContent = away.id;
     $('#hud-hc').style.background = home.color; $('#hud-ac').style.background = away.color;
     $('#touch').style.display = ko.watch ? 'none' : '';
@@ -134,7 +141,8 @@
       result = g0 > g1 ? 'W' : g0 === g1 ? 'D' : 'L';
       coins = Math.round(((result === 'W' ? 900 : result === 'D' ? 450 : 200) + g0 * 50) * DIFF_MULT[meta.difficulty]);
     }
-    Save.recordMatch({ date: Date.now(), home: meta.home.name, away: meta.away.name, gf: g0, ga: g1, result, coins, difficulty: meta.difficulty, watch: meta.watch });
+    if (meta.onFinish) coins += meta.onFinish(result, g0, g1) || 0;
+    Save.recordMatch({ date: Date.now(), home: meta.home.name, away: meta.away.name, gf: g0, ga: g1, result, coins, difficulty: meta.difficulty, watch: meta.watch, mode: meta.mode || 'kickoff' });
     $('#post-title').textContent = meta.watch ? 'Full-time' : result === 'W' ? 'Victory!' : result === 'D' ? 'Draw' : 'Defeat';
     $('#post-score').innerHTML = `<span style="--c:${meta.home.color}">${esc(meta.home.name)}</span><b>${g0} - ${g1}</b><span style="--c:${meta.away.color}">${esc(meta.away.name)}</span>`;
     $('#post-scorers').innerHTML = m.scorers.map(g => `<div class="${g.team ? 'r' : 'l'}">⚽ ${esc(g.name)} ${g.min}'${g.assist ? ` <small>(${esc(g.assist)})</small>` : ''}</div>`).join('') || '<div class="none">No goals</div>';
@@ -368,5 +376,5 @@
     pct += 20; $('#loadfill').style.width = pct + '%';
     if (pct >= 100) { clearInterval(boot); if (Save.recovered) toast('Save restored from backup.'); go('title'); }
   }, 120);
-  window.FC27 = { go, get match() { return match; }, DB, S };
+  window.FC27 = { go, toast, esc, startMatch, renderers, get match() { return match; }, DB, S };
 })();

@@ -140,11 +140,43 @@
     <p class="hint" id="st-note"></p>
   </section>
 
+  <section id="scr-ut" class="screen scroll">
+    <header class="bar"><button class="back" data-go="menu">‹ Back</button><h2>Ultimate Team</h2>
+      <div class="wallet"><span class="coin"></span><b id="ut-coins">0</b></div></header>
+    <div class="tabs" id="ut-tabs"><button class="tab" data-ut="squad">Squad</button><button class="tab" data-ut="club">Club</button><button class="tab" data-ut="packs">Store</button></div>
+    <div class="ut-pane" id="ut-squad">
+      <div class="ut-top">
+        <label>Formation <select id="ut-form"></select></label>
+        <div class="ut-stat"><small>Rating</small><b id="ut-rating">0</b></div>
+        <div class="ut-stat"><small>Chemistry</small><b id="ut-chem">0</b><div class="chembar"><i id="ut-chembar"></i></div></div>
+        <button class="btn" id="ut-auto">Auto build</button>
+        <button class="btn primary" id="ut-play">Play UT match</button>
+      </div>
+      <p class="hint" id="ut-hint"></p>
+      <div class="ut-board">
+        <div class="ut-pitch" id="ut-pitch"></div>
+        <div class="ut-side">
+          <h3 class="sub">Substitutes</h3><div class="ut-subs" id="ut-subs"></div>
+          <h3 class="sub">Reserves</h3>
+          <div class="ut-filters"><button class="tab sm on" data-rf="all">All</button><button class="tab sm" data-rf="G">GK</button><button class="tab sm" data-rf="D">DEF</button><button class="tab sm" data-rf="M">MID</button><button class="tab sm" data-rf="A">ATT</button>
+            <select id="ut-sort"><option value="ovr">Rating</option><option value="name">Name</option></select></div>
+          <div class="ut-res" id="ut-reserves"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ut-pane" id="ut-club"><p class="hint" id="ut-clubinfo"></p><div class="ut-clublist" id="ut-clublist"></div></div>
+    <div class="ut-pane" id="ut-packs"><div class="ut-packgrid" id="ut-packgrid"></div><h3 class="sub">Pack history</h3><div class="ut-packlog" id="ut-packlog"></div></div>
+    <div class="overlay" id="ut-reveal"><div class="panel reveal">
+      <h3 id="ut-rv-title">Pack</h3><div class="rv-cards" id="ut-rv-cards"></div><p class="hint" id="ut-rv-sum"></p>
+      <button class="btn primary" id="ut-rv-ok">Continue</button></div></div>
+  </section>
+
   <div id="toast" class="toast"></div>
 </div>
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/ut.js"></script>
 </body>
 </html>

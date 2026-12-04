@@ -8,7 +8,8 @@
     coins: 5000,
     settings: { difficulty: 'pro', duration: 6, camera: 'follow', showHelp: true },
     record: { w: 0, d: 0, l: 0, gf: 0, ga: 0 },
-    history: []
+    history: [],
+    ut: { club: [], formation: '4-3-3', xi: [], subs: [], packLog: [], played: 0, wins: 0, started: false }
   });
   const valid = s => !!s && typeof s === 'object' && s.version === 1 && typeof s.coins === 'number' && isFinite(s.coins) &&
     Array.isArray(s.history) && s.settings && typeof s.settings === 'object' && s.record && typeof s.record === 'object';

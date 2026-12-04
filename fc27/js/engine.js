@@ -40,17 +40,19 @@
       }
       this.ball = { x: W / 2, y: CY, z: 0, vx: 0, vy: 0, vz: 0, owner: null, last: null, lastTeam: null, passer: null, offside: null, shot: null, lastPass: null };
       this.input = { mx: 0, my: 0, sprint: false, shield: false, power: 0.6, aim: null, pressed: new Set() };
-      this.sel = null; this.offLine = [W / 2, W / 2];
+      this.swapped = false; this.sel = null; this.offLine = [W / 2, W / 2];
       this.firstKick = rnd() < 0.5 ? 0 : 1;
       this.act = this.players;
       this.setupKickoff(this.firstKick);
     }
 
-    dir(t) { return t === 0 ? 1 : -1; }
-    goalX(t) { return t === 0 ? 0 : W; }
-    oppGoalX(t) { return t === 0 ? W : 0; }
-    toWorld(t, depth, lat) { return { x: t === 0 ? depth * W : W - depth * W, y: t === 0 ? lat * H : H - lat * H }; }
-    inBox(t, x, y) { return (t === 0 ? x < 16.5 : x > W - 16.5) && Math.abs(y - CY) < 20.16; }
+    side(t) { return this.swapped ? 1 - t : t; } // 0 = defends left goal
+    teamAt(s) { return this.swapped ? 1 - s : s; } // team defending goal side s
+    dir(t) { return this.side(t) === 0 ? 1 : -1; }
+    goalX(t) { return this.side(t) === 0 ? 0 : W; }
+    oppGoalX(t) { return this.side(t) === 0 ? W : 0; }
+    toWorld(t, depth, lat) { const l = this.side(t) === 0; return { x: l ? depth * W : W - depth * W, y: l ? lat * H : H - lat * H }; }
+    inBox(t, x, y) { return (this.side(t) === 0 ? x < 16.5 : x > W - 16.5) && Math.abs(y - CY) < 20.16; }
     gk(t) { return this.players.find(p => p.team === t && p.role === 'GK' && !p.off); }
     minute() { return Math.max(1, Math.min(this.half === 1 ? 45 : 90, Math.ceil(this.clock))); }
     log(type, team, text) { this.events.push({ min: this.minute(), type, team, text }); }
@@ -100,12 +102,28 @@
           if (d < 9.15) { const u = unit(p.x - x || 0.1, p.y - y); p.x = x + u.x * 9.2; p.y = y + u.y * 9.2; }
         }
       }
+      if (type === 'freekick') this.buildWall(t, x, y);
       b.owner = taker; b.last = taker; b.lastTeam = t;
       this.state = 'restart'; this.stateT = type === 'penalty' ? 1.6 : 1.0; this.setPiece = type; this.taker = taker; this.restartTeam = t;
       if (this.human === t && taker.role !== 'GK') this.sel = taker; else if (this.human != null && this.human !== t) this.autoSwitch();
     }
 
-    startSecondHalf() { this.half = 2; this.clock = 45; this.state = 'play'; this.setupKickoff(1 - this.firstKick); }
+    // Defensive wall for direct free kicks within shooting range.
+    buildWall(t, x, y) {
+      this.wall = null;
+      const d = 1 - t, gx = this.goalX(d), gd = Math.hypot(gx - x, CY - y);
+      if (gd > 32 || gd < 12) return;
+      const u = unit(gx - x, CY - y), n = Math.max(2, Math.min(5, Math.round(6 - gd / 8)));
+      const men = this.players.filter(p => p.team === d && !p.off && p.role !== 'GK')
+        .sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y)).slice(0, n);
+      men.forEach((p, i) => {
+        const off = (i - (n - 1) / 2) * 0.75;
+        Object.assign(p, { x: x + u.x * 9.2 - u.y * off, y: y + u.y * 9.2 + u.x * off, vx: 0, vy: 0, fx: -u.x, fy: -u.y, inWall: true });
+      });
+      this.wall = { team: d, men };
+    }
+
+    startSecondHalf() { this.half = 2; this.swapped = true; this.log('whistle', null, 'Teams change ends'); this.clock = 45; this.state = 'play'; this.setupKickoff(1 - this.firstKick); }
 
     update(dt) {
       if (this.state === 'halftime' || this.state === 'fulltime') return;
@@ -127,7 +145,8 @@
       }
       this.clock += dt * 45 / this.halfReal;
       const end = this.half === 1 ? 45 : 90;
-      if (this.clock >= end && !this.ball.shot && !this.setPiece) {
+      const humanHold = this.setPiece && this.human === this.restartTeam && this.ball.owner === this.taker;
+      if (this.clock >= end && !this.ball.shot && (!this.setPiece || humanHold)) {
         this.clock = end; this.state = this.half === 1 ? 'halftime' : 'fulltime';
         this.log('whistle', null, this.half === 1 ? 'Half-time' : 'Full-time');
         pr.clear(); return;
@@ -327,7 +346,7 @@
       const t = vic.team;
       if (this.inBox(by.team, vic.x, vic.y)) {
         this.flash('PENALTY!'); this.log('penalty', t, 'Penalty to ' + this.teams[t].name);
-        this.restart('penalty', t, by.team === 0 ? 11 : W - 11, CY);
+        this.restart('penalty', t, this.side(by.team) === 0 ? 11 : W - 11, CY);
       } else this.restart('freekick', t, clamp(vic.x, 1, W - 1), clamp(vic.y, 1, H - 1));
     }
 
@@ -337,6 +356,7 @@
       for (const p of this.act) {
         if (p.manual) continue;
         if (frozen && p === this.taker) { p.tx = p.x; p.ty = p.y; p.run = 0; continue; }
+        if (p.inWall) { if (frozen || b.owner === this.taker) { p.tx = p.x; p.ty = p.y; p.run = 0; continue; } p.inWall = false; }
         if (p.role === 'GK') { this.aiGK(p, dt, frozen); continue; }
         if (b.owner === p) { if (frozen) { p.tx = p.x; p.ty = p.y; p.run = 0; } else this.aiCarrier(p, dt); continue; }
         this.aiOff(p, dt, poss, frozen);
@@ -428,7 +448,7 @@
 
     aiOff(p, dt, poss, frozen) {
       const t = p.team, dir = this.dir(t), b = this.ball;
-      const bp = t === 0 ? b.x / W : 1 - b.x / W, by = t === 0 ? b.y / H : 1 - b.y / H, att = poss === t;
+      const l = this.side(t) === 0, bp = l ? b.x / W : 1 - b.x / W, by = l ? b.y / H : 1 - b.y / H, att = poss === t;
       if (frozen && (this.setPiece === 'kickoff' || this.setPiece === 'penalty')) { p.tx = p.x; p.ty = p.y; p.run = 0; return; }
       const depth = clamp(0.06 + p.depth * 0.6 + (bp - 0.5) * 0.55 + (att ? 0.08 + p.depth * 0.12 : -0.04), 0.05, 0.93);
       const lat = clamp(p.lat * 0.78 + by * 0.22 + (att && WIDE.has(p.role) ? (p.lat < 0.5 ? -0.06 : 0.06) : 0), 0.04, 0.96);
@@ -524,7 +544,7 @@
           if (al > maxA) { p.vx += (ax / al) * maxA; p.vy += (ay / al) * maxA; } else { p.vx = dvx; p.vy = dvy; }
         }
         p.x = clamp(p.x + p.vx * dt, -2, W + 2); p.y = clamp(p.y + p.vy * dt, -2, H + 2);
-        if (p.role === 'GK') p.x = p.team === 0 ? Math.max(p.x, 0.4) : Math.min(p.x, W - 0.4);
+        if (p.role === 'GK') p.x = this.side(p.team) === 0 ? Math.max(p.x, 0.4) : Math.min(p.x, W - 0.4);
         const sp = Math.hypot(p.vx, p.vy);
         if (sp > 0.4 && p.slide <= 0 && !(this.setPiece && this.ball.owner === p)) {
           const r = Math.min(1, dt * 10), f = unit(p.fx + (p.vx / sp - p.fx) * r, p.fy + (p.vy / sp - p.fy) * r);
@@ -634,14 +654,14 @@
     bounds() {
       const b = this.ball;
       if (b.x < 0 || b.x > W) {
-        const side = b.x < 0 ? 0 : 1;
+        const gs = b.x < 0 ? 0 : 1, side = this.teamAt(gs);
         if (Math.abs(b.y - CY) < GW / 2 && b.z < GH) return this.goal(1 - side);
         b.owner = null;
         if (b.lastTeam === side) {
           this.stats[1 - side].corners++; this.flash('CORNER');
-          return this.restart('corner', 1 - side, side === 0 ? 0.5 : W - 0.5, b.y < CY ? 0.5 : H - 0.5);
+          return this.restart('corner', 1 - side, gs === 0 ? 0.5 : W - 0.5, b.y < CY ? 0.5 : H - 0.5);
         }
-        return this.restart('goalkick', side, side === 0 ? 5.5 : W - 5.5, CY);
+        return this.restart('goalkick', side, gs === 0 ? 5.5 : W - 5.5, CY);
       }
       if (b.y < 0 || b.y > H) { b.owner = null; this.restart('throwin', b.lastTeam == null ? 0 : 1 - b.lastTeam, clamp(b.x, 1, W - 1), b.y < 0 ? 0.3 : H - 0.3); }
     }
