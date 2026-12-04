@@ -139,3 +139,4 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px
 .qa { border-top: 1px solid var(--border, #8884); padding: 8px 0; }
 .qa summary { cursor: pointer; font-weight: 600; }
 .mcq.right { border-color: #2a9d5c; } .mcq.wrong { border-color: #d64545; }
+.chapter p { overflow-wrap: anywhere; }

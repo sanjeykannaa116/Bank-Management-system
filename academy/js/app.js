@@ -192,7 +192,7 @@ parent.postMessage({domRun:${lit(key)},logs,ok,error},"*");});<\/script>`;
     const done = data => { clearTimeout(timer); delete domPending[key]; resolve(data); };
     const timer = setTimeout(() => done({ logs: [], error: "No result after 3s (infinite loop or page error?)", ok: false }), 3000);
     domPending[key] = { win: f.contentWindow, done };
-    f.srcdoc = (f.dataset.lib === "jquery" ? jqBoot() : f.dataset.lib === "bootstrap" ? `<style>${window.BOOTSTRAP_CSS || ""}</style>` : "") + boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
+    f.srcdoc = (f.dataset.lib === "jquery" ? jqBoot() : f.dataset.lib === "bootstrap" ? `<style>${window.BOOTSTRAP_CSS || ""}</style>` : f.dataset.lib === "react" ? `<script>${(window.REACT_SRC || "").replace(/<\/script/gi, "<\\/script")}<\/script>` : "") + boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
   });
 }
 // jQuery lessons only: load the vendored copy (works offline) and mock $.ajax with the same fake API.

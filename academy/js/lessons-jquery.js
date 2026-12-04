@@ -97,3 +97,22 @@ $("#form").on("submit", function (e) {
     css: ".fav { font-weight: bold; color: teal; }"
   }
 };
+// Session 12: optional effects chapter (tests set $.fx.off = true so animations finish instantly).
+LESSONS["frontend:jquery"].chapters.push({
+  id: "jq-effects",
+  title: "Effects: hide, show, fade and slide",
+  explain: ".hide() / .show() / .toggle() switch display; .fadeIn() / .fadeOut() animate opacity; .slideUp() / .slideDown() / .slideToggle() animate height. Each takes an optional duration (ms or \"fast\"/\"slow\") and a callback run when the animation ends. .is(\":visible\") tells whether an element is shown. $.fx.off = true turns animations off (useful in tests and for users who prefer reduced motion).",
+  syntax: `$("#details").slideToggle(200);
+$("#toast").fadeIn("fast", function () {
+  setTimeout(() => $(this).fadeOut(), 2000);
+});
+console.log($("#details").is(":visible"));`,
+  realWorld: "An FAQ page on a bank site uses slideToggle to expand each answer, and a 'Transfer successful' toast fades in and out.",
+  exercise: {
+    task: "Hide #details on load with .hide(). Clicking #more should .slideToggle() #details and switch the button text between \"Show details\" and \"Hide details\". Clicking #save fades in #toast (it starts hidden by CSS).",
+    dom: '<button id="more">Show details</button>\n<div id="details">IFSC: MYBK0001234 · Branch: Chennai</div>\n<button id="save">Save</button>\n<p id="toast" style="display:none">Saved!</p>',
+    js: "$(function () {\n  // your code\n});\n",
+    test: "($.fx.off=true,!$('#details').is(':visible')&&($('#more').trigger('click'),$('#details').is(':visible')&&$('#more').text()==='Hide details')&&($('#more').trigger('click'),!$('#details').is(':visible')&&$('#more').text()==='Show details')&&($('#save').trigger('click'),$('#toast').is(':visible')))"
+  }
+});
+LESSONS["frontend:jquery"].mcqs.push({ q: "Which method animates an element's height open/closed?", options: [".fadeToggle()", ".slideToggle()", ".toggleClass()", ".animateHeight()"], answer: 1 });

@@ -30,7 +30,17 @@ const DSA = [
     task: "Write topMerchant(txns) where txns is an array of merchant names, returning the most frequent one (on a tie, the one that reached the top count first).",
     hint: "Count with an object or Map in one pass, tracking the best so far as you go.",
     starter: "function topMerchant(txns) {\n  \n}\nconsole.log(topMerchant([\"Cafe\", \"Grocer\", \"Cafe\", \"Fuel\"])); // Cafe",
-    test: "topMerchant(['Cafe','Grocer','Cafe','Fuel'])==='Cafe'&&topMerchant(['A','B','B','A'])==='B'&&topMerchant(['Z'])==='Z'" }
+    test: "topMerchant(['Cafe','Grocer','Cafe','Fuel'])==='Cafe'&&topMerchant(['A','B','B','A'])==='B'&&topMerchant(['Z'])==='Z'" },
+  { id: "brackets", topic: "Stack", level: "Medium", title: "Balanced formula brackets",
+    task: "Write isBalanced(expr) that returns true when every (, [ and { in a fee formula is closed in the right order. isBalanced(\"(fee*[rate+1])\") → true, isBalanced(\"(]\") → false.",
+    hint: "Push opening brackets on a stack; on a closing one, pop and check it matches. The stack must be empty at the end. O(n).",
+    starter: "function isBalanced(expr) {\n  \n}\nconsole.log(isBalanced(\"(fee*[rate+1])\")); // true",
+    test: "isBalanced('(fee*[rate+1])')===true&&isBalanced('(]')===false&&isBalanced('((')===false&&isBalanced('')===true&&isBalanced('{a}[b](c)')===true&&isBalanced(')(')===false" },
+  { id: "sortdate", topic: "Sorting", level: "Easy", title: "Sort transactions by date",
+    task: "Write sortByDate(txns) returning a NEW array of {id, date} (date as \"YYYY-MM-DD\") sorted newest first; on the same date keep the original order. Do not change the input array.",
+    hint: "Copy with [...txns], then .sort((a, b) => b.date.localeCompare(a.date)). ISO dates sort correctly as strings, and Array.prototype.sort is stable.",
+    starter: "function sortByDate(txns) {\n  \n}\nconsole.log(sortByDate([{ id: 1, date: \"2026-01-05\" }, { id: 2, date: \"2026-03-01\" }]));",
+    test: "(()=>{const a=[{id:1,date:'2026-01-05'},{id:2,date:'2026-03-01'},{id:3,date:'2026-01-05'},{id:4,date:'2025-12-31'}];const r=sortByDate(a);return Array.isArray(r)&&r!==a&&r.map(t=>t.id).join()==='2,1,3,4'&&a[0].id===1;})()" }
 ];
 function dsaPage() {
   const solved = DSA.filter(p => Progress.isDone("dsa:" + p.id)).length;
