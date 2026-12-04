@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 10 (completed) · **Next session:** 11
+**Branch:** `study` · **Current session:** 11 (completed) · **Next session:** 12
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -28,7 +28,9 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Interview Preparation | ✅ 13 banking-flavoured HTML/CSS/JS questions with reveal answers (`js/modules.js`) |
 | Quiz System | ✅ 10 random MCQs from every lesson's pool, per-question right/wrong marking, New quiz (`js/modules.js`) |
 | jQuery lesson | ✅ `js/lessons-jquery.js`; `lib: "jquery"` makes the DOM runner inline vendored jQuery 3.6.1 (`js/vendor/jquery-src.js`, works offline and from file://) with a mocked `$.ajax` |
-| DSA, Projects, Calendar, Certifications | ⏳ Placeholder |
+| Bootstrap lesson | ✅ `js/lessons-bootstrap.js`; `lib: "bootstrap"` makes the DOM runner inline vendored Bootstrap 5.3.2 CSS (`js/vendor/bootstrap-src.js`, Bootswatch Cerulean build) |
+| DSA Practice | ✅ 6 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
+| Projects, Calendar, Certifications | ⏳ Placeholder |
 
 Also done: dark/light mode, search across topics and modules, responsive layout (mobile menu).
 
@@ -36,7 +38,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 started: jQuery done (4 chapters). Next: Bootstrap, React.
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2: jQuery (4 chapters) and Bootstrap (4 chapters) done. Next: React.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -45,9 +47,10 @@ JavaScript: Variables and data types, Operators, Conditionals, Loops, Functions,
 DOM Manipulation: Selecting elements, Changing text/attributes/classes, Creating and removing elements, Events, Forms, localStorage, Event bubbling and delegation, Fetch and render data.
 Responsive Design: Viewport meta, Mobile-first, Fluid units, Responsive images, Breakpoints, Responsive navigation.
 jQuery: Selectors and ready, Changing content/classes/elements, Events and delegation, AJAX with $.getJSON.
+Bootstrap: Grid (container/row/col), Components (buttons, cards, alerts, badges), Utility classes, Forms and validation styles.
 
 ## Pending chapters
-jQuery (more chapters optional: effects/animations), Bootstrap, React, Frontend Phase 3, then all other tracks.
+jQuery (optional: effects/animations), React, Frontend Phase 3, then all other tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -124,7 +127,21 @@ jQuery (more chapters optional: effects/animations), Bootstrap, React, Frontend 
 - Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 4 jQuery exercises pass with correct solutions and the starters are rejected, interview shows 13 questions, quiz shows 10 and grades/new quiz work, playground still runs, jQuery Lessons button on Frontend page, no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed: loading jQuery via `<script src>` in the sandboxed iframe fails from file:// ("Not allowed to load local resource") — now inlined from a string.
 
-## Next session objectives (Session 11)
+### Session 11 (2026-12-04)
+- New `js/lessons-bootstrap.js`: Bootstrap topic (4 chapters with explanation, syntax, banking example and checked exercise using computed styles; 6 MCQs; account dashboard assignment). New `js/vendor/bootstrap-src.js` (Bootstrap 5.3.2 CSS as a string; the only offline copy available was the Bootswatch Cerulean build, so colors are slightly themed). New `js/dsa.js`: DSA Practice module (6 problems: highest balance, palindrome code, first duplicate, two-sum, sliding window, top merchant; hints; saved as `dsa:<id>`).
+- `js/app.js`: `runDOM` inlines Bootstrap CSS when the iframe has `data-lib="bootstrap"`; dsa route. `js/data.js`: DSA ready. `index.html`: 3 script tags.
+- Code lines: 164 added, 2 modified (`git diff --numstat`; vendored CSS counted as its 2 lines).
+- Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 4 Bootstrap exercises reject the starter and pass with a correct solution, all 6 DSA problems reject the starter and pass with a correct solution, jQuery exercise still passes (regression), Bootstrap Lessons button on Frontend page, playground renders, no horizontal scroll at 375px. 0 console errors.
+- Bugs fixed: none found.
+
+## Next session objectives (Session 12)
+1. React topic (`js/lessons-react.js`): components/JSX, props, state (useState), lists/keys, events — needs React + a JSX transform offline; check what is available locally (no network), otherwise teach with `React.createElement` first and vendor later.
+2. Optional jQuery chapter: effects (.hide/.show/.fadeIn/.slideToggle) with a checked exercise (use `$.fx.off = true` in tests).
+3. Add DSA questions to the mixed Quiz pool or add 2–3 more DSA problems (stack: balanced brackets; sorting: sort transactions by date).
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery-src.js (~90KB) and bootstrap-src.js (~235KB) load on every page (consider lazy loading).
+Budget: 500 lines.
+
+## Previous objectives (Session 11)
 1. Bootstrap topic (`js/lessons-bootstrap.js`): grid, components, utilities, forms — vendor Bootstrap CSS the same offline way (string inlined into the runner iframe via a `lib` flag).
 2. DSA Practice module: 4–6 banking-flavoured array/string/hash-map problems using the Worker runner with tests.
 3. Optional jQuery chapter: effects (.hide/.fadeIn/.slideToggle) with a checked exercise.

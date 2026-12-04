@@ -10,7 +10,7 @@ const MODULES = [
   { id: "playground", name: "Coding Playground", ready: true },
   { id: "challenges", name: "Daily Challenges", ready: true },
   { id: "interview", name: "Interview Preparation", ready: true },
-  { id: "dsa", name: "DSA Practice" },
+  { id: "dsa", name: "DSA Practice", ready: true },
   { id: "projects", name: "Projects" },
   { id: "progress", name: "Progress Tracker", ready: true },
   { id: "notes", name: "Notes", ready: true },

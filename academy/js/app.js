@@ -192,7 +192,7 @@ parent.postMessage({domRun:${lit(key)},logs,ok,error},"*");});<\/script>`;
     const done = data => { clearTimeout(timer); delete domPending[key]; resolve(data); };
     const timer = setTimeout(() => done({ logs: [], error: "No result after 3s (infinite loop or page error?)", ok: false }), 3000);
     domPending[key] = { win: f.contentWindow, done };
-    f.srcdoc = (f.dataset.lib === "jquery" ? jqBoot() : "") + boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
+    f.srcdoc = (f.dataset.lib === "jquery" ? jqBoot() : f.dataset.lib === "bootstrap" ? `<style>${window.BOOTSTRAP_CSS || ""}</style>` : "") + boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
   });
 }
 // jQuery lessons only: load the vendored copy (works offline) and mock $.ajax with the same fake API.
@@ -328,6 +328,7 @@ function render() {
   else if (mod.id === "challenges") content.innerHTML = challengesPage();
   else if (mod.id === "notes") content.innerHTML = typeof notesPage === "function" ? notesPage() : "";
   else if (mod.id === "interview" && typeof interviewPage === "function") content.innerHTML = interviewPage();
+  else if (mod.id === "dsa" && typeof dsaPage === "function") content.innerHTML = dsaPage();
   else if (mod.id === "quiz" && typeof quizPage === "function") content.innerHTML = quizPage();
   else content.innerHTML = soonPage(mod);
 }
