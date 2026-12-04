@@ -52,3 +52,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** daily usage kept on the account document (no aggregation over the transaction history per debit).
 11. **Remaining issues:** no integration tests; no endpoint for admins/customers to adjust limits; no bootstrap for the first admin (still DB seed); no maker-checker; no KYC; no frontend.
 12. **Next priorities:** integration test suite (Supertest + mongodb-memory-server) once installs work; first-admin seed script; maker-checker for reversals and limit changes; login history and suspicious-login detection; customer KYC profile.
+
+---
+
+## Cycle 4 — 2026-12-04 11:20 IST
+
+1. **Existing condition:** Cycle 3 backend (auth + refresh tokens, accounts, double-entry transfers, daily debit limits, staff-only cash postings, admin staff creation, 18 unit tests). Any single EMPLOYEE could reverse any transaction alone.
+2. **Problems identified:** **financial-integrity / insider-risk gap** — reversals move money with no second approval, so one compromised or malicious staff account could reverse legitimate transactions unchecked; no queue to review pending corrections.
+3. **Features implemented:** maker-checker for reversals — `ReversalRequest` model (PENDING/APPROVED/REJECTED/FAILED, partial unique index so only one pending request per transaction); reverse endpoint now creates a request (202); list endpoint with status filter + pagination; decision endpoint where a *different* staff member approves (executes the existing atomic reversal) or rejects; atomic claim via conditional `findOneAndUpdate` to stop double decisions; audit entries for every step; failed postings mark the request FAILED.
+4. **Files created:** `backend/src/services/approvals.js`, `backend/src/services/makerChecker.js`, `backend/test/cycle4.test.js`
+5. **Files modified:** `backend/src/models/index.js`, `backend/src/routes/accounts.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 115 source + 20 test
+7. **Tests performed:** `npm test` (node:test) with 3 new unit tests for the maker-checker rule (different checker allowed, self-approval blocked, decided/missing requests blocked); `node --check` on every source file
+8. **Test results:** 21/21 passed. **Not run:** HTTP/MongoDB integration tests for the request/list/decision endpoints and the concurrent-claim behaviour — npm packages still cannot be installed (no network), so `node_modules` is absent. These routes are syntax-checked only and are **not verified**.
+9. **Security:** two-person control on reversals; self-approval blocked both in code and in the DB update filter; full audit trail; request IDs validated before querying (no NoSQL injection via path).
+10. **Performance:** indexed `status` for the review queue; paginated listing.
+11. **Remaining issues:** no integration tests; no first-admin seed script; limit changes not yet under maker-checker; no login history/suspicious-login detection; no KYC; no frontend; approve-then-post is not a single transaction (a crash between claim and posting leaves an APPROVED request without a reversal — needs a reconciler or in-transaction claim).
+12. **Next priorities:** integration test suite (Supertest + mongodb-memory-server) once installs work; move the request claim inside the reversal's MongoDB transaction; first-admin seed script; login history + suspicious-login detection; customer KYC profile.

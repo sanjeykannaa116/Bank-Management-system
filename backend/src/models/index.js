@@ -58,6 +58,19 @@ const refreshTokenSchema = new Schema({
 }, { timestamps: { createdAt: true, updatedAt: false } });
 refreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
+// Maker-checker: reversals are requested by one staff member and executed only after a different one approves.
+const reversalRequestSchema = new Schema({
+  reference: { type: String, required: true },
+  reason: { type: String, required: true, maxlength: 300 },
+  maker: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  status: { type: String, enum: ['PENDING', 'APPROVED', 'REJECTED', 'FAILED'], default: 'PENDING', index: true },
+  checker: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  note: { type: String, maxlength: 400 },
+  decidedAt: { type: Date, default: null },
+}, { timestamps: true });
+// Only one open request per transaction.
+reversalRequestSchema.index({ reference: 1 }, { unique: true, partialFilterExpression: { status: 'PENDING' } });
+
 const auditSchema = new Schema({
   actor: { type: Schema.Types.ObjectId, ref: 'User' },
   action: { type: String, required: true },
@@ -71,5 +84,6 @@ module.exports = {
   Account: mongoose.model('Account', accountSchema),
   Transaction: mongoose.model('Transaction', transactionSchema),
   RefreshToken: mongoose.model('RefreshToken', refreshTokenSchema),
+  ReversalRequest: mongoose.model('ReversalRequest', reversalRequestSchema),
   AuditLog: mongoose.model('AuditLog', auditSchema),
 };

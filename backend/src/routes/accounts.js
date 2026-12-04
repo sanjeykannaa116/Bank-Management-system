@@ -3,10 +3,11 @@
 const router = require('express').Router();
 const crypto = require('node:crypto');
 const { z } = require('zod');
-const { Account, Transaction } = require('../models');
+const { Account, Transaction, ReversalRequest } = require('../models');
 const { authenticate, authorize } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
-const { execute, reverse } = require('../services/transactions');
+const { execute } = require('../services/transactions');
+const { requestReversal, decideReversal } = require('../services/approvals');
 const { STAFF } = require('../services/ledger');
 const { formatAmount } = require('../utils/money');
 const { AppError } = require('../utils/errors');
@@ -44,12 +45,39 @@ router.post('/transactions', validate(z.object({
   } catch (e) { next(e); }
 });
 
+// Maker step: staff request a reversal; nothing is posted until a different staff member approves.
 router.post('/transactions/:reference/reverse', authorize(...STAFF), validate(z.object({
   reason: z.string().trim().min(5).max(300),
 })), async (req, res, next) => {
   try {
-    const txn = await reverse({ reference: req.params.reference, user: req.user, reason: req.body.reason, ip: req.ip });
-    res.status(201).json({ reference: txn.reference, type: txn.type, reverses: txn.reverses, amount: formatAmount(txn.amount), createdAt: txn.createdAt });
+    const r = await requestReversal({ reference: req.params.reference, user: req.user, reason: req.body.reason, ip: req.ip });
+    res.status(202).json(requestView(r));
+  } catch (e) { next(e); }
+});
+
+const requestView = (r) => ({ id: r._id, reference: r.reference, reason: r.reason, status: r.status, maker: r.maker, checker: r.checker, note: r.note, createdAt: r.createdAt, decidedAt: r.decidedAt });
+
+router.get('/reversal-requests', authorize(...STAFF), async (req, res, next) => {
+  try {
+    const status = ['PENDING', 'APPROVED', 'REJECTED', 'FAILED'].includes(req.query.status) ? req.query.status : 'PENDING';
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const rows = await ReversalRequest.find({ status }).sort({ createdAt: -1 }).skip((page - 1) * 20).limit(20);
+    res.json(rows.map(requestView));
+  } catch (e) { next(e); }
+});
+
+// Checker step.
+router.post('/reversal-requests/:id/decision', authorize(...STAFF), validate(z.object({
+  approve: z.boolean(),
+  note: z.string().trim().max(300).optional(),
+})), async (req, res, next) => {
+  try {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) throw new AppError(404, 'NOT_FOUND', 'Reversal request not found');
+    const { request, transaction } = await decideReversal({ id: req.params.id, user: req.user, approve: req.body.approve, note: req.body.note, ip: req.ip });
+    res.status(transaction ? 201 : 200).json({
+      request: requestView(request),
+      transaction: transaction && { reference: transaction.reference, type: transaction.type, reverses: transaction.reverses, amount: formatAmount(transaction.amount), createdAt: transaction.createdAt },
+    });
   } catch (e) { next(e); }
 });
 
