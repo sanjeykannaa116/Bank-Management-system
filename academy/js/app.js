@@ -243,7 +243,7 @@ content.addEventListener("input", e => {
   const key = e.target.dataset.runner || e.target.dataset.css;
   if (!key) return;
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { content.querySelector(`[data-preview="${key}"]`).srcdoc = runnerCode(key); }, 250);
+  previewTimer = setTimeout(() => { const f = content.querySelector(`[data-preview="${key}"]`); if (f) f.srcdoc = runnerCode(key); }, 250);
 });
 content.addEventListener("click", async e => {
   if (e.target.dataset.tab) {
@@ -310,6 +310,7 @@ function render() {
   else if (mod.track) content.innerHTML = trackPage(mod.track);
   else if (mod.id === "progress") content.innerHTML = progressPage();
   else if (mod.id === "playground") content.innerHTML = playgroundPage();
+  else if (mod.id === "challenges") content.innerHTML = challengesPage();
   else content.innerHTML = soonPage(mod);
 }
 

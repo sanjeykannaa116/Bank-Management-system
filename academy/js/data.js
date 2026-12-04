@@ -8,7 +8,7 @@ const MODULES = [
   { id: "devops", name: "DevOps Learning", track: "devops", ready: true },
   { id: "cloud", name: "Cloud Computing", track: "cloud", ready: true },
   { id: "playground", name: "Coding Playground", ready: true },
-  { id: "challenges", name: "Daily Challenges" },
+  { id: "challenges", name: "Daily Challenges", ready: true },
   { id: "interview", name: "Interview Preparation" },
   { id: "dsa", name: "DSA Practice" },
   { id: "projects", name: "Projects" },

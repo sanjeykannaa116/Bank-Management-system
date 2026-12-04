@@ -1,0 +1,46 @@
+// Daily Challenges: short timed JS problems. Each runs in the Web Worker runner (runJS)
+// and is checked by a test expression; solved state is saved as "chal:<id>".
+const CHALLENGES = [
+  { id: "interest", title: "Simple interest", level: "Easy", minutes: 5,
+    task: "Write simpleInterest(p, rate, years) returning p * rate * years / 100.",
+    starter: "function simpleInterest(p, rate, years) {\n  \n}\nconsole.log(simpleInterest(1000, 5, 2)); // 100",
+    test: "simpleInterest(1000,5,2)===100 && simpleInterest(2500,4,3)===300" },
+  { id: "mask", title: "Mask card number", level: "Easy", minutes: 5,
+    task: "Write mask(card) that replaces all but the last 4 characters with *. mask(\"1234567812345678\") → \"************5678\".",
+    starter: "function mask(card) {\n  \n}\nconsole.log(mask(\"1234567812345678\"));",
+    test: "mask('1234567812345678')==='************5678' && mask('9876')==='9876' && mask('123456')==='**3456'" },
+  { id: "balance", title: "Running balance", level: "Medium", minutes: 10,
+    task: "Write balances(start, txns) returning an array of the balance after each transaction. balances(100, [50, -30]) → [150, 120].",
+    starter: "function balances(start, txns) {\n  \n}\nconsole.log(balances(100, [50, -30]));",
+    test: "JSON.stringify(balances(100,[50,-30]))==='[150,120]' && JSON.stringify(balances(0,[]))==='[]'" },
+  { id: "group", title: "Spending by category", level: "Medium", minutes: 10,
+    task: "Write byCategory(txns) where txns is [{cat, amount}], returning an object of totals per category. byCategory([{cat:\"food\",amount:5},{cat:\"food\",amount:7}]) → {food: 12}.",
+    starter: "function byCategory(txns) {\n  \n}\nconsole.log(byCategory([{cat:'food',amount:5},{cat:'rent',amount:900},{cat:'food',amount:7}]));",
+    test: "(r=>r.food===12&&r.rent===900&&Object.keys(r).length===2)(byCategory([{cat:'food',amount:5},{cat:'rent',amount:900},{cat:'food',amount:7}]))" }
+];
+// Today's featured challenge rotates by date.
+const dailyChallenge = () => CHALLENGES[Math.floor(Date.now() / 864e5) % CHALLENGES.length];
+const chalStart = {};
+function challengesPage() {
+  const solved = CHALLENGES.filter(c => Progress.isDone("chal:" + c.id)).length, today = dailyChallenge();
+  const now = Date.now();
+  return `<h2>Daily Challenges</h2><p class="muted">Small timed coding problems. Beat the target time; your code runs in a sandboxed worker.</p>
+    <div class="card" style="margin-bottom:16px">Solved: ${solved}/${CHALLENGES.length} ${bar(Math.round(solved / CHALLENGES.length * 100))}
+      <p>⭐ Today's challenge: <a href="#challenges" data-jump="chal-${today.id}">${esc(today.title)}</a></p></div>
+    ${CHALLENGES.map(c => { chalStart[c.id] = now; const ok = Progress.isDone("chal:" + c.id);
+      return `<section class="card chapter" id="chal-${c.id}">
+      <h3>${esc(c.title)} <span class="muted">· ${c.level} · target ${c.minutes} min</span> ${ok ? '<span class="pass">✔ solved</span>' : ""}</h3>
+      <p>${esc(c.task)}</p>${jsRunner("c-" + c.id, c.starter)}
+      <p><button class="btn" data-chal="${c.id}">Submit</button> <span class="result" id="res-c-${c.id}"></span></p></section>`; }).join("")}`;
+}
+document.getElementById("content").addEventListener("click", async e => {
+  const id = e.target.dataset.chal;
+  if (!id) return;
+  const c = CHALLENGES.find(x => x.id === id), r = await runJS(pane2(c.id), c.test);
+  showConsole("c-" + id, r);
+  const secs = Math.round((Date.now() - chalStart[id]) / 1000), res = $("#res-c-" + id);
+  if (r.ok) Progress.toggle("chal:" + id, true);
+  res.textContent = r.ok ? `✔ Solved in ${Math.floor(secs / 60)}m ${secs % 60}s${secs <= c.minutes * 60 ? " — under target! 🏆" : ""}` : "✘ Not yet — check the console and try again.";
+  res.className = "result " + (r.ok ? "ok" : "bad");
+});
+const pane2 = id => content.querySelector(`[data-js="c-${id}"]`).value;

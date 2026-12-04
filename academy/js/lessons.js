@@ -117,6 +117,26 @@ const LESSONS = {
           starter: "<div>Header</div>\n<div>Content</div>\n<div>Footer</div>",
           check: d => !!d.querySelector("header nav") && !!d.querySelector("main") && !!d.querySelector("footer")
         }
+      },
+      {
+        id: "tables",
+        title: "Tables",
+        explain: "Use <table> for tabular data (never for page layout). <thead> holds header rows with <th> cells (scope=\"col\" helps screen readers), <tbody> holds data rows of <td> cells, and <caption> describes the table. colspan/rowspan merge cells.",
+        syntax: `<table>
+  <caption>December statement</caption>
+  <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Amount</th></tr></thead>
+  <tbody>
+    <tr><td>Dec 1</td><td>Salary</td><td>+3000</td></tr>
+    <tr><td>Dec 2</td><td>Rent</td><td>-1200</td></tr>
+  </tbody>
+</table>`,
+        realWorld: "Every bank statement is a table: date, description, debit, credit and balance columns, one row per transaction.",
+        exercise: {
+          task: "Build a statement table with a <caption>, a <thead> row of at least 3 <th> cells (Date, Description, Amount) and a <tbody> with at least 2 transaction rows.",
+          starter: "<!-- statement table -->\n",
+          check: d => !!d.querySelector("table caption") && d.querySelectorAll("table thead th").length >= 3 &&
+            d.querySelectorAll("table tbody tr").length >= 2 && !!d.querySelector("tbody td")
+        }
       }
     ],
     mcqs: [
