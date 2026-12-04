@@ -136,3 +136,6 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px
 .notes-grid select, .notes-grid textarea, .notes-grid input { width: 100%; margin: 6px 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
 #noteList { padding-left: 18px; } #noteList li { margin: 6px 0; } #noteList span { display: block; font-size: .85rem; }
 @media (max-width: 800px) { .notes-grid { grid-template-columns: 1fr; } }
+.qa { border-top: 1px solid var(--border, #8884); padding: 8px 0; }
+.qa summary { cursor: pointer; font-weight: 600; }
+.mcq.right { border-color: #2a9d5c; } .mcq.wrong { border-color: #d64545; }

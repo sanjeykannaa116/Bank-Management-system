@@ -1,0 +1,57 @@
+// Session 10: Interview Preparation (reveal answers) and Quiz System (random 10 MCQs from all lessons).
+const INTERVIEW = {
+  HTML: [
+    ["What is semantic HTML and why does a bank site need it?", "Tags that describe meaning (<header>, <nav>, <main>, <table>, <button>). Screen readers, search engines and tests understand the page; banks must meet accessibility rules, so a real <button> beats a clickable <div>."],
+    ["How do you make a login form accessible?", "Every input has a <label for> (or aria-label), correct type (email, password), autocomplete hints, required where needed, and errors announced with aria-live or aria-describedby."],
+    ["GET vs POST in a form?", "GET puts data in the URL (bookmarkable, cached, logged) – fine for search. POST sends it in the body – use it for logins, transfers and anything that changes data."],
+    ["What does the viewport meta tag do?", "width=device-width, initial-scale=1 makes mobile browsers use the real screen width instead of a zoomed-out 980px layout, so media queries work."]
+  ],
+  CSS: [
+    ["Explain the box model and box-sizing: border-box.", "Element size = content + padding + border (+ margin outside). border-box makes width include padding and border, so a 300px card stays 300px."],
+    ["Flexbox or Grid for an account dashboard?", "Grid for the 2-D page layout (rows and columns of cards); Flexbox for 1-D pieces inside them (a card header with name left, balance right)."],
+    ["How does specificity work?", "Inline style > id > class/attribute/pseudo-class > element. Equal specificity: the later rule wins. !important overrides all and should be rare."],
+    ["How do you support dark mode?", "Define colors as custom properties on :root, override them under a [data-theme=dark] selector or prefers-color-scheme media query, and use var(--x) everywhere."]
+  ],
+  JavaScript: [
+    ["let vs const vs var?", "const can't be reassigned, let can; both are block-scoped. var is function-scoped and hoisted, which causes bugs – avoid it."],
+    ["Why is 0.1 + 0.2 !== 0.3 a problem for money?", "Numbers are binary floating point. Store money in the smallest unit (paise/cents) as integers, or use a decimal library, and format only for display."],
+    ["What is event delegation?", "One listener on a parent handles events from children via event.target.closest(). It works for rows added later and uses less memory."],
+    ["Promise.all vs Promise.allSettled?", "all rejects as soon as one promise fails; allSettled waits for all and reports each result – use it when a dashboard should show what loaded even if one widget fails."],
+    ["How do you prevent XSS when showing a payee name?", "Never insert user text with innerHTML; use textContent (or escape it). Validate on the server too and use a Content-Security-Policy."]
+  ]
+};
+
+function interviewPage() {
+  return `<h2>Interview Preparation</h2><p class="muted">Answer out loud first, then reveal the model answer.</p>
+    ${Object.entries(INTERVIEW).map(([topic, qs]) => `<section class="card chapter"><h3>${esc(topic)}</h3>
+      ${qs.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>`).join("")}`;
+}
+
+// Pool every lesson MCQ with its topic name; pick 10 at random for each new quiz.
+let quizSet = [];
+function quizPage() {
+  const pool = Object.entries(LESSONS).flatMap(([id, L]) =>
+    L.mcqs.map(m => ({ ...m, topic: (TOPICS.find(t => t.id === id) || { name: id }).name })));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  quizSet = pool.slice(0, 10);
+  return `<h2>Quiz System</h2><p class="muted">10 random questions from all lessons (${pool.length} in the pool).</p>
+    <section class="card chapter">${quizSet.map((m, i) => `<fieldset class="mcq" id="mq${i}"><legend>${i + 1}. ${esc(m.q)} <span class="muted">· ${esc(m.topic)}</span></legend>
+      ${m.options.map((o, j) => `<label><input type="radio" name="mq${i}" value="${j}"> ${esc(o)}</label>`).join("")}</fieldset>`).join("")}
+      <p><button class="btn" id="mixQuizBtn">Submit</button> <button class="btn ghost" id="newQuizBtn">New quiz</button>
+      <span class="result" id="mixQuizRes"></span></p></section>`;
+}
+
+content.addEventListener("click", e => {
+  if (e.target.id === "newQuizBtn") content.innerHTML = quizPage();
+  if (e.target.id !== "mixQuizBtn") return;
+  let score = 0;
+  quizSet.forEach((m, i) => {
+    const pick = content.querySelector(`input[name="mq${i}"]:checked`), ok = pick && +pick.value === m.answer;
+    if (ok) score++;
+    const fs = content.querySelector(`#mq${i}`);
+    fs.classList.toggle("right", !!ok); fs.classList.toggle("wrong", !ok);
+  });
+  const res = $("#mixQuizRes");
+  res.textContent = `Score: ${score}/${quizSet.length}` + (score >= 8 ? " – great!" : " – review the red questions.");
+  res.className = "result " + (score >= 8 ? "ok" : "bad");
+});

@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 9 (completed) · **Next session:** 10
+**Branch:** `study` · **Current session:** 10 (completed) · **Next session:** 11
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -25,7 +25,10 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Progress Tracker | ✅ Per-track %, reset |
 | Daily Challenges | ✅ 4 timed JS + 2 DOM challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
 | Notes | ✅ One note per topic + General (`js/notes.js`), saves as you type (localStorage, memory fallback), filterable list, download all as .txt |
-| Interview, DSA, Projects, Calendar, Quiz, Certifications | ⏳ Placeholder |
+| Interview Preparation | ✅ 13 banking-flavoured HTML/CSS/JS questions with reveal answers (`js/modules.js`) |
+| Quiz System | ✅ 10 random MCQs from every lesson's pool, per-question right/wrong marking, New quiz (`js/modules.js`) |
+| jQuery lesson | ✅ `js/lessons-jquery.js`; `lib: "jquery"` makes the DOM runner inline vendored jQuery 3.6.1 (`js/vendor/jquery-src.js`, works offline and from file://) with a mocked `$.ajax` |
+| DSA, Projects, Calendar, Certifications | ⏳ Placeholder |
 
 Also done: dark/light mode, search across topics and modules, responsive layout (mobile menu).
 
@@ -33,7 +36,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Next: Phase 1 extras, then Phase 2 (jQuery, Bootstrap, React).
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 started: jQuery done (4 chapters). Next: Bootstrap, React.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -41,9 +44,10 @@ CSS3: Selectors, Box model, Colors and units, Flexbox, Grid, Media queries, Posi
 JavaScript: Variables and data types, Operators, Conditionals, Loops, Functions, Arrays and objects, Strings, ES6 classes, Error handling, Promises, async/await, Fetch API and JSON.
 DOM Manipulation: Selecting elements, Changing text/attributes/classes, Creating and removing elements, Events, Forms, localStorage, Event bubbling and delegation, Fetch and render data.
 Responsive Design: Viewport meta, Mobile-first, Fluid units, Responsive images, Breakpoints, Responsive navigation.
+jQuery: Selectors and ready, Changing content/classes/elements, Events and delegation, AJAX with $.getJSON.
 
 ## Pending chapters
-Frontend Phase 2 (jQuery, Bootstrap, React), Phase 3, then all other tracks.
+jQuery (more chapters optional: effects/animations), Bootstrap, React, Frontend Phase 3, then all other tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -113,7 +117,21 @@ Frontend Phase 2 (jQuery, Bootstrap, React), Phase 3, then all other tracks.
 - Tests: `node --check` on all JS; headless Chromium: all 4 new exercises reject the starter and pass with a correct solution, older DOM exercise (Selecting) still passes, both DOM challenges reject the starter and pass, JS challenge still passes, 375px view of DOM lesson and Challenges has no horizontal scroll. 0 console errors.
 - Bugs fixed: fetch exercise failed even with correct code because the test ran before the async render finished (test now runs after a 300ms wait inside the same eval scope).
 
-## Next session objectives (Session 10)
+### Session 10 (2026-12-04)
+- New `js/lessons-jquery.js`: jQuery topic (4 chapters with explanation, syntax, banking example and checked exercise; 6 MCQs; payee manager assignment). New `js/modules.js`: Interview Preparation and Quiz System modules. New `js/vendor/jquery-src.js` (jQuery 3.6.1 as a string, vendored library).
+- `js/app.js`: `domRunner(..., lib)` marks the iframe; `runDOM` prepends `jqBoot()` (inlined jQuery + mocked `$.ajax`) for jQuery lessons; interview/quiz routes. `js/data.js`: both modules ready. `index.html`: 3 script tags. `css/styles.css`: Q&A and right/wrong quiz styles.
+- Code lines: 179 added, 7 modified (`git diff --numstat`; vendored jQuery counted as its 2 lines).
+- Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 4 jQuery exercises pass with correct solutions and the starters are rejected, interview shows 13 questions, quiz shows 10 and grades/new quiz work, playground still runs, jQuery Lessons button on Frontend page, no horizontal scroll at 375px. 0 console errors.
+- Bugs fixed: loading jQuery via `<script src>` in the sandboxed iframe fails from file:// ("Not allowed to load local resource") — now inlined from a string.
+
+## Next session objectives (Session 11)
+1. Bootstrap topic (`js/lessons-bootstrap.js`): grid, components, utilities, forms — vendor Bootstrap CSS the same offline way (string inlined into the runner iframe via a `lib` flag).
+2. DSA Practice module: 4–6 banking-flavoured array/string/hash-map problems using the Worker runner with tests.
+3. Optional jQuery chapter: effects (.hide/.fadeIn/.slideToggle) with a checked exercise.
+4. Known limitation: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery-src.js (~90KB) loads on every page.
+Budget: 500 lines.
+
+## Previous objectives (Session 10)
 1. Begin Frontend Phase 2: new `js/lessons-jquery.js` (jQuery topic: selectors, events, DOM changes, AJAX) — load jQuery into the DOM runner iframe only for that lesson (check offline fallback; CDN may be blocked in tests).
 2. Interview module (replace placeholder): banking-flavoured Q&A for HTML/CSS/JS with reveal answers.
 3. Quiz module: random 10-question mixed quiz from all lesson MCQs.

@@ -9,13 +9,13 @@ const MODULES = [
   { id: "cloud", name: "Cloud Computing", track: "cloud", ready: true },
   { id: "playground", name: "Coding Playground", ready: true },
   { id: "challenges", name: "Daily Challenges", ready: true },
-  { id: "interview", name: "Interview Preparation" },
+  { id: "interview", name: "Interview Preparation", ready: true },
   { id: "dsa", name: "DSA Practice" },
   { id: "projects", name: "Projects" },
   { id: "progress", name: "Progress Tracker", ready: true },
   { id: "notes", name: "Notes", ready: true },
   { id: "calendar", name: "Learning Calendar" },
-  { id: "quiz", name: "Quiz System" },
+  { id: "quiz", name: "Quiz System", ready: true },
   { id: "certs", name: "Certification Tracker" }
 ];
 

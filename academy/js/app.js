@@ -159,13 +159,13 @@ function showConsole(key, r) {
 }
 // DOM runner: HTML + JS (+ optional CSS) run together in a sandboxed iframe ("allow-scripts allow-forms":
 // opaque origin, no access to the app or its storage). Results come back via postMessage.
-function domRunner(key, html, js, css) {
+function domRunner(key, html, js, css, lib) {
   const tab = (p, l, on) => `<button class="tab${on ? " active" : ""}" data-tab="${p}" data-key="${key}">${l}</button>`;
   const ta = (p, v, hide) => `<textarea data-pane="${p}" data-key="${key}" spellcheck="false" aria-label="${p.toUpperCase()} editor"${hide ? " hidden" : ""}>${esc(v)}</textarea>`;
   return `<div class="tabs">${tab("html", "HTML", 1)}${css == null ? "" : tab("css", "CSS")}${tab("js", "JS")}
     <button class="btn small" data-rundom="${key}">▶ Run</button></div>
     <div class="runner"><div class="editors">${ta("html", html)}${css == null ? "" : ta("css", css, 1)}${ta("js", js, 1)}</div>
-    <iframe sandbox="allow-scripts allow-forms" title="Preview" data-preview="${key}"></iframe></div>
+    <iframe sandbox="allow-scripts allow-forms" title="Preview" data-preview="${key}"${lib ? ` data-lib="${lib}"` : ""}></iframe></div>
     <pre class="console dom" data-console="${key}" aria-live="polite">Press Run to execute your code. Console output appears here.</pre>`;
 }
 const pane = (key, p) => content.querySelector(`[data-key="${key}"][data-pane="${p}"]`);
@@ -192,9 +192,15 @@ parent.postMessage({domRun:${lit(key)},logs,ok,error},"*");});<\/script>`;
     const done = data => { clearTimeout(timer); delete domPending[key]; resolve(data); };
     const timer = setTimeout(() => done({ logs: [], error: "No result after 3s (infinite loop or page error?)", ok: false }), 3000);
     domPending[key] = { win: f.contentWindow, done };
-    f.srcdoc = boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
+    f.srcdoc = (f.dataset.lib === "jquery" ? jqBoot() : "") + boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
   });
 }
+// jQuery lessons only: load the vendored copy (works offline) and mock $.ajax with the same fake API.
+const jqBoot = () => `<script>${(window.JQUERY_SRC || "").replace(/<\/script/gi, "<\\/script")}<\/script>
+<script>if(window.jQuery){const DB={"/api/accounts":[{id:1,owner:"Asha",balance:5200},{id:2,owner:"Ravi",balance:830},{id:3,owner:"Meena",balance:12750}]};
+jQuery.ajax=(u,o)=>{o=typeof u==="object"?u:Object.assign({url:u},o);const d=jQuery.Deferred();setTimeout(()=>{const v=DB[o.url];
+if(v){const c=JSON.parse(JSON.stringify(v));o.success&&o.success(c);d.resolve(c);}else{o.error&&o.error({status:404});d.reject({status:404});}},50);return d.promise();};}
+else console.error("jQuery failed to load");<\/script>`;
 const exId = (topic, ch) => `ex:${topic}:${ch}`;
 const parseHTML = code => new DOMParser().parseFromString(code, "text/html");
 
@@ -209,7 +215,7 @@ function lessonPage(topic) {
       <h4>Syntax</h4><pre><code>${esc(c.syntax)}</code></pre>
       <h4>Real-world example</h4><p>${esc(c.realWorld)}</p>
       <h4>Exercise</h4><p>${esc(c.exercise.task)}</p>
-      ${c.exercise.dom != null ? domRunner(c.id, c.exercise.dom, c.exercise.js) : c.exercise.js != null ? jsRunner(c.id, c.exercise.js) : runner(c.id, c.exercise.starter, c.exercise.css)}
+      ${c.exercise.dom != null ? domRunner(c.id, c.exercise.dom, c.exercise.js, null, L.lib) : c.exercise.js != null ? jsRunner(c.id, c.exercise.js) : runner(c.id, c.exercise.starter, c.exercise.css)}
       <p><button class="btn" data-check="${c.id}">Check answer</button> <span class="result" id="res-${c.id}"></span></p>
     </section>`;
   }).join("");
@@ -227,7 +233,7 @@ function lessonPage(topic) {
       <p><button class="btn" id="quizBtn">Submit quiz</button> <span class="result" id="quizRes"></span></p></section>
     <section class="card chapter"><h3>${esc(a.title)}</h3><p>${esc(a.brief)}</p>
       <ul>${a.requirements.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-      ${a.dom != null ? domRunner("assignment", a.dom, a.js, a.css) : a.js != null ? jsRunner("assignment", a.js) : `<p class="muted">Build it in the editor below; the preview updates as you type.</p>${runner("assignment", a.starter || "", a.css)}`}</section>`;
+      ${a.dom != null ? domRunner("assignment", a.dom, a.js, a.css, L.lib) : a.js != null ? jsRunner("assignment", a.js) : `<p class="muted">Build it in the editor below; the preview updates as you type.</p>${runner("assignment", a.starter || "", a.css)}`}</section>`;
 }
 
 function playgroundPage() {
@@ -321,6 +327,8 @@ function render() {
   else if (mod.id === "playground") content.innerHTML = playgroundPage();
   else if (mod.id === "challenges") content.innerHTML = challengesPage();
   else if (mod.id === "notes") content.innerHTML = typeof notesPage === "function" ? notesPage() : "";
+  else if (mod.id === "interview" && typeof interviewPage === "function") content.innerHTML = interviewPage();
+  else if (mod.id === "quiz" && typeof quizPage === "function") content.innerHTML = quizPage();
   else content.innerHTML = soonPage(mod);
 }
 
