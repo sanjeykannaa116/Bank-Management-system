@@ -18,6 +18,15 @@ const INTERVIEW = {
     ["What is event delegation?", "One listener on a parent handles events from children via event.target.closest(). It works for rows added later and uses less memory."],
     ["Promise.all vs Promise.allSettled?", "all rejects as soon as one promise fails; allSettled waits for all and reports each result – use it when a dashboard should show what loaded even if one widget fails."],
     ["How do you prevent XSS when showing a payee name?", "Never insert user text with innerHTML; use textContent (or escape it). Validate on the server too and use a Content-Security-Policy."]
+  ],
+  "React / jQuery": [
+    ["Why does React need a key on list items?", "Keys let React match items between renders. A stable id keeps input focus and state on the right row when the list is sorted or an item is deleted; an array index breaks that."],
+    ["Props vs state?", "Props come from the parent and are read-only; state is owned by the component and changed with its setter, which re-renders it. Shared state is lifted to a common parent."],
+    ["When would you still use jQuery today?", "Maintaining older bank portals or adding small behaviour to server-rendered pages. New apps use modern DOM APIs or a framework like React."]
+  ],
+  DSA: [
+    ["How do you find two transactions that sum to a target in O(n)?", "Walk the list once with a Map of value → index; for each amount check whether target − amount is already in the map."],
+    ["Which data structure checks balanced brackets in an expression?", "A stack: push opening brackets, pop and compare on closing ones; it is balanced if the stack is empty at the end."]
   ]
 };
 

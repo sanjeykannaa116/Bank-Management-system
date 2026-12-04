@@ -152,6 +152,11 @@ postMessage({logs,ok,error});};`;
     w.postMessage({ code, test: test || "true" });
   });
 }
+// TypeScript lessons (lang: "ts") type-check and compile first (runTS in lessons-ts.js).
+function runCode(code, test, needs) {
+  const L = LESSONS[currentLesson()];
+  return L && L.lang === "ts" && typeof runTS === "function" ? runTS(code, test, needs) : runJS(code, test);
+}
 function showConsole(key, r) {
   const out = content.querySelector(`[data-console="${key}"]`);
   out.textContent = [...r.logs, r.error ? "⚠ " + r.error : ""].filter(Boolean).join("\n") || "(no output)";
@@ -269,7 +274,7 @@ content.addEventListener("click", async e => {
   }
   if (e.target.dataset.run) {
     const k = e.target.dataset.run;
-    showConsole(k, await runJS(content.querySelector(`[data-js="${k}"]`).value));
+    showConsole(k, await runCode(content.querySelector(`[data-js="${k}"]`).value));
   }
   if (e.target.dataset.rundom) { const k = e.target.dataset.rundom; showConsole(k, await runDOM(k)); }
   if (e.target.dataset.note && typeof notesPage === "function") notesPage.current = e.target.dataset.note;
@@ -285,7 +290,7 @@ content.addEventListener("click", async e => {
       if (ch.exercise.dom != null) {
         const r = await runDOM(chId, ch.exercise.test); showConsole(chId, r); ok = r.ok;
       } else if (ch.exercise.js != null) {
-        const r = await runJS(content.querySelector(`[data-js="${chId}"]`).value, ch.exercise.test);
+        const r = await runCode(content.querySelector(`[data-js="${chId}"]`).value, ch.exercise.test, ch.exercise.needs);
         showConsole(chId, r); ok = r.ok;
       } else if (ch.exercise.css == null) {
         const code = runnerCode(chId); ok = !!ch.exercise.check(parseHTML(code));

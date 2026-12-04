@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 12 (completed) · **Next session:** 13
+**Branch:** `study` · **Current session:** 13 (completed) · **Next session:** 14
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -29,6 +29,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Quiz System | ✅ 10 random MCQs from every lesson's pool, per-question right/wrong marking, New quiz (`js/modules.js`) |
 | jQuery lesson | ✅ `js/lessons-jquery.js`; `lib: "jquery"` makes the DOM runner inline vendored jQuery 3.6.1 (`js/vendor/jquery-src.js`, works offline and from file://) with a mocked `$.ajax` |
 | React lesson | ✅ `js/lessons-react.js`; `lib: "react"` makes the DOM runner inline vendored React 19.2.8 + ReactDOM client (`js/vendor/react-src.js`, esbuild IIFE bundle from local node_modules). No JSX compiler offline, so lessons use `React.createElement` (aliased `h`) with JSX shown in comments |
+| TypeScript lesson | ✅ `js/lessons-ts.js`; `lang: "ts"` routes Run/Check through `runCode` → `runTS`: lazily loads `js/vendor/typescript-src.js` (TypeScript 6.0.3 minified with esbuild + ES5–ES2017 lib .d.ts as `TS_LIBS`, ~3.9MB, only on first TS run), type-checks in strict mode with an in-memory compiler host, shows type errors with line numbers, then runs the emitted JS in the Worker. `needs` regexes require annotations in the source |
 | Bootstrap lesson | ✅ `js/lessons-bootstrap.js`; `lib: "bootstrap"` makes the DOM runner inline vendored Bootstrap 5.3.2 CSS (`js/vendor/bootstrap-src.js`, Bootswatch Cerulean build) |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
@@ -39,7 +40,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (6). Next: Frontend Phase 3 (TypeScript).
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3 in progress: TypeScript done (5 chapters); next Tailwind CSS.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -48,11 +49,12 @@ JavaScript: Variables and data types, Operators, Conditionals, Loops, Functions,
 DOM Manipulation: Selecting elements, Changing text/attributes/classes, Creating and removing elements, Events, Forms, localStorage, Event bubbling and delegation, Fetch and render data.
 Responsive Design: Viewport meta, Mobile-first, Fluid units, Responsive images, Breakpoints, Responsive navigation.
 jQuery: Selectors and ready, Changing content/classes/elements, Events and delegation, AJAX with $.getJSON, Effects (hide/show/fade/slide).
-React: Components and createElement, Props, State with useState and events, Lists/keys/conditional rendering, Controlled forms, useEffect data loading.
+React: Components and createElement, Props, State with useState and events, Lists/keys/conditional rendering, Controlled forms, useEffect data loading, Lifting state up, useContext.
+TypeScript: Basic types and inference, Typed functions, Interfaces and type aliases, Unions/literals/narrowing, Generics.
 Bootstrap: Grid (container/row/col), Components (buttons, cards, alerts, badges), Utility classes, Forms and validation styles.
 
 ## Pending chapters
-React extras (useContext, custom hooks, JSX compiler), Frontend Phase 3 (TypeScript, Tailwind, Angular), then all other tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (classes/access modifiers, utility types, TS with React), Frontend Phase 3 (Tailwind, Angular), then all other tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -143,7 +145,21 @@ React extras (useContext, custom hooks, JSX compiler), Frontend Phase 3 (TypeScr
 - Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 6 React exercises and the jQuery Effects exercise reject the starter and pass with a correct solution (state/form tests click buttons and type into controlled inputs, form test also requires preventDefault), jQuery Selectors still passes (regression), both new DSA problems reject the starter and pass (maxBalance regression passes), React Lessons button on Frontend page, theme toggle, quiz/playground/Bootstrap/dashboard have no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed: 375px React lesson scrolled horizontally because of a long unbreakable `ReactDOM.createRoot(...)` word in the text (`overflow-wrap: anywhere`); form exercise starter navigated the sandbox on submit and timed out (test now intercepts submit).
 
-## Next session objectives (Session 13)
+### Session 13 (2026-12-04)
+- New `js/lessons-ts.js`: TypeScript topic (5 chapters: basic types, typed functions, interfaces/type aliases, unions + narrowing, generics; each with explanation, syntax, banking example and a checked exercise compiled by the real TS compiler; 6 MCQs; typed account service assignment). New `js/vendor/typescript-src.js` (TypeScript 6.0.3 compiler minified + lib .d.ts files, lazy-loaded).
+- `js/app.js`: `runCode()` picks `runTS` for `lang: "ts"` lessons (Run and Check). `js/lessons-react.js`: chapters Lifting state up and useContext (theme toggle) + 1 MCQ. `js/modules.js`: Interview sections "React / jQuery" (3 Q&A) and "DSA" (2 Q&A). `index.html`: script tag.
+- Code lines: 237 added, 2 modified (`git diff --numstat`; vendored compiler not counted, it is a generated library file).
+- Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 5 TS exercises reject the starter (type errors listed with line numbers, or missing annotation/narrowing hint) and pass with a correct solution, TS quiz 6/6 passes, assignment Run type-checks and logs, both new React exercises reject the starter and pass, React Components and JS Promises exercises still behave (regression), Interview shows 5 sections, TypeScript Lessons button on Frontend page, no horizontal scroll at 375px. 0 console errors.
+- Bugs fixed: compiled TS starts with "use strict", which made indirect-eval declarations invisible to tests — stripped before running.
+
+## Next session objectives (Session 14)
+1. Tailwind CSS topic (`js/lessons-tailwind.js`, Frontend Phase 3): utility classes, spacing/colors, flex/grid, responsive prefixes, dark: variant. Check for a local tailwindcss package / prebuilt CSS to vendor (offline); exercises checked with computed styles like Bootstrap.
+2. TypeScript extras: classes with access modifiers, utility types (Partial, Pick, Omit, Readonly); a TS challenge in Daily Challenges (challenges.js would need `lang: "ts"` → runTS).
+3. Optional React challenge in Daily Challenges (DOM runner with `lib: "react"`).
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery/bootstrap/react vendor strings still load on every page (could reuse the lazy `loadTS` pattern); first TS check takes ~1s while the compiler loads.
+Budget: 500 lines.
+
+## Previous objectives (Session 13)
 1. TypeScript topic (`js/lessons-ts.js`, Frontend Phase 3): types, interfaces, unions, generics, functions. Needs a TS→JS transform offline: `/opt/npm-tools/node_modules/typescript` exists but is ~9MB; prefer esbuild-wasm if present, else teach with a small type-stripping step plus JSDoc/`// @ts` explanations and checked runtime exercises.
 2. React extras: useContext (theme/user), lifting state up between components; optional React challenge in Daily Challenges.
 3. Add React/jQuery/DSA MCQs to the Interview Preparation module (3–4 questions).

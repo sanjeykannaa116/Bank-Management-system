@@ -134,3 +134,51 @@ h(Badge, { label: "Premium", tone: "gold" });`,
     css: ".card { border: 1px solid #ccc; border-radius: 8px; padding: 8px; margin: 6px 0; }"
   }
 };
+
+// Session 13: lifting state up and useContext.
+LESSONS["frontend:react"].chapters.push(
+  {
+    id: "rx-lift",
+    title: "Lifting state up (sharing state between components)",
+    explain: "When two components need the same data, move the state to their closest common parent. The parent keeps the state and passes the value down as a prop, plus a callback (onAdd, onChange) that children call to change it. Data flows down, events flow up — so both children always show the same value.",
+    syntax: `function Parent() {
+  const [total, setTotal] = React.useState(0);
+  return h("div", null,
+    h(AddButton, { onAdd: amt => setTotal(t => t + amt) }),
+    h(Summary, { total }));
+}
+function AddButton({ onAdd }) { return h("button", { onClick: () => onAdd(100) }, "+100"); }
+function Summary({ total }) { return h("p", null, "Total: " + total); }`,
+    realWorld: "On a transfer screen, the amount entered in the form and the 'You will send ₹X' summary card are siblings; the amount lives in the page component so both stay in sync.",
+    exercise: {
+      task: "Build Bank (parent, state balance = 500) rendering Controls and Display. Controls gets onChange and shows buttons #plus \"+100\" and #minus \"-100\" that call onChange(100) / onChange(-100). Display gets balance and shows <p id=\"show\">Balance: 500</p>. Keep the state only in Bank.",
+      dom: '<div id="root"></div>',
+      js: "const h = React.createElement;\nfunction Controls({ onChange }) {\n  return h(\"div\", null);\n}\nfunction Display({ balance }) {\n  return h(\"p\", { id: \"show\" }, \"Balance: \" + balance);\n}\nfunction Bank() {\n  return h(\"div\", null, h(Display, { balance: 500 }));\n}\nReactDOM.createRoot(document.getElementById(\"root\")).render(h(Bank));\n",
+      test: `(async()=>{const q=s=>document.querySelector(s);if(!q('#plus'))return false;q('#plus').click();${RX_WAIT};q('#plus').click();${RX_WAIT};q('#minus').click();${RX_WAIT};return q('#show').textContent==='Balance: 600'&&Controls.length<=1&&Display.length<=1;})()`
+    }
+  },
+  {
+    id: "rx-context",
+    title: "useContext: app-wide data without prop drilling",
+    explain: "Passing the same prop through many layers ('prop drilling') gets messy. React.createContext(defaultValue) creates a context; wrap part of the tree in h(Ctx.Provider, { value }, children); any component inside reads it with React.useContext(Ctx). When the Provider's value changes, every consumer re-renders. Use it for the logged-in user, theme or language.",
+    syntax: `const UserCtx = React.createContext(null);
+function App() {
+  return h(UserCtx.Provider, { value: { name: "Asha" } }, h(Layout));
+}
+function Layout() { return h("main", null, h(Avatar)); } // no props passed
+function Avatar() {
+  const user = React.useContext(UserCtx);
+  return h("span", null, user.name);
+}`,
+    realWorld: "Net-banking apps keep the signed-in customer and the light/dark theme in context, so the header, menu and every page read them directly.",
+    exercise: {
+      task: "Create ThemeCtx with React.createContext(\"light\"). App holds state theme (\"light\") and renders ThemeCtx.Provider with value theme, containing a button #flip that toggles light/dark and a Badge component. Badge reads the theme with React.useContext and renders <p id=\"badge\">Theme: light</p>. Do not pass theme to Badge as a prop.",
+      dom: '<div id="root"></div>',
+      js: "const h = React.createElement;\n// const ThemeCtx = React.createContext(\"light\");\nfunction Badge() {\n  return h(\"p\", { id: \"badge\" }, \"Theme: ?\");\n}\nfunction App() {\n  return h(\"div\", null, h(Badge));\n}\nReactDOM.createRoot(document.getElementById(\"root\")).render(h(App));\n",
+      test: `(async()=>{const q=s=>document.querySelector(s);if(typeof ThemeCtx==='undefined'||!q('#flip'))return false;const a=q('#badge').textContent==='Theme: light';q('#flip').click();${RX_WAIT};const b=q('#badge').textContent==='Theme: dark';q('#flip').click();${RX_WAIT};return a&&b&&q('#badge').textContent==='Theme: light'&&/useContext/.test(Badge.toString());})()`
+    }
+  }
+);
+LESSONS["frontend:react"].mcqs.push(
+  { q: "Two sibling components need the same state. Where should it live?", options: ["In both, kept in sync with useEffect", "In their closest common parent", "In a global variable", "In localStorage"], answer: 1 }
+);
