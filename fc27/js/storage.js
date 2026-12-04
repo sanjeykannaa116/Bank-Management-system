@@ -9,7 +9,7 @@
     settings: { difficulty: 'pro', duration: 6, camera: 'follow', showHelp: true },
     record: { w: 0, d: 0, l: 0, gf: 0, ga: 0 },
     history: [],
-    tour: null, trophies: [],
+    tour: null, trophies: [], career: null,
     ut: { club: [], formation: '4-3-3', xi: [], subs: [], packLog: [], played: 0, wins: 0, started: false,
       market: { seed: 1, bought: [], listings: [], log: [] } }
   });

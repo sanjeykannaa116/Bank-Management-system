@@ -251,3 +251,13 @@ select:focus, input:focus { border-color: var(--acc); outline: none; }
 .so-power { width: min(320px, 80vw); height: 12px; border-radius: 8px; background: var(--line); overflow: hidden; visibility: hidden; position: relative; }
 .so-power.show { visibility: visible; } .so-power i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--acc2) 75%, var(--bad)); }
 .so-power b { position: absolute; left: 90%; top: 0; bottom: 0; width: 2px; background: #fff; }
+/* career mode */
+.cr-tabs { justify-content: center; } .cr-pane { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; width: min(820px, 100%); }
+.cr-cards > div { background: var(--panel); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.cr-cards small, .cr-cards em { color: var(--mut); font-style: normal; font-size: 12px; } .cr-cards b { font-size: 18px; }
+.cr-cards em.ok { color: var(--acc); } .cr-cards em.bad { color: var(--bad); }
+.cr-cards .bar { display: block; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; } .cr-cards .bar i { display: block; height: 100%; background: var(--acc); }
+.cr-scroll { width: 100%; max-width: 980px; overflow-x: auto; } .cr-tbl { width: 100%; font-size: 13px; } .cr-tbl .l { text-align: left; white-space: nowrap; }
+.cr-tbl tr.q td:first-child { box-shadow: inset 3px 0 var(--acc); } .cr-tbl tr.rest { opacity: .5; } .cr-tbl small { color: var(--acc); font-size: 10px; }
+.cr-act { white-space: nowrap; } .cr-act .btn { margin: 1px; } .cr-league { width: min(560px, 100%); } .cr-league tr.rel td:first-child { box-shadow: inset 3px 0 var(--bad); }

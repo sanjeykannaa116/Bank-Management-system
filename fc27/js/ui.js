@@ -33,7 +33,7 @@
     { id: 'profile', title: 'Profile', desc: 'Record & match history' },
     { id: 'settings', title: 'Settings', desc: 'Difficulty, camera, save' },
     { id: 'ut', title: 'Ultimate Team', desc: 'Cards, squads & packs' },
-    { id: 'career', title: 'Career Mode', desc: 'Manager & player career', locked: true },
+    { id: 'career', title: 'Career Mode', desc: 'Seasons, transfers & promotion' },
     { id: 'tournament', title: 'Tournaments', desc: 'Groups & knockouts' },
     { id: 'shootout', title: 'Penalty Shootout', desc: 'Five kicks, then sudden death' },
     { id: 'training', title: 'Training', desc: 'Drills & set pieces', locked: true },

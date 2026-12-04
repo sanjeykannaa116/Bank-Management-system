@@ -1,6 +1,6 @@
 # Project Status
 
-**Phase:** Core gameplay and Ultimate Team done (roadmap steps 1–13, 15 and 16 done, 17 partial). Last session: 4 (2026-12-04).
+**Phase:** Core gameplay and Ultimate Team done plus Manager Career. Last session: 5 (2026-12-04).
 **Run:** open `fc27/index.html` in a browser. No server or build needed.
 
 ## Architecture
@@ -10,6 +10,7 @@
 | `js/engine.js` | Match engine: physics, movement, AI, goalkeepers, rules, stats (DOM-free, runs in Node for tests) |
 | `js/ut.js` | Ultimate Team: cards, special cards (TOTW, Icons), club, squad builder, chemistry, packs, transfer market, UT matches |
 | `js/tour.js` | Tournament mode (groups/knockouts, tables, CPU result model, trophies) and penalty shootout |
+| `js/career.js` | Manager Career: seasons, objectives, board, table, transfers, contracts, training, development, promotion/relegation |
 | `js/storage.js` | Save/load with validation, backup and recovery |
 | `js/ui.js` | Screens, navigation, input (keyboard/mouse/touch), canvas rendering, HUD, match flow |
 | `css/style.css` | UI styling, animations, responsive/touch layout |
@@ -20,12 +21,15 @@ Ultimate Team: cards (bronze/silver/gold/rare), starter club, squad builder with
 Transfer market: search, position/rating/club/nation/price filters, buy, transfer-list with sale chances after matches, 5% tax, history. Special cards: weekly Team of the Week, 10 Icons.
 Tournaments: Champions Cup (groups + semis + final) and Knockout Cup, tables, results, rewards, trophy cabinet, saved progress. Penalty shootout (in tournaments and standalone).
 
+Career Mode (manager): any club, league seasons with fixtures/table, board objectives and confidence, transfers, contracts, focused training and player development/ageing, team selection, promotion/relegation, history and titles.
+
 ## Partially implemented
+- Career: manager career only (no player career, no domestic cup, transfers always open, no CPU-to-CPU transfers).
 - Club management / player profile: read-only database browser only.
 - Economy: coins from matches, packs, quick sell and transfer market. No daily rewards, objectives or achievements yet.
 
 ## Not started (shown as "Planned" in the menu, not clickable features)
-Career Mode, Training, objectives, achievements, backend/MySQL.
+Player Career, Training drills, objectives, achievements, backend/MySQL.
 
 ## Known issues / limitations
 - CPU-vs-CPU tournament fixtures use a rating-based result model, not the full engine (for speed).
@@ -36,3 +40,4 @@ Career Mode, Training, objectives, achievements, backend/MySQL.
 - The player database has 192 players + specials, so packs still repeat over time (duplicates quick-sold).
 - Transfer-list asking price is entered with a browser prompt (works on desktop and mobile, but plain).
 - Not yet verified on real mobile devices or non-Chromium browsers.
+- Career CPU-vs-CPU fixtures use the rating-based result model.

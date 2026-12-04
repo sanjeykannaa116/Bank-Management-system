@@ -113,3 +113,33 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 5 — 2026-12-04 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-04, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 295 / 3,000 (git diff --numstat added lines: career.js 277, css 10, index.html 6, ui.js 1 replaced, storage.js 1 replaced).
+
+### Implemented
+- **Manager Career** (new `js/career.js`, main-menu tile unlocked):
+  - Pick any of the 12 clubs; play your club's league as a double round-robin (Premier Circuit 14 matchdays, Coastal League 6).
+  - Board objective set from your squad's rating rank (win league / top 3 / top half / avoid relegation / promotion), live "currently Nth" tracking, board confidence that moves with results and the season outcome.
+  - League table, full fixture list, news feed, season history, titles (also added to the global trophy cabinet with a 10,000-coin bonus).
+  - Promotion/relegation: bottom Premier club swaps with Coastal champion every season (other league simulated).
+  - Transfers: buy from any CPU club (they keep ≥13 players), sell your players (85 % of value), budget from prize money and results; bought players leave the CPU squads.
+  - Contracts: years and weekly wage, renew (+2 yrs, signing bonus, +10 % wage); expired contracts leave at season end while the squad stays ≥16.
+  - Training & development: up to 3 players on focused training; XP from appearances and training, faster for ≤23; end-of-season growth for youngsters and decline for 31+. Appearances and goals tracked.
+  - Team selection: formation picker, auto best XI from available players, Rest toggle.
+  - Matches play through the full engine (or simulate); the post-match button returns to the Career hub.
+- Save: new `career` field; older saves migrate automatically.
+
+### Testing performed
+- Headless Node: 9 full AI-vs-AI engine matches (120 s halves, three difficulties): all finished, no NaN; avg 2.7 goals, 8.2 shots (engine unchanged — regression check).
+- Playwright in /usr/bin/google-chrome: all main menu tiles, career setup, every career tab, buy (squad 16→17, budget charged), train/rest/renew, sell, a full career match through the engine to the post-match screen and back to the hub (matchday advanced), rest of season simulated → season 2 with history record and new fixtures, career persisted across reload, 390 px mobile without horizontal overflow, in-page logic check: 12 careers × 60 matchdays (≥4 seasons) with valid league membership, squad ≥16 and finite ratings. Zero console errors.
+- Found and fixed during testing: CPU squads have exactly 16 players, so the market was empty; CPU clubs now sell down to 13.
+
+### Next session priorities
+1. Player Career (create a player, play as one player, growth) and a domestic cup in career.
+2. Training drills (penalty practice via the shootout module), daily/weekly objectives, achievements.
+3. Gameplay: AI crosses + headers (corners still rare), pass assist/shot aim tuning, custom tournaments.
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.
