@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const mongoose = require('mongoose');
 const { Account, Transaction, AuditLog } = require('../models');
-const { buildPostings, buildReversalPostings, assertBalanced, checkDebit, canInitiate, CASH_ACCOUNT } = require('./ledger');
+const { buildPostings, buildReversalPostings, assertBalanced, checkDebit, applyDailyDebit, istDay, canInitiate, CASH_ACCOUNT } = require('./ledger');
 const { AppError } = require('../utils/errors');
 
 const newReference = () => `TXN${Date.now()}${crypto.randomInt(1e6).toString().padStart(6, '0')}`;
@@ -23,6 +23,15 @@ async function applyPostings(postings, user, session, { isReversal = false } = {
         perTxnLimit: isReversal ? undefined : BigInt(acct.perTxnLimit),
       }, p.amount);
       if (err) throw new AppError(422, err, err.replace('_', ' ').toLowerCase());
+      // Customer-initiated debits count toward the daily limit; staff cash postings and reversals do not.
+      if (!isReversal && user.role === 'CUSTOMER') {
+        const daily = applyDailyDebit({
+          used: BigInt(acct.dailyDebitUsed), date: acct.dailyDebitDate, limit: BigInt(acct.dailyDebitLimit),
+        }, p.amount, istDay());
+        if (daily.error) throw new AppError(422, daily.error, 'Daily debit limit exceeded');
+        acct.dailyDebitUsed = String(daily.used);
+        acct.dailyDebitDate = daily.date;
+      }
     }
     const delta = p.side === 'CREDIT' ? p.amount : -p.amount;
     acct.balance = String(BigInt(acct.balance) + delta);

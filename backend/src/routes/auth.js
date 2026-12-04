@@ -23,7 +23,7 @@ async function issueTokens(user, family, ip) {
 
 const refreshBody = validate(z.object({ refreshToken: z.string().min(20).max(128) }));
 
-const password = z.string().min(10).max(128).regex(/[A-Z]/).regex(/[a-z]/).regex(/\d/);
+const { passwordSchema: password } = require('../utils/password');
 
 router.post('/register', limiter, validate(z.object({
   name: z.string().min(2).max(120),

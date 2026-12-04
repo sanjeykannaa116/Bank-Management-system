@@ -24,6 +24,9 @@ const accountSchema = new Schema({
   balance: { ...minor, default: '0' },
   minimumBalance: { ...minor, default: '0' },
   perTxnLimit: { ...minor, default: '20000000' }, // ₹2,00,000
+  dailyDebitLimit: { ...minor, default: '50000000' }, // ₹5,00,000 per IST calendar day
+  dailyDebitUsed: { ...minor, default: '0' },
+  dailyDebitDate: { type: String, default: null }, // YYYY-MM-DD (Asia/Kolkata)
 }, { timestamps: true });
 
 // Immutable: entries are never updated or deleted; reversals post new entries.

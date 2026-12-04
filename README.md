@@ -27,6 +27,7 @@ npm run dev
 | POST | `/api/accounts` | JWT | Open SAVINGS or CURRENT account |
 | POST | `/api/accounts/transactions` | JWT + `Idempotency-Key` | Transfer (customers); cash deposit / withdrawal (staff only) |
 | POST | `/api/accounts/transactions/:reference/reverse` | JWT (EMPLOYEE/ADMIN) | Reverse a transaction with mirror postings; one reversal per transaction |
+| POST | `/api/admin/staff` | JWT (ADMIN) | Create an EMPLOYEE or ADMIN user (audited) |
 | GET | `/api/accounts/:number/transactions?page=` | JWT | Paginated history |
 
 Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as integer paise. No floating-point math.
@@ -35,6 +36,7 @@ Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as int
 
 - **Double-entry:** every transaction stores balanced DEBIT/CREDIT postings. Deposits and withdrawals offset against a `BANK_CASH` ledger account.
 - **Atomicity:** balance updates, the transaction record and the audit log are written in one MongoDB transaction.
+- **Daily debit limit:** customer-initiated debits are capped per account per Asia/Kolkata calendar day (default ₹5,00,000), tracked on the account document inside the same MongoDB transaction; staff cash postings and reversals are exempt.
 - **Immutability:** transaction documents block update and delete hooks. Corrections will be made as reversal entries.
 - **Security:** helmet headers, rate-limited auth, strict zod validation, Mongoose `sanitizeFilter`, audit log for logins and transactions.
 

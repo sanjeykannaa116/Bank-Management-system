@@ -39,6 +39,19 @@ function checkDebit({ balance, minimumBalance = 0n, perTxnLimit }, amount) {
   return null;
 }
 
+/** Calendar day in Asia/Kolkata (UTC+5:30, no DST) used to bucket daily limits. */
+function istDay(now = new Date()) {
+  return new Date(now.getTime() + 330 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/** Returns the updated daily usage after a debit, or an error code if the daily limit would be exceeded. */
+function applyDailyDebit({ used, date, limit }, amount, today) {
+  const base = date === today ? used : 0n;
+  const next = base + amount;
+  if (next > limit) return { error: 'DAILY_LIMIT_EXCEEDED' };
+  return { used: next, date: today };
+}
+
 // Cash movements create or destroy customer money, so only bank staff (tellers) may post them.
 const STAFF = new Set(['EMPLOYEE', 'ADMIN']);
 function canInitiate(role, type) {
@@ -58,4 +71,4 @@ function buildReversalPostings(original) {
   return postings;
 }
 
-module.exports = { buildPostings, buildReversalPostings, assertBalanced, checkDebit, canInitiate, STAFF, CASH_ACCOUNT };
+module.exports = { buildPostings, buildReversalPostings, assertBalanced, checkDebit, applyDailyDebit, istDay, canInitiate, STAFF, CASH_ACCOUNT };

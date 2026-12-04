@@ -35,3 +35,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** partial unique index on `reverses`; TTL index purges expired refresh tokens.
 11. **Remaining issues:** no integration tests yet; staff accounts can only be created directly in the DB; no maker-checker on reversals; no KYC; no frontend.
 12. **Next priorities:** integration test suite (Supertest + mongodb-memory-server) once installs work; admin endpoint to create staff + maker-checker for reversals; customer KYC profile; login history and suspicious-login detection; daily transfer limits.
+
+---
+
+## Cycle 3 — 2026-12-04 06:15 IST
+
+1. **Existing condition:** Cycle 2 backend (auth with refresh tokens, accounts, double-entry transfers, staff-only cash postings, reversals, 15 unit tests). No daily limits; staff users could only be created directly in the database.
+2. **Problems identified:** **financial-integrity gap** — only a per-transaction limit existed, so a compromised customer session could drain an account through many transfers each under the limit; no API to create EMPLOYEE/ADMIN users (role escalation required DB access, with no audit trail); password policy defined inline in one route.
+3. **Features implemented:** per-account daily debit limit (default ₹5,00,000, IST calendar day) enforced atomically inside the transfer's MongoDB transaction (usage stored on the account doc, so concurrent transfers conflict and retry rather than double-spending the allowance); admin-only `POST /api/admin/staff` with audit entry `STAFF_CREATED`; shared password schema.
+4. **Files created:** `backend/src/routes/admin.js`, `backend/src/utils/password.js`, `backend/test/cycle3.test.js`
+5. **Files modified:** `backend/src/models/index.js`, `backend/src/services/ledger.js`, `backend/src/services/transactions.js`, `backend/src/routes/auth.js`, `backend/src/app.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 65 source + 25 test
+7. **Tests performed:** `npm test` (node:test) with 3 new unit tests (IST day bucketing, accumulation/blocking, reset on new day); `node --check` on every source file
+8. **Test results:** 18/18 passed. **Not run:** HTTP/MongoDB integration tests for the admin endpoint and the daily-limit enforcement inside live transactions — npm packages still cannot be installed (no network), so `node_modules` is absent. The admin route and limit wiring are syntax-checked only and should not be considered verified.
+9. **Security:** daily debit cap limits loss from a hijacked session; staff creation is restricted to ADMIN and audited; registration still always creates CUSTOMER.
+10. **Performance:** daily usage kept on the account document (no aggregation over the transaction history per debit).
+11. **Remaining issues:** no integration tests; no endpoint for admins/customers to adjust limits; no bootstrap for the first admin (still DB seed); no maker-checker; no KYC; no frontend.
+12. **Next priorities:** integration test suite (Supertest + mongodb-memory-server) once installs work; first-admin seed script; maker-checker for reversals and limit changes; login history and suspicious-login detection; customer KYC profile.
