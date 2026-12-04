@@ -152,6 +152,42 @@ function showConsole(key, r) {
   out.textContent = [...r.logs, r.error ? "⚠ " + r.error : ""].filter(Boolean).join("\n") || "(no output)";
   out.classList.toggle("err", !!r.error);
 }
+// DOM runner: HTML + JS (+ optional CSS) run together in a sandboxed iframe ("allow-scripts allow-forms":
+// opaque origin, no access to the app or its storage). Results come back via postMessage.
+function domRunner(key, html, js, css) {
+  const tab = (p, l, on) => `<button class="tab${on ? " active" : ""}" data-tab="${p}" data-key="${key}">${l}</button>`;
+  const ta = (p, v, hide) => `<textarea data-pane="${p}" data-key="${key}" spellcheck="false" aria-label="${p.toUpperCase()} editor"${hide ? " hidden" : ""}>${esc(v)}</textarea>`;
+  return `<div class="tabs">${tab("html", "HTML", 1)}${css == null ? "" : tab("css", "CSS")}${tab("js", "JS")}
+    <button class="btn small" data-rundom="${key}">▶ Run</button></div>
+    <div class="runner"><div class="editors">${ta("html", html)}${css == null ? "" : ta("css", css, 1)}${ta("js", js, 1)}</div>
+    <iframe sandbox="allow-scripts allow-forms" title="Preview" data-preview="${key}"></iframe></div>
+    <pre class="console dom" data-console="${key}" aria-live="polite">Press Run to execute your code. Console output appears here.</pre>`;
+}
+const pane = (key, p) => content.querySelector(`[data-key="${key}"][data-pane="${p}"]`);
+const domPending = {};
+window.addEventListener("message", e => {
+  const d = e.data, p = d && domPending[d.domRun];
+  if (p && e.source === p.win) p.done(d);
+});
+// A page-thread infinite loop would freeze the whole app, so loops get an iteration guard.
+const guardLoops = code => code.replace(/\b(for\s*\(.*?\)|while\s*\(.*?\)|do)\s*\{/g,
+  '$& if (++__loops > 1e7) throw new Error("Loop limit exceeded (infinite loop?)");');
+function runDOM(key, test) {
+  return new Promise(resolve => {
+    const f = content.querySelector(`[data-preview="${key}"]`), css = pane(key, "css");
+    const lit = v => JSON.stringify(v).replace(/</g, "\\u003c");
+    // localStorage throws in an opaque origin, so learners get an in-memory stand-in (reset on each Run).
+    const boot = `<script>const logs=[];const fmt=v=>typeof v==="object"&&v!==null?JSON.stringify(v):String(v);
+console.log=console.info=console.warn=(...a)=>logs.push(a.map(fmt).join(" "));
+let __loops=0;const _m={};Object.defineProperty(window,"localStorage",{value:{getItem:k=>k in _m?_m[k]:null,setItem:(k,v)=>{_m[k]=String(v)},removeItem:k=>{delete _m[k]},clear:()=>{for(const k in _m)delete _m[k]}}});
+addEventListener("load",()=>{let ok=false,error=null;try{ok=!!(0,eval)(${lit(guardLoops(pane(key, "js").value))}+"\\n;("+${lit(test || "true")}+")");}catch(x){error=x.name+": "+x.message;}
+parent.postMessage({domRun:${lit(key)},logs,ok,error},"*");});<\/script>`;
+    const done = data => { clearTimeout(timer); delete domPending[key]; resolve(data); };
+    const timer = setTimeout(() => done({ logs: [], error: "No result after 3s (infinite loop or page error?)", ok: false }), 3000);
+    domPending[key] = { win: f.contentWindow, done };
+    f.srcdoc = boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
+  });
+}
 const exId = (topic, ch) => `ex:${topic}:${ch}`;
 const parseHTML = code => new DOMParser().parseFromString(code, "text/html");
 
@@ -166,7 +202,7 @@ function lessonPage(topic) {
       <h4>Syntax</h4><pre><code>${esc(c.syntax)}</code></pre>
       <h4>Real-world example</h4><p>${esc(c.realWorld)}</p>
       <h4>Exercise</h4><p>${esc(c.exercise.task)}</p>
-      ${c.exercise.js != null ? jsRunner(c.id, c.exercise.js) : runner(c.id, c.exercise.starter, c.exercise.css)}
+      ${c.exercise.dom != null ? domRunner(c.id, c.exercise.dom, c.exercise.js) : c.exercise.js != null ? jsRunner(c.id, c.exercise.js) : runner(c.id, c.exercise.starter, c.exercise.css)}
       <p><button class="btn" data-check="${c.id}">Check answer</button> <span class="result" id="res-${c.id}"></span></p>
     </section>`;
   }).join("");
@@ -183,12 +219,12 @@ function lessonPage(topic) {
       <p><button class="btn" id="quizBtn">Submit quiz</button> <span class="result" id="quizRes"></span></p></section>
     <section class="card chapter"><h3>${esc(a.title)}</h3><p>${esc(a.brief)}</p>
       <ul>${a.requirements.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-      ${a.js != null ? jsRunner("assignment", a.js) : `<p class="muted">Build it in the editor below; the preview updates as you type.</p>${runner("assignment", a.starter || "", a.css)}`}</section>`;
+      ${a.dom != null ? domRunner("assignment", a.dom, a.js, a.css) : a.js != null ? jsRunner("assignment", a.js) : `<p class="muted">Build it in the editor below; the preview updates as you type.</p>${runner("assignment", a.starter || "", a.css)}`}</section>`;
 }
 
 function playgroundPage() {
-  return `<h2>Coding Playground</h2><p class="muted">Write HTML and CSS and see it rendered live. Scripts are disabled in the preview.</p>
-    ${runner("play", "<h1>Hello</h1>\n<p>Edit me!</p>", "h1 { color: teal; }")}`;
+  return `<h2>Coding Playground</h2><p class="muted">Write HTML, CSS and JavaScript, then press Run. Code runs in a sandbox with no access to this site.</p>
+    ${domRunner("play", '<h1>Hello</h1>\n<button id="btn">Click me</button>\n<p id="out"></p>', 'let n = 0;\ndocument.querySelector("#btn").addEventListener("click", () => {\n  document.querySelector("#out").textContent = `Clicked ${++n} times`;\n});\nconsole.log("Ready");', "h1 { color: teal; }")}`;
 }
 
 // Topic is completed only when every exercise passes and the quiz score is at least 80%.
@@ -212,14 +248,16 @@ content.addEventListener("input", e => {
 content.addEventListener("click", async e => {
   if (e.target.dataset.tab) {
     const k = e.target.dataset.key, isCss = e.target.dataset.tab === "css";
-    content.querySelector(`[data-runner="${k}"]`).hidden = isCss;
-    content.querySelector(`[data-css="${k}"]`).hidden = !isCss;
+    if (pane(k, "html")) content.querySelectorAll(`[data-key="${k}"][data-pane]`).forEach(t => { t.hidden = t.dataset.pane !== e.target.dataset.tab; });
+    else { content.querySelector(`[data-runner="${k}"]`).hidden = isCss;
+      content.querySelector(`[data-css="${k}"]`).hidden = !isCss; }
     e.target.parentElement.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === e.target));
   }
   if (e.target.dataset.run) {
     const k = e.target.dataset.run;
     showConsole(k, await runJS(content.querySelector(`[data-js="${k}"]`).value));
   }
+  if (e.target.dataset.rundom) { const k = e.target.dataset.rundom; showConsole(k, await runDOM(k)); }
   const topic = currentLesson();
   if (e.target.dataset.jump) { e.preventDefault(); document.getElementById(e.target.dataset.jump).scrollIntoView({ behavior: "smooth" }); }
   if (!topic) return;
@@ -229,7 +267,9 @@ content.addEventListener("click", async e => {
     const ch = L.chapters.find(c => c.id === chId);
     let ok = false;
     try {
-      if (ch.exercise.js != null) {
+      if (ch.exercise.dom != null) {
+        const r = await runDOM(chId, ch.exercise.test); showConsole(chId, r); ok = r.ok;
+      } else if (ch.exercise.js != null) {
         const r = await runJS(content.querySelector(`[data-js="${chId}"]`).value, ch.exercise.test);
         showConsole(chId, r); ok = r.ok;
       } else if (ch.exercise.css == null) {

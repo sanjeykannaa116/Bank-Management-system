@@ -130,3 +130,5 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px
 .runner.js > div { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
 .console { width: 100%; flex: 1; min-height: 150px; margin: 0; padding: 10px; border-radius: 8px; background: #0f172a; color: #a7f3d0; font: .85rem/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow: auto; }
 .console.err { color: #fca5a5; }
+.tabs .btn { margin-left: auto; }
+.console.dom { min-height: 70px; margin-top: 8px; }
