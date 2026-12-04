@@ -20,7 +20,8 @@ npm run dev
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | POST | `/api/auth/register` | – | Create customer (bcrypt-hashed password) |
-| POST | `/api/auth/login` | – | Get access JWT + refresh token; locks for 15 min after 5 failures |
+| POST | `/api/auth/login` | – | Get access JWT + refresh token; locks for 15 min after 5 failures; response has `suspicious` flag |
+| GET | `/api/auth/login-history?page=` | JWT | Own login attempts (IP, device, suspicious reasons), 20 per page |
 | POST | `/api/auth/refresh` | – | Rotate refresh token (replay of an old token revokes the whole session) |
 | POST | `/api/auth/logout` | – | Revoke the session's refresh tokens |
 | GET | `/api/accounts` | JWT | List my accounts |
@@ -42,6 +43,6 @@ Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as int
 - **Atomicity:** balance updates, the transaction record and the audit log are written in one MongoDB transaction.
 - **Daily debit limit:** customer-initiated debits are capped per account per Asia/Kolkata calendar day (default ₹5,00,000), tracked on the account document inside the same MongoDB transaction; staff cash postings and reversals are exempt.
 - **Immutability:** transaction documents block update and delete hooks. Corrections will be made as reversal entries.
-- **Security:** helmet headers, rate-limited auth, strict zod validation, Mongoose `sanitizeFilter`, audit log for logins and transactions.
+- **Security:** helmet headers, rate-limited auth, strict zod validation, Mongoose `sanitizeFilter`, audit log for logins and transactions; immutable login history with suspicious-login detection (new IP + new device, or new IP/device after ≥3 failures in the last hour → `SUSPICIOUS_LOGIN` audit entry).
 
 See [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for cycle history.

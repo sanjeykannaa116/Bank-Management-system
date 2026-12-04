@@ -71,6 +71,19 @@ const reversalRequestSchema = new Schema({
 // Only one open request per transaction.
 reversalRequestSchema.index({ reference: 1 }, { unique: true, partialFilterExpression: { status: 'PENDING' } });
 
+const loginEventSchema = new Schema({
+  user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  success: { type: Boolean, required: true },
+  ip: String,
+  device: String,
+  suspicious: { type: Boolean, default: false },
+  reasons: [String],
+}, { timestamps: { createdAt: true, updatedAt: false } });
+loginEventSchema.index({ user: 1, createdAt: -1 });
+for (const op of ['updateOne', 'updateMany', 'findOneAndUpdate', 'replaceOne']) {
+  loginEventSchema.pre(op, () => { throw new Error('Login events are immutable'); });
+}
+
 const auditSchema = new Schema({
   actor: { type: Schema.Types.ObjectId, ref: 'User' },
   action: { type: String, required: true },
@@ -85,5 +98,6 @@ module.exports = {
   Transaction: mongoose.model('Transaction', transactionSchema),
   RefreshToken: mongoose.model('RefreshToken', refreshTokenSchema),
   ReversalRequest: mongoose.model('ReversalRequest', reversalRequestSchema),
+  LoginEvent: mongoose.model('LoginEvent', loginEventSchema),
   AuditLog: mongoose.model('AuditLog', auditSchema),
 };

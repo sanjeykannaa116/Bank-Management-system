@@ -6,10 +6,12 @@ const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const crypto = require('node:crypto');
-const { User, AuditLog, RefreshToken } = require('../models');
+const { User, AuditLog, RefreshToken, LoginEvent } = require('../models');
 const { validate } = require('../middleware/validate');
 const { isLocked, nextLoginState } = require('../services/lockout');
 const { hashToken, newRefreshToken, classifyRefresh, REFRESH_TTL_MS } = require('../services/tokens');
+const { deviceOf, assessLogin, isSuspicious } = require('../services/loginRisk');
+const { authenticate } = require('../middleware/auth');
 const { jwtSecret, jwtExpiresIn } = require('../config/env');
 const { AppError } = require('../utils/errors');
 
@@ -48,11 +50,17 @@ router.post('/login', limiter, validate(z.object({ email: z.string().email(), pa
 
     const ok = await bcrypt.compare(req.body.password, user.passwordHash);
     await User.updateOne({ _id: user._id }, nextLoginState(user, ok));
-    await AuditLog.create({ actor: user._id, action: ok ? 'LOGIN_SUCCESS' : 'LOGIN_FAILED', ip: req.ip });
+    const device = deviceOf(req.get('user-agent'));
+    const history = await LoginEvent.find({ user: user._id }).sort({ createdAt: -1 }).limit(50).lean();
+    const reasons = ok ? assessLogin({ ip: req.ip, device }, history) : [];
+    const suspicious = isSuspicious(reasons);
+    await LoginEvent.create({ user: user._id, success: ok, ip: req.ip, device, suspicious, reasons });
+    await AuditLog.create({ actor: user._id, action: ok ? 'LOGIN_SUCCESS' : 'LOGIN_FAILED', ip: req.ip, meta: reasons.length ? { reasons } : undefined });
+    if (suspicious) await AuditLog.create({ actor: user._id, action: 'SUSPICIOUS_LOGIN', ip: req.ip, meta: { reasons, device } });
     if (!ok) throw invalid;
 
     const tokens = await issueTokens(user, crypto.randomUUID(), req.ip);
-    res.json({ ...tokens, user: { id: user._id, name: user.name, role: user.role } });
+    res.json({ ...tokens, suspicious, user: { id: user._id, name: user.name, role: user.role } });
   } catch (e) { next(e); }
 });
 
@@ -82,6 +90,15 @@ router.post('/logout', refreshBody, async (req, res, next) => {
       await AuditLog.create({ actor: record.user, action: 'LOGOUT', ip: req.ip });
     }
     res.status(204).end();
+  } catch (e) { next(e); }
+});
+
+router.get('/login-history', authenticate, async (req, res, next) => {
+  try {
+    const page = Math.max(1, Math.min(1000, Number.parseInt(req.query.page, 10) || 1));
+    const items = await LoginEvent.find({ user: req.user.id }).sort({ createdAt: -1 })
+      .skip((page - 1) * 20).limit(20).select('-_id success ip device suspicious reasons createdAt').lean();
+    res.json({ page, items });
   } catch (e) { next(e); }
 });
 

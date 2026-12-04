@@ -86,3 +86,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** one fewer round-trip on approval.
 11. **Remaining issues:** no integration tests; no first-admin seed; limit changes not under maker-checker; no login history/suspicious-login detection; no KYC; no frontend.
 12. **Next priorities:** integration test suite (Supertest + mongodb-memory-server) once installs work; first-admin seed script; login history + suspicious-login detection; customer KYC profile; maker-checker for limit changes.
+
+---
+
+## Cycle 6 — 2026-12-04 21:15 IST
+
+1. **Existing condition:** Cycle 5 backend (auth + refresh tokens + lockout, accounts, double-entry transfers, daily limits, maker-checker reversals with in-transaction claim), 22 unit tests.
+2. **Problems identified:** **security gap** — no per-user login history (customers can't see where their account was accessed) and no detection of suspicious logins; only aggregate audit entries existed.
+3. **Features implemented:** immutable `LoginEvent` model (success, IP, coarse device = browser/OS family, suspicious flag, reasons; indexed by user+time); pure `loginRisk` service scoring each successful login against the last 50 attempts (signals: NEW_IP, NEW_DEVICE, RECENT_FAILURES ≥3 in 1 h; suspicious when ≥2 signals coincide); login writes an event for every attempt, adds a `SUSPICIOUS_LOGIN` audit entry and returns `suspicious` in the response; `GET /api/auth/login-history` (paginated, own events only).
+4. **Files created:** `backend/src/services/loginRisk.js`, `backend/test/cycle6.test.js`
+5. **Files modified:** `backend/src/models/index.js`, `backend/src/routes/auth.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 75 source + 40 test
+7. **Tests performed:** `npm test` (node:test), 4 new unit tests (device parsing, first login, single-signal vs multi-signal, failure window); `node --check` on all source files
+8. **Test results:** 26/26 passed. **Not run:** HTTP/MongoDB integration tests for the login flow and `/login-history` — npm packages still cannot be installed (no network; `node_modules` absent). The route wiring is syntax-checked only and **not verified**.
+9. **Security:** per-user access trail visible to the customer; suspicious logins audited for staff review; history endpoint scoped to the authenticated user; events immutable.
+10. **Performance:** compound index `{user, createdAt}`; history lookup capped at 50 lean docs per login.
+11. **Remaining issues:** suspicious logins are flagged but not stepped-up (no MFA/OTP yet) and no notification is sent; `req.ip` needs `trust proxy` configured behind a load balancer; no integration tests; no first-admin seed; no KYC; no frontend.
+12. **Next priorities:** integration test suite once installs work; TOTP MFA with step-up on suspicious login; `trust proxy` config; first-admin seed script; customer KYC profile.
