@@ -183,7 +183,7 @@ window.addEventListener("message", e => {
 const guardLoops = code => code.replace(/\b(for\s*\(.*?\)|while\s*\(.*?\)|do)\s*\{/g,
   '$& if (++__loops > 1e7) throw new Error("Loop limit exceeded (infinite loop?)");');
 function runDOM(key, test) {
-  return new Promise(resolve => {
+  return new Promise(async resolve => {
     const f = content.querySelector(`[data-preview="${key}"]`), css = pane(key, "css");
     const lit = v => JSON.stringify(v).replace(/</g, "\\u003c");
     // localStorage throws in an opaque origin, so learners get an in-memory stand-in (reset on each Run).
@@ -194,10 +194,12 @@ const DB={"/api/accounts":[{id:1,owner:"Asha",balance:5200},{id:2,owner:"Ravi",b
 window.fetch=url=>new Promise(r=>setTimeout(()=>{const d=DB[url];r({ok:!!d,status:d?200:404,json:async()=>d?JSON.parse(JSON.stringify(d)):{error:"Not found"}});},50));
 addEventListener("load",async()=>{let ok=false,error=null;try{const v=(0,eval)(${lit(guardLoops(pane(key, "js").value))}+"\\n;(async()=>{await new Promise(r=>setTimeout(r,300));return ("+${lit(test || "true")}+")})()");ok=!!(await v);}catch(x){error=x.name+": "+x.message;}
 parent.postMessage({domRun:${lit(key)},logs,ok,error},"*");});<\/script>`;
+    // Tailwind lessons: compile the classes used in the HTML + JS first (twHead in lessons-tailwind.js).
+    const tw = f.dataset.lib === "tailwind" && typeof twHead === "function" ? await twHead(pane(key, "html").value + "\n" + pane(key, "js").value) : "";
     const done = data => { clearTimeout(timer); delete domPending[key]; resolve(data); };
     const timer = setTimeout(() => done({ logs: [], error: "No result after 3s (infinite loop or page error?)", ok: false }), 3000);
     domPending[key] = { win: f.contentWindow, done };
-    f.srcdoc = (f.dataset.lib === "jquery" ? jqBoot() : f.dataset.lib === "bootstrap" ? `<style>${window.BOOTSTRAP_CSS || ""}</style>` : f.dataset.lib === "react" ? `<script>${(window.REACT_SRC || "").replace(/<\/script/gi, "<\\/script")}<\/script>` : "") + boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
+    f.srcdoc = tw + (f.dataset.lib === "jquery" ? jqBoot() : f.dataset.lib === "bootstrap" ? `<style>${window.BOOTSTRAP_CSS || ""}</style>` : f.dataset.lib === "react" ? `<script>${(window.REACT_SRC || "").replace(/<\/script/gi, "<\\/script")}<\/script>` : "") + boot + pane(key, "html").value + (css ? `<style>${css.value}</style>` : "");
   });
 }
 // jQuery lessons only: load the vendored copy (works offline) and mock $.ajax with the same fake API.

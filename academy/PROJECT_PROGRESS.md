@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 13 (completed) · **Next session:** 14
+**Branch:** `study` · **Current session:** 14 (completed) · **Next session:** 15
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -18,7 +18,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Module | Status |
 |---|---|
 | Dashboard | ✅ Foundation (overall %, up next, track cards) |
-| Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design have full lessons |
+| Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; HTML5, CSS3, JavaScript, DOM Manipulation, Responsive Design, jQuery, Bootstrap, React, TypeScript and Tailwind CSS have full lessons |
 | Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js`, `js/lessons-async.js`, `js/lessons-extras2.js` append extra chapters) |
 | JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in, mock `fetch("/api/accounts")`, async tests (test runs 300ms after the code, awaited) |
 | Coding Playground | ✅ HTML + CSS + JS editor (tabs), Run button, console panel, sandboxed preview |
@@ -30,6 +30,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | jQuery lesson | ✅ `js/lessons-jquery.js`; `lib: "jquery"` makes the DOM runner inline vendored jQuery 3.6.1 (`js/vendor/jquery-src.js`, works offline and from file://) with a mocked `$.ajax` |
 | React lesson | ✅ `js/lessons-react.js`; `lib: "react"` makes the DOM runner inline vendored React 19.2.8 + ReactDOM client (`js/vendor/react-src.js`, esbuild IIFE bundle from local node_modules). No JSX compiler offline, so lessons use `React.createElement` (aliased `h`) with JSX shown in comments |
 | TypeScript lesson | ✅ `js/lessons-ts.js`; `lang: "ts"` routes Run/Check through `runCode` → `runTS`: lazily loads `js/vendor/typescript-src.js` (TypeScript 6.0.3 minified with esbuild + ES5–ES2017 lib .d.ts as `TS_LIBS`, ~3.9MB, only on first TS run), type-checks in strict mode with an in-memory compiler host, shows type errors with line numbers, then runs the emitted JS in the Worker. `needs` regexes require annotations in the source |
+| Tailwind CSS lesson | ✅ `js/lessons-tailwind.js`; `lib: "tailwind"` makes `runDOM` await `twHead()`: lazily loads `js/vendor/tailwind-src.js` (Tailwind 4.3.3 compiler + index.css bundled with esbuild, ~310KB, only on first run), compiles every class-like token in the HTML + JS tabs and inlines the CSS. Class-based `dark:` via `@custom-variant dark (&:where(.dark, .dark *))` |
 | Bootstrap lesson | ✅ `js/lessons-bootstrap.js`; `lib: "bootstrap"` makes the DOM runner inline vendored Bootstrap 5.3.2 CSS (`js/vendor/bootstrap-src.js`, Bootswatch Cerulean build) |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
@@ -152,7 +153,21 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (classe
 - Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 5 TS exercises reject the starter (type errors listed with line numbers, or missing annotation/narrowing hint) and pass with a correct solution, TS quiz 6/6 passes, assignment Run type-checks and logs, both new React exercises reject the starter and pass, React Components and JS Promises exercises still behave (regression), Interview shows 5 sections, TypeScript Lessons button on Frontend page, no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed: compiled TS starts with "use strict", which made indirect-eval declarations invisible to tests — stripped before running.
 
-## Next session objectives (Session 14)
+### Session 14 (2026-12-04)
+- New `js/lessons-tailwind.js`: Tailwind CSS topic (5 chapters: spacing/sizing/typography utilities, colors + hover/focus states, flex/grid, responsive prefixes, dark: variant with a class toggle; each with explanation, syntax, banking example and a checked exercise using computed styles and the generated CSS; 6 MCQs; responsive themeable dashboard assignment). New `js/vendor/tailwind-src.js` (Tailwind 4.3.3 compiler from local node_modules, esbuild IIFE, lazy-loaded).
+- `js/app.js`: `runDOM` is async and prepends compiled Tailwind CSS for `data-lib="tailwind"`. `index.html`: script tag.
+- Code lines: 133 added, 2 modified (`git diff --numstat`; vendored compiler not counted, generated library file).
+- Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 5 Tailwind exercises reject the starter and pass with a correct solution, assignment Run works, Tailwind CSS Lessons button on the Frontend page, Bootstrap grid exercise still behaves (regression), no horizontal scroll at 375px. 0 console errors.
+- Bugs fixed: none found.
+
+## Next session objectives (Session 15)
+1. TypeScript extras: classes with access modifiers, utility types (Partial, Pick, Omit, Readonly) with checked exercises; a TS challenge in Daily Challenges (challenges.js needs `lang: "ts"` → runTS).
+2. Optional React challenge in Daily Challenges (DOM runner with `lib: "react"`); 1–2 Tailwind/TypeScript interview questions.
+3. Angular topic research (Frontend Phase 3): check local node_modules for @angular packages; otherwise plan a concepts-first lesson (components, templates, services) with runnable plain-TS exercises.
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery/bootstrap/react vendor strings still load on every page (reuse the lazy `loadTS`/`loadTW` pattern); Tailwind responsive exercise runs in a narrow iframe, so md: is verified through the generated CSS.
+Budget: 500 lines.
+
+## Previous objectives (Session 14)
 1. Tailwind CSS topic (`js/lessons-tailwind.js`, Frontend Phase 3): utility classes, spacing/colors, flex/grid, responsive prefixes, dark: variant. Check for a local tailwindcss package / prebuilt CSS to vendor (offline); exercises checked with computed styles like Bootstrap.
 2. TypeScript extras: classes with access modifiers, utility types (Partial, Pick, Omit, Readonly); a TS challenge in Daily Challenges (challenges.js would need `lang: "ts"` → runTS).
 3. Optional React challenge in Daily Challenges (DOM runner with `lib: "react"`).
