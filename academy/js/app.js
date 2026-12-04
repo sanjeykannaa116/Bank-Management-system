@@ -127,6 +127,31 @@ function renderHidden(code, width = 1000) {
     document.body.appendChild(f);
   });
 }
+// JS runner: code runs in a Web Worker (own thread, no DOM/page access, killed after 3s)
+// and reports console output, errors and an optional test result via postMessage.
+function jsRunner(key, code) {
+  return `<div class="runner js"><textarea data-js="${key}" spellcheck="false" aria-label="JavaScript editor">${esc(code)}</textarea>
+    <div><button class="btn small" data-run="${key}">▶ Run</button>
+    <pre class="console" data-console="${key}" aria-live="polite">Console output appears here.</pre></div></div>`;
+}
+function runJS(code, test) {
+  return new Promise(resolve => {
+    const src = `const logs=[];const fmt=v=>typeof v==="object"&&v!==null?JSON.stringify(v):String(v);
+console.log=console.info=console.warn=(...a)=>logs.push(a.map(fmt).join(" "));
+onmessage=e=>{let ok=false,error=null;try{ok=!!(0,eval)(e.data.code+"\\n;("+e.data.test+")");}catch(x){error=x.name+": "+x.message;}
+postMessage({logs,ok,error});};`;
+    const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" })), w = new Worker(url);
+    const done = data => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); resolve(data); };
+    const timer = setTimeout(() => done({ logs: [], error: "Timed out after 3s (infinite loop?)", ok: false }), 3000);
+    w.onmessage = e => done(e.data);
+    w.postMessage({ code, test: test || "true" });
+  });
+}
+function showConsole(key, r) {
+  const out = content.querySelector(`[data-console="${key}"]`);
+  out.textContent = [...r.logs, r.error ? "⚠ " + r.error : ""].filter(Boolean).join("\n") || "(no output)";
+  out.classList.toggle("err", !!r.error);
+}
 const exId = (topic, ch) => `ex:${topic}:${ch}`;
 const parseHTML = code => new DOMParser().parseFromString(code, "text/html");
 
@@ -141,7 +166,7 @@ function lessonPage(topic) {
       <h4>Syntax</h4><pre><code>${esc(c.syntax)}</code></pre>
       <h4>Real-world example</h4><p>${esc(c.realWorld)}</p>
       <h4>Exercise</h4><p>${esc(c.exercise.task)}</p>
-      ${runner(c.id, c.exercise.starter, c.exercise.css)}
+      ${c.exercise.js != null ? jsRunner(c.id, c.exercise.js) : runner(c.id, c.exercise.starter, c.exercise.css)}
       <p><button class="btn" data-check="${c.id}">Check answer</button> <span class="result" id="res-${c.id}"></span></p>
     </section>`;
   }).join("");
@@ -158,7 +183,7 @@ function lessonPage(topic) {
       <p><button class="btn" id="quizBtn">Submit quiz</button> <span class="result" id="quizRes"></span></p></section>
     <section class="card chapter"><h3>${esc(a.title)}</h3><p>${esc(a.brief)}</p>
       <ul>${a.requirements.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-      <p class="muted">Build it in the editor below; the preview updates as you type.</p>${runner("assignment", a.starter || "", a.css)}</section>`;
+      ${a.js != null ? jsRunner("assignment", a.js) : `<p class="muted">Build it in the editor below; the preview updates as you type.</p>${runner("assignment", a.starter || "", a.css)}`}</section>`;
 }
 
 function playgroundPage() {
@@ -191,6 +216,10 @@ content.addEventListener("click", async e => {
     content.querySelector(`[data-css="${k}"]`).hidden = !isCss;
     e.target.parentElement.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === e.target));
   }
+  if (e.target.dataset.run) {
+    const k = e.target.dataset.run;
+    showConsole(k, await runJS(content.querySelector(`[data-js="${k}"]`).value));
+  }
   const topic = currentLesson();
   if (e.target.dataset.jump) { e.preventDefault(); document.getElementById(e.target.dataset.jump).scrollIntoView({ behavior: "smooth" }); }
   if (!topic) return;
@@ -198,11 +227,15 @@ content.addEventListener("click", async e => {
   const chId = e.target.dataset.check;
   if (chId) {
     const ch = L.chapters.find(c => c.id === chId);
-    const code = runnerCode(chId);
     let ok = false;
     try {
-      if (ch.exercise.css == null) ok = !!ch.exercise.check(parseHTML(code));
-      else { const r = await renderHidden(code, ch.exercise.width); ok = !!ch.exercise.check(r.doc, r.win); }
+      if (ch.exercise.js != null) {
+        const r = await runJS(content.querySelector(`[data-js="${chId}"]`).value, ch.exercise.test);
+        showConsole(chId, r); ok = r.ok;
+      } else if (ch.exercise.css == null) {
+        const code = runnerCode(chId); ok = !!ch.exercise.check(parseHTML(code));
+      } else {
+        const r = await renderHidden(runnerCode(chId), ch.exercise.width); ok = !!ch.exercise.check(r.doc, r.win); }
     } catch (err) { ok = false; }
     if (ok) Progress.toggle(exId(topic, chId), true);
     const res = $("#res-" + chId);
