@@ -138,7 +138,12 @@ function runJS(code, test) {
   return new Promise(resolve => {
     const src = `const logs=[];const fmt=v=>typeof v==="object"&&v!==null?JSON.stringify(v):String(v);
 console.log=console.info=console.warn=(...a)=>logs.push(a.map(fmt).join(" "));
-onmessage=e=>{let ok=false,error=null;try{ok=!!(0,eval)(e.data.code+"\\n;("+e.data.test+")");}catch(x){error=x.name+": "+x.message;}
+const DB={"/api/accounts":[{id:1,owner:"Asha",balance:5200},{id:2,owner:"Ravi",balance:830},{id:3,owner:"Meena",balance:12750}],
+"/api/transactions":[{id:101,type:"credit",amount:2000},{id:102,type:"debit",amount:450},{id:103,type:"debit",amount:1200}]};
+self.fetch=url=>new Promise(r=>setTimeout(()=>{const d=DB[url];r({ok:!!d,status:d?200:404,json:async()=>d?JSON.parse(JSON.stringify(d)):{error:"Not found"}});},50));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+onmessage=async e=>{let ok=false,error=null;self.onunhandledrejection=x=>{error=error||"Unhandled rejection: "+(x.reason&&x.reason.message||x.reason);};
+try{const v=(0,eval)(e.data.code+"\\n;("+e.data.test+")");await wait(300);ok=!!(await v);}catch(x){error=x.name+": "+x.message;}
 postMessage({logs,ok,error});};`;
     const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" })), w = new Worker(url);
     const done = data => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); resolve(data); };
@@ -211,6 +216,7 @@ function lessonPage(topic) {
   const a = L.assignment;
   return `<p><a href="#${t.track}">← ${esc(TRACKS[t.track].title)}</a></p>
     <h2>${esc(t.name)}</h2><p class="muted">${esc(L.intro)}</p>
+    <p><a class="btn small ghost" href="#notes" data-note="${topic}">📝 My notes for this topic</a></p>
     <div class="card" style="margin-bottom:16px">Exercises passed: ${passed}/${L.chapters.length}
       ${bar(Math.round(passed / L.chapters.length * 100))}
       <nav class="toc">${L.chapters.map(c => `<a href="#lesson/${topic}" data-jump="ch-${c.id}">${esc(c.title)}</a>`).join("")}</nav></div>
@@ -258,6 +264,7 @@ content.addEventListener("click", async e => {
     showConsole(k, await runJS(content.querySelector(`[data-js="${k}"]`).value));
   }
   if (e.target.dataset.rundom) { const k = e.target.dataset.rundom; showConsole(k, await runDOM(k)); }
+  if (e.target.dataset.note && typeof notesPage === "function") notesPage.current = e.target.dataset.note;
   const topic = currentLesson();
   if (e.target.dataset.jump) { e.preventDefault(); document.getElementById(e.target.dataset.jump).scrollIntoView({ behavior: "smooth" }); }
   if (!topic) return;
