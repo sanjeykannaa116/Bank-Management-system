@@ -14,6 +14,10 @@ const userSchema = new Schema({
   role: { type: String, enum: ['CUSTOMER', 'EMPLOYEE', 'ADMIN'], default: 'CUSTOMER' },
   failedLogins: { type: Number, default: 0 },
   lockUntil: { type: Date, default: null },
+  // TOTP secret sealed with AES-256-GCM; pending until confirmed with a valid code.
+  mfaSecret: { type: String, select: false, default: null },
+  mfaEnabled: { type: Boolean, default: false },
+  mfaLastStep: { type: Number, default: -1, select: false },
 }, { timestamps: true });
 
 const accountSchema = new Schema({

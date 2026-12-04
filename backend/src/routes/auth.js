@@ -12,7 +12,8 @@ const { isLocked, nextLoginState } = require('../services/lockout');
 const { hashToken, newRefreshToken, classifyRefresh, REFRESH_TTL_MS } = require('../services/tokens');
 const { deviceOf, assessLogin, isSuspicious } = require('../services/loginRisk');
 const { authenticate } = require('../middleware/auth');
-const { jwtSecret, jwtExpiresIn } = require('../config/env');
+const { jwtSecret, jwtExpiresIn, mfaEncKey } = require('../config/env');
+const totp = require('../services/totp');
 const { AppError } = require('../utils/errors');
 
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
@@ -21,6 +22,14 @@ async function issueTokens(user, family, ip) {
   const refreshToken = newRefreshToken();
   await RefreshToken.create({ user: user._id, tokenHash: hashToken(refreshToken), family, expiresAt: new Date(Date.now() + REFRESH_TTL_MS), ip });
   return { token, refreshToken };
+}
+
+/** Verifies a TOTP code and atomically records its step so it cannot be replayed. */
+async function consumeOtp(user, code) {
+  const step = totp.verify(totp.open(user.mfaSecret, mfaEncKey), code, { lastStep: user.mfaLastStep ?? -1 });
+  if (step === null) return false;
+  const res = await User.updateOne({ _id: user._id, mfaLastStep: { $lt: step } }, { mfaLastStep: step });
+  return res.modifiedCount === 1;
 }
 
 const refreshBody = validate(z.object({ refreshToken: z.string().min(20).max(128) }));
@@ -41,14 +50,17 @@ router.post('/register', limiter, validate(z.object({
   } catch (e) { next(e); }
 });
 
-router.post('/login', limiter, validate(z.object({ email: z.string().email(), password: z.string().max(128) })), async (req, res, next) => {
+router.post('/login', limiter, validate(z.object({ email: z.string().email(), password: z.string().max(128), otp: z.string().regex(/^\d{6}$/).optional() })), async (req, res, next) => {
   try {
-    const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+passwordHash');
+    const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+passwordHash +mfaSecret +mfaLastStep');
     const invalid = new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
     if (!user) throw invalid;
     if (isLocked(user)) throw new AppError(423, 'ACCOUNT_LOCKED', 'Too many failed attempts. Try again later.');
 
-    const ok = await bcrypt.compare(req.body.password, user.passwordHash);
+    const pwOk = await bcrypt.compare(req.body.password, user.passwordHash);
+    // Correct password but no code yet: ask the client for the second factor without counting a failure.
+    if (pwOk && user.mfaEnabled && !req.body.otp) throw new AppError(401, 'MFA_REQUIRED', 'Enter the code from your authenticator app');
+    const ok = pwOk && (!user.mfaEnabled || await consumeOtp(user, req.body.otp));
     await User.updateOne({ _id: user._id }, nextLoginState(user, ok));
     const device = deviceOf(req.get('user-agent'));
     const history = await LoginEvent.find({ user: user._id }).sort({ createdAt: -1 }).limit(50).lean();
@@ -99,6 +111,46 @@ router.get('/login-history', authenticate, async (req, res, next) => {
     const items = await LoginEvent.find({ user: req.user.id }).sort({ createdAt: -1 })
       .skip((page - 1) * 20).limit(20).select('-_id success ip device suspicious reasons createdAt').lean();
     res.json({ page, items });
+  } catch (e) { next(e); }
+});
+
+const otpBody = validate(z.object({ otp: z.string().regex(/^\d{6}$/) }));
+
+// Step 1: generate a pending secret (replaces any unconfirmed one). MFA stays off until /mfa/enable.
+router.post('/mfa/setup', limiter, authenticate, async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
+    if (user.mfaEnabled) throw new AppError(409, 'MFA_ALREADY_ENABLED', 'MFA is already enabled');
+    const secret = totp.newSecret();
+    await User.updateOne({ _id: user._id, mfaEnabled: false }, { mfaSecret: totp.seal(secret, mfaEncKey), mfaLastStep: -1 });
+    res.json({ secret, otpauthUri: totp.otpauthUri(secret, user.email) });
+  } catch (e) { next(e); }
+});
+
+router.post('/mfa/enable', limiter, authenticate, otpBody, async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id).select('+mfaSecret +mfaLastStep');
+    if (!user || !user.mfaSecret) throw new AppError(400, 'MFA_NOT_SET_UP', 'Call /mfa/setup first');
+    if (user.mfaEnabled) throw new AppError(409, 'MFA_ALREADY_ENABLED', 'MFA is already enabled');
+    if (!await consumeOtp(user, req.body.otp)) throw new AppError(400, 'INVALID_OTP', 'Invalid or expired code');
+    await User.updateOne({ _id: user._id }, { mfaEnabled: true });
+    await AuditLog.create({ actor: user._id, action: 'MFA_ENABLED', ip: req.ip });
+    res.json({ mfaEnabled: true });
+  } catch (e) { next(e); }
+});
+
+// Disabling needs both the password and a current code, and revokes all sessions.
+router.post('/mfa/disable', limiter, authenticate, validate(z.object({ password: z.string().max(128), otp: z.string().regex(/^\d{6}$/) })), async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id).select('+passwordHash +mfaSecret +mfaLastStep');
+    if (!user || !user.mfaEnabled) throw new AppError(400, 'MFA_NOT_ENABLED', 'MFA is not enabled');
+    const valid = await bcrypt.compare(req.body.password, user.passwordHash) && await consumeOtp(user, req.body.otp);
+    if (!valid) throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid password or code');
+    await User.updateOne({ _id: user._id }, { mfaEnabled: false, mfaSecret: null, mfaLastStep: -1 });
+    await RefreshToken.updateMany({ user: user._id, revokedAt: null }, { revokedAt: new Date() });
+    await AuditLog.create({ actor: user._id, action: 'MFA_DISABLED', ip: req.ip });
+    res.json({ mfaEnabled: false });
   } catch (e) { next(e); }
 });
 

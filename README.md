@@ -21,6 +21,9 @@ npm run dev
 |---|---|---|---|
 | POST | `/api/auth/register` | – | Create customer (bcrypt-hashed password) |
 | POST | `/api/auth/login` | – | Get access JWT + refresh token; locks for 15 min after 5 failures; response has `suspicious` flag |
+| POST | `/api/auth/mfa/setup` | JWT | Generate a pending TOTP secret + `otpauth://` URI |
+| POST | `/api/auth/mfa/enable` | JWT | Confirm with `{otp}`; MFA then required at login (`otp` field, `401 MFA_REQUIRED` if missing) |
+| POST | `/api/auth/mfa/disable` | JWT | `{password, otp}`; revokes all refresh tokens |
 | GET | `/api/auth/login-history?page=` | JWT | Own login attempts (IP, device, suspicious reasons), 20 per page |
 | POST | `/api/auth/refresh` | – | Rotate refresh token (replay of an old token revokes the whole session) |
 | POST | `/api/auth/logout` | – | Revoke the session's refresh tokens |
@@ -36,6 +39,8 @@ npm run dev
 Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as integer paise. No floating-point math.
 
 ## Design notes
+
+- **MFA:** RFC 6238 TOTP implemented with `node:crypto` only; secrets sealed with AES-256-GCM (`MFA_ENC_KEY`), ±1 step drift, used steps recorded atomically to block replay. `TRUST_PROXY` sets Express `trust proxy` (default 0) so `req.ip` can't be spoofed via `X-Forwarded-For`.
 
 - Reversals use maker-checker: the requester can never approve their own request, a conditional update lets only one checker claim a request, and every step is audited (`REVERSAL_REQUESTED/APPROVED/REJECTED`). On approval, the claim runs inside the reversal's MongoDB transaction, so the request is never left APPROVED without its reversal; a failed posting rolls back and marks the request `FAILED`.
 

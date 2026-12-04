@@ -3,12 +3,12 @@
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
-const { corsOrigin } = require('./config/env');
+const { corsOrigin, trustProxy } = require('./config/env');
 const { errorHandler } = require('./middleware/validate');
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', 1);
+app.set('trust proxy', trustProxy);
 app.use(helmet());
 app.use(cors({ origin: corsOrigin }));
 app.use(express.json({ limit: '50kb' }));

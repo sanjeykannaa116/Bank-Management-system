@@ -13,5 +13,8 @@ module.exports = {
   mongoUri: required('MONGO_URI'),
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '15m',
+  // Number of reverse-proxy hops in front of the app (0 = none). Wrong values let clients spoof req.ip.
+  trustProxy: Number.parseInt(process.env.TRUST_PROXY ?? '0', 10) || 0,
+  mfaEncKey: process.env.MFA_ENC_KEY,
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
 };

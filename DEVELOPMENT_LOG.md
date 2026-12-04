@@ -103,3 +103,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** compound index `{user, createdAt}`; history lookup capped at 50 lean docs per login.
 11. **Remaining issues:** suspicious logins are flagged but not stepped-up (no MFA/OTP yet) and no notification is sent; `req.ip` needs `trust proxy` configured behind a load balancer; no integration tests; no first-admin seed; no KYC; no frontend.
 12. **Next priorities:** integration test suite once installs work; TOTP MFA with step-up on suspicious login; `trust proxy` config; first-admin seed script; customer KYC profile.
+
+---
+
+## Cycle 7 — 2026-12-05 02:20 IST
+
+1. **Existing condition:** Cycle 6 backend with login history and suspicious-login flagging, 26 unit tests. No second factor; `trust proxy` hardcoded to 1.
+2. **Problems identified:** **security** — password was the only factor; hardcoded `trust proxy 1` lets a client spoof `req.ip` via `X-Forwarded-For` when the app is not behind a proxy, which undermines rate limiting, lockout audit and suspicious-login IP signals.
+3. **Features implemented:** TOTP MFA (`services/totp.js`, RFC 6238 SHA-1/6 digits/30 s, no new dependency): `POST /api/auth/mfa/setup` (pending secret + otpauth URI), `/mfa/enable` (confirm with code), `/mfa/disable` (password + code, revokes all sessions); login requires `otp` once enabled (`401 MFA_REQUIRED` without counting a failure; wrong code counts toward lockout); used time-steps stored atomically (`mfaLastStep`) to block replay; secrets sealed with AES-256-GCM under `MFA_ENC_KEY`; MFA enable/disable audited. `TRUST_PROXY` env (default 0).
+4. **Files created:** `backend/src/services/totp.js`, `backend/test/cycle7.test.js`
+5. **Files modified:** `backend/src/routes/auth.js`, `backend/src/models/index.js`, `backend/src/config/env.js`, `backend/src/app.js`, `backend/.env.example`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 140 source + 55 test
+7. **Tests performed:** `npm test` (node:test); 6 new unit tests (base32, RFC 6238 vectors, drift window, replay rejection, AES-GCM seal/open + tamper detection + missing key, otpauth URI); `node --check` on all source files
+8. **Test results:** 32/32 passed. **Not run:** HTTP/MongoDB integration tests for the MFA routes and MFA login flow — npm packages still cannot be installed (no network; `node_modules` absent). Route wiring is syntax-checked only and **not verified**.
+9. **Security:** second factor available; OTP replay blocked; secrets encrypted at rest and never selected by default; disabling MFA needs both factors and kills sessions; client IP no longer spoofable by default.
+10. **Performance:** none significant (one extra conditional update per OTP login).
+11. **Remaining issues:** no recovery codes (losing the device needs admin help, and no admin reset endpoint exists yet); suspicious logins still not forced into step-up for non-MFA users; no notifications; no integration tests; no first-admin seed; no KYC; no frontend.
+12. **Next priorities:** integration test suite once installs work; MFA recovery codes + audited admin MFA reset (maker-checker); first-admin seed script; customer KYC profile; notifications on suspicious login.
