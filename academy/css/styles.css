@@ -132,3 +132,7 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px
 .console.err { color: #fca5a5; }
 .tabs .btn { margin-left: auto; }
 .console.dom { min-height: 70px; margin-top: 8px; }
+.notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.notes-grid select, .notes-grid textarea, .notes-grid input { width: 100%; margin: 6px 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+#noteList { padding-left: 18px; } #noteList li { margin: 6px 0; } #noteList span { display: block; font-size: .85rem; }
+@media (max-width: 800px) { .notes-grid { grid-template-columns: 1fr; } }

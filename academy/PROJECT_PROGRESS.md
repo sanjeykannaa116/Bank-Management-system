@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 6 (completed) · **Next session:** 7
+**Branch:** `study` · **Current session:** 7 (completed) · **Next session:** 8
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -19,30 +19,31 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 |---|---|
 | Dashboard | ✅ Foundation (overall %, up next, track cards) |
 | Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design have full lessons |
-| Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`) |
+| Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js` appends extra chapters) |
 | JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in |
 | Coding Playground | ✅ HTML + CSS + JS editor (tabs), Run button, console panel, sandboxed preview |
 | Progress Tracker | ✅ Per-track %, reset |
 | Daily Challenges | ✅ 4 timed JS challenges (`js/challenges.js`), daily featured pick, Worker-checked, solved count + time vs target |
-| Interview, DSA, Projects, Notes, Calendar, Quiz, Certifications | ⏳ Placeholder |
+| Notes | ✅ One note per topic + General (`js/notes.js`), saves as you type (localStorage, memory fallback), filterable list, download all as .txt |
+| Interview, DSA, Projects, Calendar, Quiz, Certifications | ⏳ Placeholder |
 
 Also done: dark/light mode, search across topics and modules, responsive layout (mobile menu).
 
 ## Completed technologies
-HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (6 chapters each (HTML5 now 7), 6 checked exercises each, 5 MCQs each, 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
+HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 7 chapters, CSS3 9, JavaScript 9, DOM 6, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
 Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Next: Phase 1 extras, then Phase 2 (jQuery, Bootstrap, React).
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables.
-CSS3: Selectors, Box model, Colors and units, Flexbox, Grid, Media queries.
-JavaScript: Variables and data types, Operators, Conditionals, Loops, Functions, Arrays and objects.
+CSS3: Selectors, Box model, Colors and units, Flexbox, Grid, Media queries, Positioning, Transitions and animations, Custom properties.
+JavaScript: Variables and data types, Operators, Conditionals, Loops, Functions, Arrays and objects, Strings, ES6 classes, Error handling.
 DOM Manipulation: Selecting elements, Changing text/attributes/classes, Creating and removing elements, Events, Forms, localStorage.
 Responsive Design: Viewport meta, Mobile-first, Fluid units, Responsive images, Breakpoints, Responsive navigation.
 
 ## Pending chapters
-HTML5 extras (media, accessibility). CSS3 extras (positioning, transitions/animations, variables). JavaScript extras (strings, ES6 classes, async/promises/fetch, error handling). DOM extras (event bubbling, fetch + rendering data). Frontend Phase 2+, then all other tracks.
+HTML5 extras (media, accessibility). JavaScript extras (async/promises/fetch). DOM extras (event bubbling, fetch + rendering data). Frontend Phase 2+, then all other tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -89,9 +90,19 @@ HTML5 extras (media, accessibility). CSS3 extras (positioning, transitions/anima
 - Tests: `node --check` on all JS; headless Chromium: every Responsive exercise rejects the starter and passes with a correct solution, quiz 5/5 completes the topic, Tables check rejects then passes, challenges reject the starter / pass correct code and solved count persists after reload, playground still runs, theme toggle, 375px view of lesson and challenges has no horizontal scroll. 0 console errors.
 - Bugs fixed: debounced live preview fired after navigating away (null `.value` error) — now checks the iframe still exists.
 
-## Next session objectives (Session 7)
-1. CSS3 extras: positioning, transitions/animations, custom properties (checked chapters added to CSS3).
-2. JavaScript extras: strings, ES6 classes, error handling; then async/promises/fetch (mock fetch in Worker).
-3. More challenges (DOM challenges via domRunner) and a Notes module (localStorage notes per topic).
-4. Known limitation: loop guard covers for/while/do loops with simple headers; recursion without a base case can still hang the preview until the 3s timeout. Challenge timer starts at page render, not per challenge.
+### Session 7 (2026-12-04)
+- New `js/lessons-extras.js`: 3 CSS3 chapters (Positioning, Transitions and animations, Custom properties) and 3 JavaScript chapters (Strings, ES6 classes, Error handling), each with explanation, syntax, banking example and a checked exercise; 3 extra MCQs for each topic.
+- New `js/notes.js`: Notes module (per-topic notes, autosave, filter, .txt export).
+- `js/app.js`: notes route. `js/data.js`: Notes marked ready. `index.html`: 2 script tags. `css/styles.css`: notes layout (2 columns, 1 under 800px).
+- Code lines: 206 added, 1 modified (`git diff --numstat`).
+- Tests: `node --check` on all JS; headless Chromium: all 6 new exercises reject the starter and pass with a correct solution, JavaScript quiz 8/8 passes, notes save per topic and survive reload, filter and click-to-open work, export downloads `academy-notes.txt`, theme toggle, playground and challenges still render, 375px view of CSS3 lesson and Notes has no horizontal scroll. 0 console errors.
+- Bugs fixed: opening the app directly at `#notes` threw "notesPage is not defined" (app.js renders before notes.js loads) — guarded and re-rendered once notes.js loads.
+- Note: learners who completed CSS3/JavaScript earlier keep the completed checkbox; the new chapters show as unchecked exercises.
+
+## Next session objectives (Session 8)
+1. JavaScript async: promises, async/await, fetch. Needs async test support in `runJS` (await a promise test result) and a mock `fetch` in the Worker returning fake account JSON.
+2. DOM extras: event bubbling/delegation, fetch + render a list (mock data).
+3. HTML5 extras: audio/video, accessibility (ARIA, alt, labels) chapters.
+4. DOM challenges via domRunner; a "Notes" button on each lesson page linking to that topic's note.
+5. Known limitation: loop guard covers for/while/do loops with simple headers; recursion without a base case can still hang the preview until the 3s timeout. Challenge timer starts at page render, not per challenge.
 Budget: 500 lines.

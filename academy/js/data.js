@@ -13,7 +13,7 @@ const MODULES = [
   { id: "dsa", name: "DSA Practice" },
   { id: "projects", name: "Projects" },
   { id: "progress", name: "Progress Tracker", ready: true },
-  { id: "notes", name: "Notes" },
+  { id: "notes", name: "Notes", ready: true },
   { id: "calendar", name: "Learning Calendar" },
   { id: "quiz", name: "Quiz System" },
   { id: "certs", name: "Certification Tracker" }

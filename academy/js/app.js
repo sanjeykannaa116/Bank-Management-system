@@ -311,6 +311,7 @@ function render() {
   else if (mod.id === "progress") content.innerHTML = progressPage();
   else if (mod.id === "playground") content.innerHTML = playgroundPage();
   else if (mod.id === "challenges") content.innerHTML = challengesPage();
+  else if (mod.id === "notes") content.innerHTML = typeof notesPage === "function" ? notesPage() : "";
   else content.innerHTML = soonPage(mod);
 }
 
