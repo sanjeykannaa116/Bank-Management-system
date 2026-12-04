@@ -153,9 +153,9 @@ postMessage({logs,ok,error});};`;
   });
 }
 // TypeScript lessons (lang: "ts") type-check and compile first (runTS in lessons-ts.js).
-function runCode(code, test, needs) {
+function runCode(code, test, needs, ts) {
   const L = LESSONS[currentLesson()];
-  return L && L.lang === "ts" && typeof runTS === "function" ? runTS(code, test, needs) : runJS(code, test);
+  return (ts || L && L.lang === "ts") && typeof runTS === "function" ? runTS(code, test, needs) : runJS(code, test);
 }
 function showConsole(key, r) {
   const out = content.querySelector(`[data-console="${key}"]`);
@@ -276,7 +276,7 @@ content.addEventListener("click", async e => {
   }
   if (e.target.dataset.run) {
     const k = e.target.dataset.run;
-    showConsole(k, await runCode(content.querySelector(`[data-js="${k}"]`).value));
+    showConsole(k, await runCode(content.querySelector(`[data-js="${k}"]`).value, null, null, e.target.closest("[data-ts]")));
   }
   if (e.target.dataset.rundom) { const k = e.target.dataset.rundom; showConsole(k, await runDOM(k)); }
   if (e.target.dataset.note && typeof notesPage === "function") notesPage.current = e.target.dataset.note;

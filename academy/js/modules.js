@@ -24,6 +24,11 @@ const INTERVIEW = {
     ["Props vs state?", "Props come from the parent and are read-only; state is owned by the component and changed with its setter, which re-renders it. Shared state is lifted to a common parent."],
     ["When would you still use jQuery today?", "Maintaining older bank portals or adding small behaviour to server-rendered pages. New apps use modern DOM APIs or a framework like React."]
   ],
+  "TypeScript / Tailwind": [
+    ["Partial vs Omit — when do you use each?", "Partial<T> makes every field optional, for PATCH/update payloads. Omit<T, K> removes fields, e.g. Omit<Customer, \"id\"> for a create request where the server assigns the id."],
+    ["private in TypeScript vs #private in JavaScript?", "TS private is checked only at compile time and erased in the output; #field is enforced by the JS runtime. Both stop callers from setting a balance directly."],
+    ["Why use Tailwind utility classes instead of custom CSS?", "Styles live next to the markup, the generated CSS contains only classes you use, and responsive (md:) and state (hover:, dark:) variants are built in, so a team ships consistent UI without growing a stylesheet."]
+  ],
   DSA: [
     ["How do you find two transactions that sum to a target in O(n)?", "Walk the list once with a Map of value → index; for each amount check whether target − amount is already in the map."],
     ["Which data structure checks balanced brackets in an expression?", "A stack: push opening brackets, pop and compare on closing ones; it is balanced if the stack is empty at the end."]

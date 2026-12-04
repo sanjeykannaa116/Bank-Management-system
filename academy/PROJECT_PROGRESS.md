@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 14 (completed) · **Next session:** 15
+**Branch:** `study` · **Current session:** 15 (completed) · **Next session:** 16
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -23,9 +23,9 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in, mock `fetch("/api/accounts")`, async tests (test runs 300ms after the code, awaited) |
 | Coding Playground | ✅ HTML + CSS + JS editor (tabs), Run button, console panel, sandboxed preview |
 | Progress Tracker | ✅ Per-track %, reset |
-| Daily Challenges | ✅ 4 timed JS + 2 DOM challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
+| Daily Challenges | ✅ 4 timed JS + 2 DOM + 1 TypeScript (`lang: "ts"` → `runTS`, Run button type-checks via a `data-ts` wrapper) + 1 React (`lib: "react"`) challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
 | Notes | ✅ One note per topic + General (`js/notes.js`), saves as you type (localStorage, memory fallback), filterable list, download all as .txt |
-| Interview Preparation | ✅ 13 banking-flavoured HTML/CSS/JS questions with reveal answers (`js/modules.js`) |
+| Interview Preparation | ✅ 21 banking-flavoured questions in 6 sections (HTML/CSS/JS, React/jQuery, TypeScript/Tailwind, DSA) with reveal answers (`js/modules.js`) |
 | Quiz System | ✅ 10 random MCQs from every lesson's pool, per-question right/wrong marking, New quiz (`js/modules.js`) |
 | jQuery lesson | ✅ `js/lessons-jquery.js`; `lib: "jquery"` makes the DOM runner inline vendored jQuery 3.6.1 (`js/vendor/jquery-src.js`, works offline and from file://) with a mocked `$.ajax` |
 | React lesson | ✅ `js/lessons-react.js`; `lib: "react"` makes the DOM runner inline vendored React 19.2.8 + ReactDOM client (`js/vendor/react-src.js`, esbuild IIFE bundle from local node_modules). No JSX compiler offline, so lessons use `React.createElement` (aliased `h`) with JSX shown in comments |
@@ -41,7 +41,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3 in progress: TypeScript done (5 chapters); next Tailwind CSS.
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3 in progress: TypeScript done (7 chapters), Tailwind CSS done (5); next Angular.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -51,11 +51,12 @@ DOM Manipulation: Selecting elements, Changing text/attributes/classes, Creating
 Responsive Design: Viewport meta, Mobile-first, Fluid units, Responsive images, Breakpoints, Responsive navigation.
 jQuery: Selectors and ready, Changing content/classes/elements, Events and delegation, AJAX with $.getJSON, Effects (hide/show/fade/slide).
 React: Components and createElement, Props, State with useState and events, Lists/keys/conditional rendering, Controlled forms, useEffect data loading, Lifting state up, useContext.
-TypeScript: Basic types and inference, Typed functions, Interfaces and type aliases, Unions/literals/narrowing, Generics.
+TypeScript: Basic types and inference, Typed functions, Interfaces and type aliases, Unions/literals/narrowing, Generics, Classes and access modifiers, Utility types (Partial/Pick/Omit/Readonly/Record).
+Tailwind CSS: Spacing/sizing/typography, Colors and states, Flex/grid, Responsive prefixes, Dark mode.
 Bootstrap: Grid (container/row/col), Components (buttons, cards, alerts, badges), Utility classes, Forms and validation styles.
 
 ## Pending chapters
-React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (classes/access modifiers, utility types, TS with React), Frontend Phase 3 (Tailwind, Angular), then all other tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), Frontend Phase 3 (Angular), then all other tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -160,7 +161,21 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (classe
 - Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 5 Tailwind exercises reject the starter and pass with a correct solution, assignment Run works, Tailwind CSS Lessons button on the Frontend page, Bootstrap grid exercise still behaves (regression), no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed: none found.
 
-## Next session objectives (Session 15)
+### Session 15 (2026-12-04)
+- New `js/lessons-ts2.js`: TypeScript chapters Classes and access modifiers (private/protected/readonly, parameter properties, implements) and Utility types (Partial, Pick, Omit, Readonly, Record), each with explanation, syntax, banking example and a compiler-checked exercise; 2 MCQs (TS quiz now 8).
+- `js/challenges.js`: TypeScript challenge (typed fee calculator, `lang: "ts"` + `needs`) and React challenge (savings jar with useState, `lib: "react"`). `js/app.js`: `runCode(..., ts)` so a Run button inside `[data-ts]` type-checks. `js/modules.js`: Interview section "TypeScript / Tailwind" (3 Q&A). `index.html`: script tag.
+- Code lines: 85 added, 6 modified (`git diff --numstat` incl. new file 61).
+- Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: both new TS exercises reject the starter and pass with a correct solution, TS basics starter still rejected (regression), TS and React challenges reject the starter and pass, TS challenge Run compiles, JS challenge still passes, Interview shows the new section, no horizontal scroll at 375px on Challenges/TypeScript/Interview. 0 console errors.
+- Bugs fixed: none found (loosened the TS challenge union regex so any literal order passes).
+
+## Next session objectives (Session 16)
+1. Angular topic (Frontend Phase 3): check local node_modules for @angular packages; otherwise a concepts-first lesson (components, templates/bindings, services + DI, routing) with runnable plain-TS exercises via `runTS` (e.g. a decorator-free component class, an injectable service).
+2. TypeScript extras: TS with React (typed props via interfaces in comments + runtime checks), enums and custom type guards.
+3. React extras: useReducer (transaction reducer) and a custom hook (useFetch) with checked exercises.
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery/bootstrap/react vendor strings still load on every page (reuse lazy `loadTS`/`loadTW` pattern).
+Budget: 500 lines.
+
+## Previous objectives (Session 15)
 1. TypeScript extras: classes with access modifiers, utility types (Partial, Pick, Omit, Readonly) with checked exercises; a TS challenge in Daily Challenges (challenges.js needs `lang: "ts"` → runTS).
 2. Optional React challenge in Daily Challenges (DOM runner with `lib: "react"`); 1–2 Tailwind/TypeScript interview questions.
 3. Angular topic research (Frontend Phase 3): check local node_modules for @angular packages; otherwise plan a concepts-first lesson (components, templates, services) with runnable plain-TS exercises.

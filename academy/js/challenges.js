@@ -27,7 +27,19 @@ const CHALLENGES = [
     task: "As the user types in #memo (input event), show the characters left (max 20) in #left, e.g. typing \"Rent\" shows 16.",
     dom: '<input id="memo" maxlength="20" placeholder="Payment memo">\n<p><span id="left">20</span> characters left</p>',
     starter: "// your code here\n",
-    test: "(m=>{m.value='Rent';m.dispatchEvent(new Event('input'));const a=document.querySelector('#left').textContent.trim()==='16';m.value='';m.dispatchEvent(new Event('input'));return a&&document.querySelector('#left').textContent.trim()==='20'})(document.querySelector('#memo'))" }
+    test: "(m=>{m.value='Rent';m.dispatchEvent(new Event('input'));const a=document.querySelector('#left').textContent.trim()==='16';m.value='';m.dispatchEvent(new Event('input'));return a&&document.querySelector('#left').textContent.trim()==='20'})(document.querySelector('#memo'))" },
+  // TypeScript challenge: lang "ts" type-checks with the real compiler (runTS) before running.
+  { id: "ts-fee", title: "Typed fee calculator (TypeScript)", level: "Medium", minutes: 10, lang: "ts",
+    task: "Write fee(kind: \"neft\" | \"imps\" | \"upi\", amount: number): number. upi is free, neft is 2.5 flat, imps is 1% of amount (min 5). Must compile in strict mode with typed parameters and return type.",
+    starter: "function fee(kind, amount) {\n  \n}\nconsole.log(fee(\"imps\", 1000)); // 10",
+    needs: [["\"(neft|imps|upi)\"\\s*\\|", "type kind as a union of string literals"], ["\\)\\s*:\\s*number", "add the return type : number"]],
+    test: "fee('upi',5000)===0&&fee('neft',100)===2.5&&fee('imps',1000)===10&&fee('imps',100)===5" },
+  // React challenge: lib "react" inlines React into the DOM runner.
+  { id: "rx-counter", title: "Tap-to-add savings jar (React)", level: "Medium", minutes: 10, lib: "react",
+    task: "Render an App component into #root with useState. It shows <p id=\"jar\">Saved: 0</p> and a button #add100 that adds 100 each click (two clicks → Saved: 200).",
+    dom: '<div id="root"></div>',
+    starter: "const h = React.createElement;\nfunction App() {\n  return h(\"p\", { id: \"jar\" }, \"Saved: 0\");\n}\nReactDOM.createRoot(document.getElementById(\"root\")).render(h(App));\n",
+    test: "(async()=>{const q=s=>document.querySelector(s);if(!q('#add100'))return false;q('#add100').click();await new Promise(r=>setTimeout(r,30));q('#add100').click();await new Promise(r=>setTimeout(r,30));return q('#jar').textContent==='Saved: 200'})()" }
 ];
 // Today's featured challenge rotates by date.
 const dailyChallenge = () => CHALLENGES[Math.floor(Date.now() / 864e5) % CHALLENGES.length];
@@ -41,13 +53,13 @@ function challengesPage() {
     ${CHALLENGES.map(c => { chalStart[c.id] = now; const ok = Progress.isDone("chal:" + c.id);
       return `<section class="card chapter" id="chal-${c.id}">
       <h3>${esc(c.title)} <span class="muted">· ${c.level} · target ${c.minutes} min</span> ${ok ? '<span class="pass">✔ solved</span>' : ""}</h3>
-      <p>${esc(c.task)}</p>${c.dom != null ? domRunner("c-" + c.id, c.dom, c.starter) : jsRunner("c-" + c.id, c.starter)}
+      <p>${esc(c.task)}</p><div${c.lang === "ts" ? " data-ts" : ""}>${c.dom != null ? domRunner("c-" + c.id, c.dom, c.starter, undefined, c.lib) : jsRunner("c-" + c.id, c.starter)}</div>
       <p><button class="btn" data-chal="${c.id}">Submit</button> <span class="result" id="res-c-${c.id}"></span></p></section>`; }).join("")}`;
 }
 document.getElementById("content").addEventListener("click", async e => {
   const id = e.target.dataset.chal;
   if (!id) return;
-  const c = CHALLENGES.find(x => x.id === id), r = c.dom != null ? await runDOM("c-" + id, c.test) : await runJS(pane2(c.id), c.test);
+  const c = CHALLENGES.find(x => x.id === id), r = c.dom != null ? await runDOM("c-" + id, c.test) : c.lang === "ts" ? await runTS(pane2(c.id), c.test, c.needs) : await runJS(pane2(c.id), c.test);
   showConsole("c-" + id, r);
   const secs = Math.round((Date.now() - chalStart[id]) / 1000), res = $("#res-c-" + id);
   if (r.ok) Progress.toggle("chal:" + id, true);
