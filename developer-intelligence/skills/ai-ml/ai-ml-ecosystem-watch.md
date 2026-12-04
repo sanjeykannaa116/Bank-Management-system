@@ -70,3 +70,6 @@ last_verified: 2026-12-03
 - **[wrong-nebula/forma](https://github.com/wrong-nebula/forma)** — A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server <!-- repo:wrong-nebula/forma -->
   - Meta: Rust, license GPL-3.0, ★3,981; seen 2026-12-03; topics: 3d, 3mf, ai-agents, cad, gltf, mcp
   - Status: unverified lead — review before relying on it.
+- **[sarvarbekabdupattoyev/dictator-win](https://github.com/sarvarbekabdupattoyev/dictator-win)** — Dictator for Windows: an AI agent for your PC that types what you say. Dictation in any app, any model, Telegram under your rules. <!-- repo:sarvarbekabdupattoyev/dictator-win -->
+  - Meta: Python, license Apache-2.0, ★750; seen 2026-12-05; topics: ai-agent, dictation, telegram, whisper, windows
+  - Status: unverified lead — review before relying on it.

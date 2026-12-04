@@ -93,3 +93,6 @@ authorization, secure-authentication
 - **[Developer-Y/cs-video-courses](https://github.com/Developer-Y/cs-video-courses)** — List of Computer Science courses with video lectures. <!-- repo:Developer-Y/cs-video-courses -->
   - Meta: ★85,116; seen 2026-12-03; topics: algorithms, bioinformatics, computational-biology, computational-physics, computer-architecture, computer-science
   - Status: unverified lead — review before relying on it.
+- **[BaaRai/ARTEX](https://github.com/BaaRai/ARTEX)** — ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0. <!-- repo:BaaRai/ARTEX -->
+  - Meta: Go, license AGPL-3.0, ★32,089; seen 2026-12-05; topics: ai, ai-agents, artex, autonomous-agents, bug-bounty, docker
+  - Status: unverified lead — review before relying on it.
