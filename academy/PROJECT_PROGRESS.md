@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 8 (completed) · **Next session:** 9
+**Branch:** `study` · **Current session:** 9 (completed) · **Next session:** 10
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -19,31 +19,31 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 |---|---|
 | Dashboard | ✅ Foundation (overall %, up next, track cards) |
 | Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design have full lessons |
-| Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js` appends extra chapters) |
-| JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in |
+| Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js`, `js/lessons-async.js`, `js/lessons-extras2.js` append extra chapters) |
+| JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in, mock `fetch("/api/accounts")`, async tests (test runs 300ms after the code, awaited) |
 | Coding Playground | ✅ HTML + CSS + JS editor (tabs), Run button, console panel, sandboxed preview |
 | Progress Tracker | ✅ Per-track %, reset |
-| Daily Challenges | ✅ 4 timed JS challenges (`js/challenges.js`), daily featured pick, Worker-checked, solved count + time vs target |
+| Daily Challenges | ✅ 4 timed JS + 2 DOM challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
 | Notes | ✅ One note per topic + General (`js/notes.js`), saves as you type (localStorage, memory fallback), filterable list, download all as .txt |
 | Interview, DSA, Projects, Calendar, Quiz, Certifications | ⏳ Placeholder |
 
 Also done: dark/light mode, search across topics and modules, responsive layout (mobile menu).
 
 ## Completed technologies
-HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 7 chapters, CSS3 9, JavaScript 12, DOM 6, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
+HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
 Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Next: Phase 1 extras, then Phase 2 (jQuery, Bootstrap, React).
 
 ## Completed chapters
-HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables.
+HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
 CSS3: Selectors, Box model, Colors and units, Flexbox, Grid, Media queries, Positioning, Transitions and animations, Custom properties.
 JavaScript: Variables and data types, Operators, Conditionals, Loops, Functions, Arrays and objects, Strings, ES6 classes, Error handling, Promises, async/await, Fetch API and JSON.
-DOM Manipulation: Selecting elements, Changing text/attributes/classes, Creating and removing elements, Events, Forms, localStorage.
+DOM Manipulation: Selecting elements, Changing text/attributes/classes, Creating and removing elements, Events, Forms, localStorage, Event bubbling and delegation, Fetch and render data.
 Responsive Design: Viewport meta, Mobile-first, Fluid units, Responsive images, Breakpoints, Responsive navigation.
 
 ## Pending chapters
-HTML5 extras (media, accessibility). DOM extras (event bubbling, fetch + rendering data). Frontend Phase 2+, then all other tracks.
+Frontend Phase 2 (jQuery, Bootstrap, React), Phase 3, then all other tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -106,10 +106,16 @@ HTML5 extras (media, accessibility). DOM extras (event bubbling, fetch + renderi
 - Tests: `node --check` on all JS; headless Chromium: each async exercise rejects the starter and passes with a correct solution, async log appears via Run, older Error-handling exercise still passes, `while(true){}` still times out after 3s, quiz 12/12 passes, notes button preselects the topic, 375px lesson view has no horizontal scroll. 0 console errors.
 - Bugs fixed: none found.
 
-## Next session objectives (Session 9)
-1. DOM extras: event bubbling/delegation, fetch + render a list (add the same mock fetch to `runDOM`'s iframe).
-2. HTML5 extras: audio/video, accessibility (ARIA, alt, labels) chapters.
-3. DOM challenges via domRunner (Daily Challenges).
-4. Begin Frontend Phase 2 planning (jQuery lesson file) if budget remains.
-5. Known limitation: loop guard covers simple for/while/do loops only; challenge timer starts at page render.
+### Session 9 (2026-12-04)
+- New `js/lessons-extras2.js`: DOM chapters Event bubbling and delegation, Fetch and render data; HTML5 chapters Audio and video, Accessibility (alt, labels, ARIA); each with explanation, syntax, banking example and a checked exercise; 2 extra MCQs each for DOM and HTML5.
+- `js/app.js`: `runDOM` iframe gets a mock `fetch` (`/api/accounts`), its test runs inside an async wrapper 300ms after the learner code and is awaited. `js/challenges.js`: challenges may set `dom` to use the DOM runner; 2 new DOM challenges (Show/hide balance, Live character counter). `index.html`: script tag.
+- Code lines: 118 added, 5 modified (`git diff --numstat` incl. new file 100).
+- Tests: `node --check` on all JS; headless Chromium: all 4 new exercises reject the starter and pass with a correct solution, older DOM exercise (Selecting) still passes, both DOM challenges reject the starter and pass, JS challenge still passes, 375px view of DOM lesson and Challenges has no horizontal scroll. 0 console errors.
+- Bugs fixed: fetch exercise failed even with correct code because the test ran before the async render finished (test now runs after a 300ms wait inside the same eval scope).
+
+## Next session objectives (Session 10)
+1. Begin Frontend Phase 2: new `js/lessons-jquery.js` (jQuery topic: selectors, events, DOM changes, AJAX) — load jQuery into the DOM runner iframe only for that lesson (check offline fallback; CDN may be blocked in tests).
+2. Interview module (replace placeholder): banking-flavoured Q&A for HTML/CSS/JS with reveal answers.
+3. Quiz module: random 10-question mixed quiz from all lesson MCQs.
+4. Known limitation: loop guard covers simple for/while/do loops only; challenge timer starts at page render.
 Budget: 500 lines.

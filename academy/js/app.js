@@ -185,7 +185,9 @@ function runDOM(key, test) {
     const boot = `<script>const logs=[];const fmt=v=>typeof v==="object"&&v!==null?JSON.stringify(v):String(v);
 console.log=console.info=console.warn=(...a)=>logs.push(a.map(fmt).join(" "));
 let __loops=0;const _m={};Object.defineProperty(window,"localStorage",{value:{getItem:k=>k in _m?_m[k]:null,setItem:(k,v)=>{_m[k]=String(v)},removeItem:k=>{delete _m[k]},clear:()=>{for(const k in _m)delete _m[k]}}});
-addEventListener("load",()=>{let ok=false,error=null;try{ok=!!(0,eval)(${lit(guardLoops(pane(key, "js").value))}+"\\n;("+${lit(test || "true")}+")");}catch(x){error=x.name+": "+x.message;}
+const DB={"/api/accounts":[{id:1,owner:"Asha",balance:5200},{id:2,owner:"Ravi",balance:830},{id:3,owner:"Meena",balance:12750}]};
+window.fetch=url=>new Promise(r=>setTimeout(()=>{const d=DB[url];r({ok:!!d,status:d?200:404,json:async()=>d?JSON.parse(JSON.stringify(d)):{error:"Not found"}});},50));
+addEventListener("load",async()=>{let ok=false,error=null;try{const v=(0,eval)(${lit(guardLoops(pane(key, "js").value))}+"\\n;(async()=>{await new Promise(r=>setTimeout(r,300));return ("+${lit(test || "true")}+")})()");ok=!!(await v);}catch(x){error=x.name+": "+x.message;}
 parent.postMessage({domRun:${lit(key)},logs,ok,error},"*");});<\/script>`;
     const done = data => { clearTimeout(timer); delete domPending[key]; resolve(data); };
     const timer = setTimeout(() => done({ logs: [], error: "No result after 3s (infinite loop or page error?)", ok: false }), 3000);

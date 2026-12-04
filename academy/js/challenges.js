@@ -16,7 +16,18 @@ const CHALLENGES = [
   { id: "group", title: "Spending by category", level: "Medium", minutes: 10,
     task: "Write byCategory(txns) where txns is [{cat, amount}], returning an object of totals per category. byCategory([{cat:\"food\",amount:5},{cat:\"food\",amount:7}]) → {food: 12}.",
     starter: "function byCategory(txns) {\n  \n}\nconsole.log(byCategory([{cat:'food',amount:5},{cat:'rent',amount:900},{cat:'food',amount:7}]));",
-    test: "(r=>r.food===12&&r.rent===900&&Object.keys(r).length===2)(byCategory([{cat:'food',amount:5},{cat:'rent',amount:900},{cat:'food',amount:7}]))" }
+    test: "(r=>r.food===12&&r.rent===900&&Object.keys(r).length===2)(byCategory([{cat:'food',amount:5},{cat:'rent',amount:900},{cat:'food',amount:7}]))" },
+  // DOM challenges: `dom` is the starter HTML; they run in the sandboxed iframe (runDOM).
+  { id: "toggle", title: "Show/hide balance", level: "Easy", minutes: 5,
+    task: "When #eye is clicked, toggle the class hidden on #bal (click twice = visible again).",
+    dom: '<p id="bal">$5,200</p>\n<button id="eye">👁 Show/Hide</button>\n<style>.hidden { filter: blur(6px); }</style>',
+    starter: "// your code here\n",
+    test: "(b=>{const e=document.querySelector('#eye');e.click();const a=b.classList.contains('hidden');e.click();return a&&!b.classList.contains('hidden')})(document.querySelector('#bal'))" },
+  { id: "counter", title: "Live character counter", level: "Medium", minutes: 10,
+    task: "As the user types in #memo (input event), show the characters left (max 20) in #left, e.g. typing \"Rent\" shows 16.",
+    dom: '<input id="memo" maxlength="20" placeholder="Payment memo">\n<p><span id="left">20</span> characters left</p>',
+    starter: "// your code here\n",
+    test: "(m=>{m.value='Rent';m.dispatchEvent(new Event('input'));const a=document.querySelector('#left').textContent.trim()==='16';m.value='';m.dispatchEvent(new Event('input'));return a&&document.querySelector('#left').textContent.trim()==='20'})(document.querySelector('#memo'))" }
 ];
 // Today's featured challenge rotates by date.
 const dailyChallenge = () => CHALLENGES[Math.floor(Date.now() / 864e5) % CHALLENGES.length];
@@ -30,13 +41,13 @@ function challengesPage() {
     ${CHALLENGES.map(c => { chalStart[c.id] = now; const ok = Progress.isDone("chal:" + c.id);
       return `<section class="card chapter" id="chal-${c.id}">
       <h3>${esc(c.title)} <span class="muted">· ${c.level} · target ${c.minutes} min</span> ${ok ? '<span class="pass">✔ solved</span>' : ""}</h3>
-      <p>${esc(c.task)}</p>${jsRunner("c-" + c.id, c.starter)}
+      <p>${esc(c.task)}</p>${c.dom != null ? domRunner("c-" + c.id, c.dom, c.starter) : jsRunner("c-" + c.id, c.starter)}
       <p><button class="btn" data-chal="${c.id}">Submit</button> <span class="result" id="res-c-${c.id}"></span></p></section>`; }).join("")}`;
 }
 document.getElementById("content").addEventListener("click", async e => {
   const id = e.target.dataset.chal;
   if (!id) return;
-  const c = CHALLENGES.find(x => x.id === id), r = await runJS(pane2(c.id), c.test);
+  const c = CHALLENGES.find(x => x.id === id), r = c.dom != null ? await runDOM("c-" + id, c.test) : await runJS(pane2(c.id), c.test);
   showConsole("c-" + id, r);
   const secs = Math.round((Date.now() - chalStart[id]) / 1000), res = $("#res-c-" + id);
   if (r.ok) Progress.toggle("chal:" + id, true);
