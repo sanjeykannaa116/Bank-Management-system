@@ -1,6 +1,6 @@
 # Project Status
 
-**Phase:** Core gameplay and Ultimate Team done (roadmap steps 1–13 and 16 done, 17 partial). Last session: 3 (2026-12-04).
+**Phase:** Core gameplay and Ultimate Team done (roadmap steps 1–13, 15 and 16 done, 17 partial). Last session: 4 (2026-12-04).
 **Run:** open `fc27/index.html` in a browser. No server or build needed.
 
 ## Architecture
@@ -9,6 +9,7 @@
 | `js/data.js` | Formations, 12 fictional teams in 2 leagues, stadiums, seeded 192-player database, lineup picker |
 | `js/engine.js` | Match engine: physics, movement, AI, goalkeepers, rules, stats (DOM-free, runs in Node for tests) |
 | `js/ut.js` | Ultimate Team: cards, special cards (TOTW, Icons), club, squad builder, chemistry, packs, transfer market, UT matches |
+| `js/tour.js` | Tournament mode (groups/knockouts, tables, CPU result model, trophies) and penalty shootout |
 | `js/storage.js` | Save/load with validation, backup and recovery |
 | `js/ui.js` | Screens, navigation, input (keyboard/mouse/touch), canvas rendering, HUD, match flow |
 | `css/style.css` | UI styling, animations, responsive/touch layout |
@@ -17,15 +18,18 @@
 Main menu, Kick Off mode, full match engine, AI, goalkeeper AI, match rules (ends swap at half-time, free-kick walls), statistics, player database browser, profile, settings, saves, match rewards.
 Ultimate Team: cards (bronze/silver/gold/rare), starter club, squad builder with 7 formations, subs, reserves, chemistry, team rating, packs with reveal and duplicates (incl. TOTW and Icon packs), quick sell, UT matches.
 Transfer market: search, position/rating/club/nation/price filters, buy, transfer-list with sale chances after matches, 5% tax, history. Special cards: weekly Team of the Week, 10 Icons.
+Tournaments: Champions Cup (groups + semis + final) and Knockout Cup, tables, results, rewards, trophy cabinet, saved progress. Penalty shootout (in tournaments and standalone).
 
 ## Partially implemented
 - Club management / player profile: read-only database browser only.
 - Economy: coins from matches, packs, quick sell and transfer market. No daily rewards, objectives or achievements yet.
 
 ## Not started (shown as "Planned" in the menu, not clickable features)
-Career Mode, Tournaments, Training, penalty shootout, objectives, achievements, backend/MySQL.
+Career Mode, Training, objectives, achievements, backend/MySQL.
 
 ## Known issues / limitations
+- CPU-vs-CPU tournament fixtures use a rating-based result model, not the full engine (for speed).
+- Shootout is a separate 2D goal view, not played on the match pitch; in-match penalties still use the engine.
 - Corners (~1 per match) and penalties are still rarer than in real football; AI does not cross.
 - A human-controlled set piece waits until the player passes/shoots (by design).
 - Offside only on passes. Wall players don't jump.

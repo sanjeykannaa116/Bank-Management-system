@@ -84,3 +84,32 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 4 — 2026-12-04 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-04, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 324 / 3,000 (git diff --numstat added lines: tour.js 263, css 35, index.html 19, ui.js 5 (3 replaced), storage.js 1 — counted before the final docs commit).
+
+### Implemented
+- **Tournament mode** (new `js/tour.js`, main-menu tile unlocked):
+  - Two formats: *Champions Cup* (8 teams, 2 groups of 4, top two to semi-finals, final) and *Knockout Cup* (quarter-finals, semi-finals, final). Pick your team, difficulty and match length.
+  - Hub shows the next fixture, live group tables (points, GD, goals, rating tiebreak; qualifiers marked) and all results per round.
+  - Your fixtures are played as full engine matches (or simulated); other fixtures use a rating-based Poisson result model. If you are knocked out you can simulate the remaining rounds.
+  - Knockout draws go to a penalty shootout (playable after your match; auto-resolved for CPU fixtures).
+  - Rewards: 250 per group win, 100 per draw, 600 per knockout win, title bonus 5,000 × difficulty multiplier. Trophy cabinet saved. Progress saved after every result and survives reloads; abandon/new tournament supported.
+- **Penalty shootout:** interactive goal with 6 target zones and an oscillating power bar (too much power on a high shot goes over, very hard side shots can go wide); when the CPU shoots you choose the dive. Taker order by shooting ability, keeper rating matters, 5 kicks with early finish, then sudden death. Available standalone from the main menu (uses the Kick Off teams) and inside tournaments.
+- Post-match screen button is now context-aware ("Tournament hub" / "Penalty shootout" / "Rematch").
+- Save: new `tour` and `trophies` fields; older saves migrate automatically.
+
+### Testing performed
+- Headless Node: 8 full AI-vs-AI engine matches (120 s halves, three difficulties): all finished, no NaN; avg 1.5 goals / 7.0 shots (engine unchanged this session — regression check).
+- In-page logic check: 300 simulated tournaments (both formats, all 12 clubs): every one produced a champion with the correct fixture count (15 / 7) and no unplayed fixtures.
+- Playwright in /usr/bin/google-chrome: menu screens, tournament setup, a full Knockout Cup quarter-final played through half-time to post-match (ended 0-0 → penalty shootout played to completion via zone clicks and the power bar → result recorded, next round generated), remaining rounds simulated to a champion, Champions Cup group stage with tables, tournament state persisted across reload, standalone shootout, Kick Off full match (regression, button reads "Rematch"), UT full match (regression), 390 px mobile tournament and shootout screens without horizontal overflow. Zero console errors.
+- Found and fixed during testing: the shootout pitch strip overflowed horizontally on 390 px screens.
+
+### Next session priorities
+1. Career mode (league table, fixtures, season objectives, transfers, contracts, development).
+2. Gameplay: AI crosses from wide areas + headers (corners still ~1/match), human pass assist / shot aim tuning.
+3. Training drills (penalty practice can reuse the shootout module), objectives, achievements.
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.

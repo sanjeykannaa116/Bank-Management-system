@@ -34,7 +34,8 @@
     { id: 'settings', title: 'Settings', desc: 'Difficulty, camera, save' },
     { id: 'ut', title: 'Ultimate Team', desc: 'Cards, squads & packs' },
     { id: 'career', title: 'Career Mode', desc: 'Manager & player career', locked: true },
-    { id: 'tournament', title: 'Tournaments', desc: 'Groups & knockouts', locked: true },
+    { id: 'tournament', title: 'Tournaments', desc: 'Groups & knockouts' },
+    { id: 'shootout', title: 'Penalty Shootout', desc: 'Five kicks, then sudden death' },
     { id: 'training', title: 'Training', desc: 'Drills & set pieces', locked: true },
     { id: 'market', title: 'Transfer Market', desc: 'Buy & sell players' }
   ];
@@ -153,9 +154,10 @@
       ['Saves', s[0].saves, s[1].saves], ['Offsides', s[0].offsides, s[1].offsides], ['Assists', s[0].assists, s[1].assists], ['Yellow cards', s[0].yellow, s[1].yellow], ['Red cards', s[0].red, s[1].red]];
     $('#post-stats').innerHTML = rows.map(r => `<tr><td>${r[1]}</td><th>${r[0]}</th><td>${r[2]}</td></tr>`).join('');
     $('#post-reward').innerHTML = meta.watch ? 'Exhibition – no rewards' : `<span class="coin"></span> +${coins.toLocaleString()} coins · Balance ${S.coins.toLocaleString()}`;
+    $('#post-again').textContent = meta.next ? meta.next.label : 'Rematch';
     match = null; go('post');
   }
-  $('#post-again').onclick = () => startMatch();
+  $('#post-again').onclick = () => (lastCfg && lastCfg.next ? lastCfg.next.fn() : startMatch());
 
   /* ---------- input ---------- */
   const keys = {}, KEYMAP = { KeyS: 'pass', KeyW: 'through', KeyA: 'lob', KeyQ: 'switch', KeyE: 'skill' };
@@ -377,5 +379,5 @@
     pct += 20; $('#loadfill').style.width = pct + '%';
     if (pct >= 100) { clearInterval(boot); if (Save.recovered) toast('Save restored from backup.'); go('title'); }
   }, 120);
-  window.FC27 = { go, toast, esc, startMatch, renderers, get match() { return match; }, DB, S };
+  window.FC27 = { go, toast, esc, startMatch, renderers, opt, DIFFS, DURS, DIFF_MULT, get ko() { return ko; }, get match() { return match; }, DB, S };
 })();

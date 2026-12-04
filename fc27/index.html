@@ -184,6 +184,24 @@
       <button class="btn primary" id="ut-rv-ok">Continue</button></div></div>
   </section>
 
+  <section id="scr-tour" class="screen scroll">
+    <header class="bar"><button class="back" data-go="menu">‹ Back</button><h2>Tournaments</h2></header>
+    <div id="tr-body" class="tr-body"></div>
+  </section>
+
+  <section id="scr-shoot" class="screen scroll">
+    <header class="bar"><button class="back" id="so-back">‹ Back</button><h2>Penalty Shootout</h2></header>
+    <div class="so-score" id="so-score"></div>
+    <p class="so-msg" id="so-msg"></p>
+    <div class="so-goal" id="so-goal">
+      <div class="so-net"><button data-z="0" aria-label="Top left"></button><button data-z="1" aria-label="Top centre"></button><button data-z="2" aria-label="Top right"></button>
+        <button data-z="3" aria-label="Bottom left"></button><button data-z="4" aria-label="Bottom centre"></button><button data-z="5" aria-label="Bottom right"></button></div>
+      <i class="so-keeper" id="so-keeper"></i><i class="so-ball" id="so-ball"></i>
+    </div>
+    <div class="so-power" id="so-power"><i></i><b></b></div>
+    <div class="row" id="so-actions"></div>
+  </section>
+
   <div id="toast" class="toast"></div>
 </div>
 <script src="js/data.js"></script>
@@ -191,5 +209,6 @@
 <script src="js/storage.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ut.js"></script>
+<script src="js/tour.js"></script>
 </body>
 </html>
