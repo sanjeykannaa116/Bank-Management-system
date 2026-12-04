@@ -143,7 +143,7 @@
   <section id="scr-ut" class="screen scroll">
     <header class="bar"><button class="back" data-go="menu">‹ Back</button><h2>Ultimate Team</h2>
       <div class="wallet"><span class="coin"></span><b id="ut-coins">0</b></div></header>
-    <div class="tabs" id="ut-tabs"><button class="tab" data-ut="squad">Squad</button><button class="tab" data-ut="club">Club</button><button class="tab" data-ut="packs">Store</button></div>
+    <div class="tabs" id="ut-tabs"><button class="tab" data-ut="squad">Squad</button><button class="tab" data-ut="club">Club</button><button class="tab" data-ut="packs">Store</button><button class="tab" data-ut="market">Transfers</button></div>
     <div class="ut-pane" id="ut-squad">
       <div class="ut-top">
         <label>Formation <select id="ut-form"></select></label>
@@ -166,6 +166,19 @@
     </div>
     <div class="ut-pane" id="ut-club"><p class="hint" id="ut-clubinfo"></p><div class="ut-clublist" id="ut-clublist"></div></div>
     <div class="ut-pane" id="ut-packs"><div class="ut-packgrid" id="ut-packgrid"></div><h3 class="sub">Pack history</h3><div class="ut-packlog" id="ut-packlog"></div></div>
+    <div class="ut-pane" id="ut-market">
+      <div class="mk-filters">
+        <input id="mk-q" type="search" placeholder="Search player name" aria-label="Search player name">
+        <select id="mk-pos" aria-label="Position"></select><select id="mk-club" aria-label="Club"></select><select id="mk-nation" aria-label="Nation"></select>
+        <label>Rating <input id="mk-min" type="number" min="45" max="99" value="45" aria-label="Minimum rating">–<input id="mk-max" type="number" min="45" max="99" value="99" aria-label="Maximum rating"></label>
+        <label>Max price <input id="mk-price" type="number" min="0" step="500" placeholder="any"></label>
+        <button class="btn sm" id="mk-reset">Reset</button><button class="btn sm" id="mk-refresh">New listings</button>
+      </div>
+      <p class="hint" id="mk-count"></p>
+      <div class="ut-clublist" id="mk-results"></div>
+      <h3 class="sub">Your transfer list</h3><div class="ut-clublist" id="mk-listings"></div>
+      <h3 class="sub">Transfer history</h3><div class="ut-packlog" id="mk-log"></div>
+    </div>
     <div class="overlay" id="ut-reveal"><div class="panel reveal">
       <h3 id="ut-rv-title">Pack</h3><div class="rv-cards" id="ut-rv-cards"></div><p class="hint" id="ut-rv-sum"></p>
       <button class="btn primary" id="ut-rv-ok">Continue</button></div></div>

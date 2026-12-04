@@ -389,7 +389,10 @@
         const q = this.act.filter(m => m.team === t && m !== p).sort((a, c) => dist(a, p) - dist(c, p))[0];
         if (q) return this.kick(p, q.x, q.y, dist(p, q) > 25 ? 'lob' : 'pass');
       }
-      if (press < 1.6 && (p.x - this.goalX(t)) * dir < 20) return this.kick(p, p.x + dir * 35, CY + (rnd() - 0.5) * 40, 'clear');
+      if (press < 1.6 && (p.x - this.goalX(t)) * dir < 20) {
+        if (press < 1.1 && rnd() < 0.3) return this.kick(p, this.goalX(t) - dir * 4, p.y < CY ? -6 : H + 6, 'clear'); // sliced clearance behind
+        return this.kick(p, p.x + dir * 35, CY + (rnd() - 0.5) * 40, 'clear');
+      }
       if (press < 2 && p.a.dri > 72 && rnd() < 0.3) this.skillMove(p, { x: dir, y: 0 });
       this.dribbleMove(p);
     }
@@ -611,7 +614,8 @@
       const b = this.ball, sp = Math.hypot(b.vx, b.vy);
       if (p.role === 'GK' && b.shot && b.shot.team !== p.team) return this.saveAttempt(p, sp);
       if (sp > 17 && p.role !== 'GK' && rnd() > 0.35 + p.a.dri * 0.005) {
-        b.vx *= -0.25 + (rnd() - 0.5) * 0.5; b.vy = b.vy * 0.3 + (rnd() - 0.5) * 6;
+        if (b.shot && b.shot.team !== p.team && rnd() < 0.45) { b.vx = -this.dir(p.team) * (5 + rnd() * 5); b.vy = (rnd() - 0.5) * 12; b.vz = 0.4 + rnd() * 1.5; } // blocked shot, often behind for a corner
+        else { b.vx *= -0.25 + (rnd() - 0.5) * 0.5; b.vy = b.vy * 0.3 + (rnd() - 0.5) * 6; }
         if (b.passer && b.passer.team !== p.team) this.stats[p.team].interceptions++;
         b.last = p; b.lastTeam = p.team; b.shot = null; b.passer = null; b.offside = null; p.cd = 0.35;
         return;
@@ -641,7 +645,8 @@
           gk.ai.hold = 1.2; this.flash('SAVE!');
         } else {
           const d = this.dir(gk.team);
-          b.vx = d * (3 + Math.abs(b.vx) * 0.3); b.vy = (rnd() < 0.5 ? -1 : 1) * (6 + rnd() * 8); b.vz = 2 + rnd() * 2;
+          if (rnd() < 0.5) { b.vx = -d * (2 + rnd() * 3); b.vy = (b.y < CY ? -1 : 1) * (8 + rnd() * 5); b.vz = 1.5 + rnd() * 2; } // tipped round the post
+          else { b.vx = d * (3 + Math.abs(b.vx) * 0.3); b.vy = (rnd() < 0.5 ? -1 : 1) * (6 + rnd() * 8); b.vz = 2 + rnd() * 2; }
           Object.assign(b, { last: gk, lastTeam: gk.team, shot: null, passer: null, offside: null, lastPass: null });
           gk.cd = 0.6; this.flash('PARRIED!');
         }

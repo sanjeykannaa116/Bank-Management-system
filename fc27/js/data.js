@@ -31,7 +31,11 @@
     { id: 'PRT', name: 'Port Halden', color: '#ff8c1a', alt: '#111111', gk: '#8e44ad', rating: 75, formation: '4-1-2-1-2' },
     { id: 'SLV', name: 'Silverbay Rovers', color: '#9aa7b8', alt: '#0b2545', gk: '#e74c3c', rating: 74, formation: '5-3-2' },
     { id: 'EMB', name: 'Emberton Town', color: '#8b1e3f', alt: '#f5d547', gk: '#27ae60', rating: 72, formation: '4-3-2-1' },
-    { id: 'GLN', name: 'Glenmoor Wanderers', color: '#0f8b8d', alt: '#ffffff', gk: '#d35400', rating: 70, formation: '4-4-2' }
+    { id: 'GLN', name: 'Glenmoor Wanderers', color: '#0f8b8d', alt: '#ffffff', gk: '#d35400', rating: 70, formation: '4-4-2' },
+    { id: 'CRL', name: 'Coral Bay SC', color: '#ff5d8f', alt: '#14213d', gk: '#06d6a0', rating: 76, formation: '4-2-3-1', league: 'Coastal League' },
+    { id: 'TDW', name: 'Tidewater Albion', color: '#118ab2', alt: '#ffffff', gk: '#ef476f', rating: 74, formation: '4-3-3', league: 'Coastal League' },
+    { id: 'DUN', name: 'Dunmore Harbour', color: '#073b4c', alt: '#ffd166', gk: '#f78c6b', rating: 71, formation: '4-4-2', league: 'Coastal League' },
+    { id: 'SAL', name: 'Saltmarsh FC', color: '#e9c46a', alt: '#264653', gk: '#9b5de5', rating: 68, formation: '5-3-2', league: 'Coastal League' }
   ];
 
   const STADIUMS = [
@@ -73,7 +77,7 @@
     const age = 18 + Math.floor(r() * 16);
     return {
       id: team.id + '-' + String(idx + 1).padStart(2, '0'), name, age, nationality: NATIONS[Math.floor(r() * NATIONS.length)],
-      club: team.name, clubId: team.id, league: LEAGUE, pos: role, ovr, attr,
+      club: team.name, clubId: team.id, league: team.league || LEAGUE, pos: role, ovr, attr,
       potential: clamp(ovr + Math.max(0, Math.round((28 - age) * (0.8 + r()))), ovr, 96),
       foot: r() < 0.76 ? 'Right' : 'Left', weakFoot: 1 + Math.floor(r() * 5), skillMoves: 1 + Math.floor(r() * 5),
       height: Math.round(168 + r() * 26 + (role === 'GK' || role === 'CB' ? 8 : 0)), weight: Math.round(64 + r() * 22),
@@ -89,7 +93,7 @@
       const squad = roles.map((role, i) => makePlayer(t, role, i, r, used, i >= 11));
       players.push(...squad);
       const ovr = Math.round(squad.slice(0, 11).reduce((a, p) => a + p.ovr, 0) / 11);
-      return Object.assign({}, t, { squad, ovr });
+      return Object.assign({ league: LEAGUE }, t, { squad, ovr });
     });
     const ids = new Set(players.map(p => p.id));
     if (ids.size !== players.length) throw new Error('Duplicate player ids');
@@ -107,5 +111,5 @@
     return out;
   }
 
-  root.FCData = { FORMATIONS, TEAMS, STADIUMS, LEAGUE, GROUP, build, lineup };
+  root.FCData = { FORMATIONS, TEAMS, STADIUMS, LEAGUE, GROUP, ROLE_W, NATIONS, build, lineup };
 })(typeof window !== 'undefined' ? window : globalThis);

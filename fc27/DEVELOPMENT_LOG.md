@@ -56,3 +56,31 @@
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 3 — 2026-12-04 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-04, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 197 / 3,000 (git diff --numstat added lines: ut.js 151, index.html 14, css 12, data.js 8, engine.js 8, storage.js 2, ui.js 2).
+
+### Implemented
+- **Transfer Market** (Ultimate Team "Transfers" tab; the main-menu Transfer Market tile is now unlocked and opens it):
+  - Search by name; filters for position (group or exact), rating range, club, nation and max price; reset; "New listings" reshuffles the market.
+  - Original price model: card value x6 with a daily ±12% swing per card, rounded to market steps; special cards are priced higher.
+  - Buy: coins deducted, card added to club, bought listing removed.
+  - Sell: "Transfer list" in the Club tab with an asking price (half to double the market value). Each match finished afterwards gives one buyer chance (higher price = lower chance); 5% tax on sale; listings expire after 5 matches. Listed cards are locked out of the squad, reserves and quick sell. Transfer history saved.
+- **Special cards:** weekly Team of the Week (11 cards, +4 rating/stats, black-gold design, new set each week) and 10 original fictional Icons (88–92, cream design, +2 chemistry bonus). Both appear in the market and in two new packs: Team of the Week Pack (12,000) and Icon Pack (40,000).
+- **Player database grown** from 128 to 192 players: a second league (Coastal League) with 4 new clubs, all playable in Kick Off. Existing player ids and stats are unchanged.
+- **Corners now happen:** some goalkeeper parries are tipped round the post, some blocked shots deflect behind and some pressured clearances are sliced out.
+- **Bug fix:** Auto build could put a transfer-listed card in the XI, which then blocked "Play UT match".
+- Save migration: session-2 saves get the new market fields automatically.
+
+### Testing performed
+- Headless Node: 16 full AI-vs-AI matches (150 s halves, all three difficulties, all 12 clubs incl. the new league): no NaN/exceptions, all finished, no own goals; avg 1.9 goals, 8.6 shots, 0.9 corners per match (was 0 corners in the same simulation before the change). 192 unique player ids.
+- Playwright in /usr/bin/google-chrome: all menu screens, market tile, filters (position+rating, club=Icons), buying an Icon, TOTW pack reveal, transfer listing, listed card hidden from reserves, auto build, full UT match through half-time to post-match, listing resolved after the match (sold, coins credited), full Kick Off match (regression), save persisted across reload, session-2 save migration, 390 px mobile market without horizontal overflow. Zero console errors.
+
+### Next session priorities
+1. Tournament mode (groups + knockouts) and penalty shootouts.
+2. Corners are still below real-football levels (~1/match): add AI crosses from wide areas and headers.
+3. Human pass assist / shot aim tuning.
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.

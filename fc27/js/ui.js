@@ -36,7 +36,7 @@
     { id: 'career', title: 'Career Mode', desc: 'Manager & player career', locked: true },
     { id: 'tournament', title: 'Tournaments', desc: 'Groups & knockouts', locked: true },
     { id: 'training', title: 'Training', desc: 'Drills & set pieces', locked: true },
-    { id: 'market', title: 'Transfer Market', desc: 'Buy & sell players', locked: true }
+    { id: 'market', title: 'Transfer Market', desc: 'Buy & sell players' }
   ];
   $('#tiles').innerHTML = TILES.map(t => `<button class="tile${t.big ? ' big' : ''}${t.locked ? ' locked' : ''}" data-tile="${t.id}">
     <b>${t.title}</b><small>${t.desc}</small>${t.locked ? '<em>Planned</em>' : ''}</button>`).join('');
@@ -44,6 +44,7 @@
     const t = e.target.closest('[data-tile]'); if (!t) return;
     const tile = TILES.find(x => x.id === t.dataset.tile);
     if (tile.locked) toast(tile.title + ' is planned for a later development session.');
+    else if (!$('#scr-' + tile.id) && renderers[tile.id]) renderers[tile.id]();
     else go(tile.id);
   });
   function renderMenu() { $('#coins').textContent = S.coins.toLocaleString(); $('#profile-chip').textContent = S.profile.name; }
