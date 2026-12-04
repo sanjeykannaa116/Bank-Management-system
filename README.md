@@ -36,7 +36,7 @@ Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as int
 
 ## Design notes
 
-- Reversals use maker-checker: the requester can never approve their own request, a conditional update lets only one checker claim a request, and every step is audited (`REVERSAL_REQUESTED/APPROVED/REJECTED`). A failed posting marks the request `FAILED`.
+- Reversals use maker-checker: the requester can never approve their own request, a conditional update lets only one checker claim a request, and every step is audited (`REVERSAL_REQUESTED/APPROVED/REJECTED`). On approval, the claim runs inside the reversal's MongoDB transaction, so the request is never left APPROVED without its reversal; a failed posting rolls back and marks the request `FAILED`.
 
 - **Double-entry:** every transaction stores balanced DEBIT/CREDIT postings. Deposits and withdrawals offset against a `BANK_CASH` ledger account.
 - **Atomicity:** balance updates, the transaction record and the audit log are written in one MongoDB transaction.

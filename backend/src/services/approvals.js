@@ -34,21 +34,30 @@ async function decideReversal({ id, user, approve, note, ip }) {
   const current = await ReversalRequest.findById(id);
   const err = checkDecision(current, user.id);
   if (err) throw new AppError(ERRORS[err][0], err, ERRORS[err][1]);
-  // Conditional update guarantees only one checker can claim a PENDING request.
-  const claimed = await ReversalRequest.findOneAndUpdate(
-    { _id: current._id, status: 'PENDING', maker: { $ne: user.id } },
-    { status: approve ? 'APPROVED' : 'REJECTED', checker: user.id, note, decidedAt: new Date() },
-    { new: true },
-  );
-  if (!claimed) throw new AppError(409, 'ALREADY_DECIDED', ERRORS.ALREADY_DECIDED[1]);
-  await AuditLog.create({ actor: user.id, action: approve ? 'REVERSAL_APPROVED' : 'REVERSAL_REJECTED', target: claimed.reference, ip, meta: { requestId: String(claimed._id), note } });
-  if (!approve) return { request: claimed };
+  const filter = { _id: current._id, status: 'PENDING', maker: { $ne: user.id } };
+  const decision = { checker: user.id, note, decidedAt: new Date() };
+  const claim = (status, session) => ReversalRequest.findOneAndUpdate(filter, { ...decision, status }, { new: true, session });
+  if (!approve) {
+    const claimed = await claim('REJECTED');
+    if (!claimed) throw new AppError(409, 'ALREADY_DECIDED', ERRORS.ALREADY_DECIDED[1]);
+    await AuditLog.create({ actor: user.id, action: 'REVERSAL_REJECTED', target: claimed.reference, ip, meta: { requestId: String(claimed._id), note } });
+    return { request: claimed };
+  }
+  // Approval: the claim and the reversal postings commit or roll back together,
+  // so a crash can no longer leave an APPROVED request without its reversal.
+  let claimed;
+  const claimInTxn = async (session) => {
+    claimed = await claim('APPROVED', session);
+    if (!claimed) throw new AppError(409, 'ALREADY_DECIDED', ERRORS.ALREADY_DECIDED[1]);
+  };
   try {
-    const txn = await reverse({ reference: claimed.reference, user, reason: claimed.reason, ip });
+    const txn = await reverse({ reference: current.reference, user, reason: current.reason, ip, inTransaction: claimInTxn });
+    await AuditLog.create({ actor: user.id, action: 'REVERSAL_APPROVED', target: current.reference, ip, meta: { requestId: String(current._id), note, transaction: txn.reference } });
     return { request: claimed, transaction: txn };
   } catch (e) {
-    // Posting failed (e.g. insufficient funds): record the failure; the request is not retried silently.
-    await ReversalRequest.updateOne({ _id: claimed._id }, { status: 'FAILED', note: `${note || ''} [failed: ${e.code || e.message}]`.trim() });
+    if (e?.code === 'ALREADY_DECIDED') throw e;
+    // Posting failed (e.g. insufficient funds): rolled back; record FAILED only if still pending.
+    await ReversalRequest.updateOne(filter, { ...decision, status: 'FAILED', note: `${note || ''} [failed: ${e.code || e.message}]`.trim() });
     throw e;
   }
 }

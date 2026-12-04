@@ -39,11 +39,13 @@ async function applyPostings(postings, user, session, { isReversal = false } = {
   }
 }
 
-async function commit({ type, postings, user, idempotencyKey, ip, reverses = null, isReversal = false, meta }) {
+async function commit({ type, postings, user, idempotencyKey, ip, reverses = null, isReversal = false, meta, inTransaction }) {
   const session = await mongoose.startSession();
   try {
     let txn;
     await session.withTransaction(async () => {
+      // Optional hook run inside the same transaction (e.g. claiming a maker-checker request).
+      if (inTransaction) await inTransaction(session);
       await applyPostings(postings, user, session, { isReversal });
       [txn] = await Transaction.create([{
         reference: newReference(),
@@ -81,7 +83,7 @@ async function execute({ type, amount, fromAccount, toAccount, user, idempotency
 }
 
 /** Reverses a transaction by posting mirror entries; the original record is never modified. Staff only. */
-async function reverse({ reference, user, reason, ip }) {
+async function reverse({ reference, user, reason, ip, inTransaction }) {
   const original = await Transaction.findOne({ reference: String(reference) });
   if (!original) throw new AppError(404, 'NOT_FOUND', 'Transaction not found');
   if (await Transaction.exists({ reverses: original.reference })) throw new AppError(409, 'ALREADY_REVERSED', 'Transaction already reversed');
@@ -89,7 +91,7 @@ async function reverse({ reference, user, reason, ip }) {
   return commit({
     type: 'REVERSAL', postings, user, ip, isReversal: true,
     idempotencyKey: `reversal:${original.reference}`, reverses: original.reference,
-    meta: { reverses: original.reference, reason },
+    meta: { reverses: original.reference, reason }, inTransaction,
   });
 }
 

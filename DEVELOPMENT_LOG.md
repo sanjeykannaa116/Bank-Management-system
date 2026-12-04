@@ -69,3 +69,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** indexed `status` for the review queue; paginated listing.
 11. **Remaining issues:** no integration tests; no first-admin seed script; limit changes not yet under maker-checker; no login history/suspicious-login detection; no KYC; no frontend; approve-then-post is not a single transaction (a crash between claim and posting leaves an APPROVED request without a reversal — needs a reconciler or in-transaction claim).
 12. **Next priorities:** integration test suite (Supertest + mongodb-memory-server) once installs work; move the request claim inside the reversal's MongoDB transaction; first-admin seed script; login history + suspicious-login detection; customer KYC profile.
+
+---
+
+## Cycle 5 — 2026-12-04 16:15 IST
+
+1. **Existing condition:** Cycle 4 backend with maker-checker reversals, 21 unit tests. On approval, the request was marked APPROVED in one write and the reversal posted in a separate MongoDB transaction.
+2. **Problems identified:** **financial-consistency gap** — a crash or network failure between the claim and the posting left an APPROVED request with no reversal (and blocked a new request); FAILED marking could overwrite state non-conditionally.
+3. **Features implemented:** `commit()`/`reverse()` accept an `inTransaction(session)` hook; approval now claims the request *inside* the reversal transaction, so claim + postings + transaction record + audit commit or roll back together. Rejection stays a single conditional update. FAILED is only written while the request is still PENDING. The approval audit entry now records the resulting transaction reference.
+4. **Files created:** none
+5. **Files modified:** `backend/src/services/transactions.js`, `backend/src/services/approvals.js`, `backend/test/cycle4.test.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 30 source + 5 test
+7. **Tests performed:** `npm test` (node:test), 1 new test that the hook is wired from `reverse` into the transaction; `node --check` on all source files
+8. **Test results:** 22/22 passed. **Not run:** MongoDB integration tests for the atomic approve path (rollback on insufficient funds, concurrent checkers) — npm packages still cannot be installed (no network), so `node_modules` is absent. The new approve path is **not verified** against a real database.
+9. **Security:** no partially-applied approvals; concurrent checkers race inside the transaction and the loser gets 409.
+10. **Performance:** one fewer round-trip on approval.
+11. **Remaining issues:** no integration tests; no first-admin seed; limit changes not under maker-checker; no login history/suspicious-login detection; no KYC; no frontend.
+12. **Next priorities:** integration test suite (Supertest + mongodb-memory-server) once installs work; first-admin seed script; login history + suspicious-login detection; customer KYC profile; maker-checker for limit changes.
