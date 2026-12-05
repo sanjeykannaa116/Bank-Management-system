@@ -29,6 +29,10 @@ const INTERVIEW = {
     ["private in TypeScript vs #private in JavaScript?", "TS private is checked only at compile time and erased in the output; #field is enforced by the JS runtime. Both stop callers from setting a balance directly."],
     ["Why use Tailwind utility classes instead of custom CSS?", "Styles live next to the markup, the generated CSS contains only classes you use, and responsive (md:) and state (hover:, dark:) variants are built in, so a team ships consistent UI without growing a stylesheet."]
   ],
+  "Node.js": [
+    ["What is the event loop and why must you not block it?", "Node runs your JS on one thread; slow I/O happens in the background and its callbacks are queued. The event loop runs the next callback when the stack is empty, so a long synchronous loop or readFileSync in a handler stalls every other customer's request."],
+    ["module.exports vs exports?", "require() returns module.exports. exports is just a shortcut reference to it, so exports.fn = ... works but exports = {...} breaks the link; assign module.exports = {...} to export a whole object."]
+  ],
   DSA: [
     ["How do you find two transactions that sum to a target in O(n)?", "Walk the list once with a Map of value → index; for each amount check whether target − amount is already in the map."],
     ["Which data structure checks balanced brackets in an expression?", "A stack: push opening brackets, pop and compare on closing ones; it is balanced if the stack is empty at the end."]

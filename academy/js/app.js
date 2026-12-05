@@ -155,7 +155,7 @@ postMessage({logs,ok,error});};`;
 // TypeScript lessons (lang: "ts") type-check and compile first (runTS in lessons-ts.js).
 function runCode(code, test, needs, ts) {
   const L = LESSONS[currentLesson()];
-  return (ts || L && L.lang === "ts") && typeof runTS === "function" ? runTS(code, test, needs) : runJS(code, test);
+  return (ts || L && L.lang === "ts") && typeof runTS === "function" ? runTS(code, test, needs) : runJS(L && L.lang === "node" && typeof NODE_PRELUDE === "string" ? NODE_PRELUDE + code : code, test);
 }
 function showConsole(key, r) {
   const out = content.querySelector(`[data-console="${key}"]`);
