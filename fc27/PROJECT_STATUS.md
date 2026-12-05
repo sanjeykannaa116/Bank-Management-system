@@ -1,6 +1,6 @@
 # Project Status
 
-**Phase:** Core gameplay, Ultimate Team, careers, tournaments, training drills, objectives and achievements done. AI crosses and headers added. Last session: 8 (2026-12-05).
+**Phase:** Core gameplay, Ultimate Team, careers, tournaments, training drills, objectives and achievements done. AI crosses and headers, human pass assist/header steering and a crossing drill added. Last session: 9 (2026-12-05).
 **Run:** open `fc27/index.html` in a browser. No server or build needed.
 
 ## Architecture
@@ -26,7 +26,7 @@ Transfer market: search, position/rating/club/nation/price filters, buy, transfe
 Tournaments: Champions Cup (groups + semis + final) and Knockout Cup, tables, results, rewards, trophy cabinet, saved progress. Penalty shootout (in tournaments and standalone).
 
 Career Mode (manager): any club, league seasons with fixtures/table, board objectives and confidence, transfers, contracts, focused training and player development/ageing, team selection, promotion/relegation, history and titles. Federation Cup (8-club knockout between league matchdays).
-Training: 6 drills (shooting, dribbling, passing, defending, free kicks, penalties) played on the match engine, best scores, 1–3 stars, coins for new stars.
+Training: 7 drills (shooting, dribbling, passing, crossing, defending, free kicks, penalties) played on the match engine, best scores, 1–3 stars, coins for new stars.
 Objectives: 3 daily + 3 weekly objectives (rotating by date), claimable coin rewards, daily login reward with 7-day streak, 14 achievements with coin rewards.
 Player Career: create a player, win selection, control only him in matches (engine `lockIdx`), match ratings, form, drills, growth, season history, transfer offers.
 
@@ -42,7 +42,7 @@ Backend/MySQL cloud saves.
 ## Known issues / limitations
 - CPU-vs-CPU tournament fixtures use a rating-based result model, not the full engine (for speed).
 - Shootout is a separate 2D goal view, not played on the match pitch; in-match penalties still use the engine.
-- Corners (~1.5 per match) and penalties are still rarer than in real football; headers are automatic (no human aim).
+- Corners (~1.5 per match) and penalties are still rarer than in real football; human headers can be steered with the stick (automatic without input).
 - A human-controlled set piece waits until the player passes/shoots (by design).
 - Offside only on passes. Wall players don't jump.
 - The player database has 192 players + specials, so packs still repeat over time (duplicates quick-sold).

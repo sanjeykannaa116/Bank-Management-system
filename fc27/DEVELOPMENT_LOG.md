@@ -219,3 +219,26 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 9 — 2026-12-05 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-05, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 24 / 3,000 (git diff --numstat added lines: engine.js 16 (5 replaced), drills.js 6 (3 replaced), ui.js 1 replaced, index.html 1 replaced).
+
+### Implemented
+- **Pass assist:** human passes now weigh how open the passing lane is (nearest opponent to the lane) and lead moving receivers by the ball's travel time (longer passes lead more) instead of a fixed 0.35 s.
+- **Shot aim:** a shot with no direction input goes to the open side (away from an off-centre keeper, otherwise the far post) rather than a fixed 2 m off centre.
+- **Human headers:** the selected player's stick steers headers – across goal for attacking headers, any direction for clearances/knock-downs. No input keeps the automatic header.
+- **Auto run to own cross:** after a human cross, the receiver selected by the game attacks the drop zone unless the player steers him (previously he stood still and the cross sailed past).
+- **Crossing drill** (7th drill): winger + two runners vs two centre-backs and a keeper, 75 s, headed goals score double, tiers 6/12/18. Controls help mentions header steering; Training tile text mentions crossing.
+
+### Testing performed
+- Headless Node: 12 AI-vs-AI matches before/after (AI paths unchanged, stats equal within noise, no NaN). 16 human-team matches with scripted random inputs (incl. Player Career `lockIdx`): finished, no NaN, pass completion unchanged within noise. 40-run shooting drill with no aim input: 7.9–8.0 goals vs 8.0 baseline (first far-post version scored 6.8 and was replaced). Crossing drill bot: crossing from 20 m out scored ~0–2 (receiver stood still → added the auto run), from the byline 8–18 points over 18 runs on all difficulties. All 7 drills × 3 difficulties complete without exceptions.
+- Playwright in /usr/bin/google-chrome: all 11 menu tiles open their screens, crossing drill started from Training and played to its result card, a full human-controlled 4-minute Kick Off match through half-time to the post-match screen (Crosses/Headers rows), save identical across reload (incl. new crossing best), 390 px mobile Training without horizontal overflow. Zero console errors.
+
+### Next session priorities
+1. Custom tournaments (pick the 8 teams).
+2. Player Career polish: playable cup ties, sub appearances, contract talks; drill XP feeding growth.
+3. Goalkeeper practice with a controllable keeper; smarter off-ball support runs / overlapping full-backs.
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.

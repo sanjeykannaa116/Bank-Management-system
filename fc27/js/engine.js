@@ -199,6 +199,7 @@
       p.manual = true;
       const locked = this.setPiece && b.owner === p;
       let mx = inp.mx, my = inp.my; const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
+      if (!b.owner && b.cross && b.lastTeam === this.human && ml < 0.2 && !lp) { const u = unit(b.cross.x - p.x, b.cross.y - p.y), dd = dist(p, b.cross); if (dd > 0.6) { mx = u.x * Math.min(1, dd / 3); my = u.y * Math.min(1, dd / 3); } } // auto-attack own cross
       p.mvx = locked ? 0 : mx; p.mvy = locked ? 0 : my; p.sprinting = inp.sprint;
       p.shield = inp.shield && b.owner === p;
       if (locked && ml > 0.2) { p.fx = mx / Math.max(ml, 1e-6); p.fy = my / Math.max(ml, 1e-6); }
@@ -223,11 +224,13 @@
         if (q.team !== p.team || q === p) continue;
         const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy); if (d < 2) continue;
         const cos = (dx * aim.x + dy * aim.y) / d; if (cos < 0.5) continue;
-        const s = cos * 2 - d / 40 - (q.role === 'GK' ? 1 : 0);
+        let lane = 9; for (const o of this.act) if (o.team !== p.team) lane = Math.min(lane, segDist(o.x, o.y, p.x, p.y, q.x, q.y));
+        const s = cos * 2.4 - d / (type === 'pass' ? 30 : 45) - (q.role === 'GK' ? 1 : 0) + (type === 'lob' ? 0 : Math.min(lane, 4) * 0.12); // pass assist: prefer open lanes
         if (s > bs) { bs = s; best = q; }
       }
       if (!best) { const L = type === 'lob' ? 25 : 12; return this.kick(p, p.x + aim.x * L, p.y + aim.y * L, type); }
-      let tx = best.x + best.vx * 0.35, ty = best.y + best.vy * 0.35;
+      const lead = 0.25 + Math.min(Math.hypot(best.x - p.x, best.y - p.y), 30) / 60; // lead moving receivers by travel time
+      let tx = best.x + best.vx * lead, ty = best.y + best.vy * lead;
       if (type === 'through') {
         const f = Math.hypot(best.vx, best.vy) > 2 ? unit(best.vx, best.vy) : { x: this.dir(p.team), y: 0 };
         tx = best.x + f.x * 8; ty = best.y + f.y * 8;
@@ -242,7 +245,7 @@
       let ty;
       if (aimPt) ty = clamp(aimPt.y, CY - GW / 2 - 1, CY + GW / 2 + 1);
       else if (Math.abs(my) > 0.2) ty = CY + clamp(my, -1, 1) * (GW / 2 - 0.5);
-      else ty = CY + (p.y < CY ? 1 : -1) * 2;
+      else { const g = this.gk(1 - p.team), gy = g ? g.y : CY, side = Math.abs(gy - CY) > 0.8 ? (gy < CY ? 1 : -1) : p.y < CY ? 1 : -1; ty = CY + side * (GW / 2 - 1.6); } // open side: away from the keeper, else far post
       this.kick(p, this.oppGoalX(p.team), ty, 'shoot', power);
     }
 
@@ -443,7 +446,7 @@
       if (attack) {
         const g = this.gk(1 - t), side = g ? (g.y < CY ? 1 : -1) : rnd() < 0.5 ? 1 : -1;
         const skill = (p.a.sho * 0.6 + (p.a.phy || 60) * 0.4) / 100, err = (1 - skill) * 0.5 + 0.08;
-        const ty = CY + side * (GW / 2 - 0.5 - rnd() * 1.5), ang = Math.atan2(ty - p.y, gx - p.x) + (rnd() * 2 - 1) * err;
+        const hy = this.humanHead(p), ty = hy != null ? CY + hy * (GW / 2 - 0.8) : CY + side * (GW / 2 - 0.5 - rnd() * 1.5), ang = Math.atan2(ty - p.y, gx - p.x) + (rnd() * 2 - 1) * err;
         const spd = 13 + skill * 7, tl = dG / spd, vz = (0.6 + rnd() * 1.2 - z + 0.5 * G * tl * tl) / tl;
         b.vx = Math.cos(ang) * spd; b.vy = Math.sin(ang) * spd; b.vz = vz;
         this.stats[t].shots++;
@@ -458,12 +461,20 @@
           b.vx = -dir * (6 + rnd() * 4); b.vy = (p.y < CY ? -1 : 1) * (3 + rnd() * 4); b.vz = 2 + rnd() * 2;
           b.shot = null; b.passer = null; b.offside = null; b.target = null; b.last = p; b.lastTeam = t; b.cross = false; p.cd = 0.4; return;
         }
-        const u = own ? unit(dir, (p.y - CY) * 0.04) : unit(dir * 0.8 + (b.vx < 0 ? 0.2 : -0.2) * dir, (CY - p.y) * 0.03);
+        const hd = this.humanHead(p, true);
+        const u = hd ? hd : own ? unit(dir, (p.y - CY) * 0.04) : unit(dir * 0.8 + (b.vx < 0 ? 0.2 : -0.2) * dir, (CY - p.y) * 0.03);
         const spd = own ? 13 + rnd() * 5 : 7 + rnd() * 3;
         b.vx = u.x * spd; b.vy = u.y * spd + (rnd() - 0.5) * 4; b.vz = own ? 3 + rnd() * 2 : 1 + rnd();
         b.shot = null; b.passer = own ? null : p; b.offside = own ? null : new Set(this.act.filter(q => q.team === t && q !== p && this.isOffside(q, t))); b.target = null;
       }
       b.last = p; b.lastTeam = t; b.cross = false; p.cd = 0.4; if (attack) this.flash('HEADER!');
+    }
+
+    humanHead(p, vec) { // human header direction from the stick: -1..1 across goal, or a direction vector
+      if (this.human !== p.team || p !== this.sel) return null;
+      const { mx, my } = this.input, ml = Math.hypot(mx, my);
+      if (vec) return ml > 0.2 ? unit(mx, my) : null;
+      return ml > 0.2 ? clamp(my / Math.max(ml, 1e-6), -1, 1) : null;
     }
 
     dribbleMove(p) {

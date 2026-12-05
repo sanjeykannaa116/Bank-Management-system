@@ -36,7 +36,7 @@
     { id: 'career', title: 'Career Mode', desc: 'Manager or Player career, league & cup' },
     { id: 'tournament', title: 'Tournaments', desc: 'Groups & knockouts' },
     { id: 'shootout', title: 'Penalty Shootout', desc: 'Five kicks, then sudden death' },
-    { id: 'training', title: 'Training', desc: 'Shooting, passing, dribbling, defending & set-piece drills' },
+    { id: 'training', title: 'Training', desc: 'Shooting, passing, dribbling, crossing, defending & set-piece drills' },
     { id: 'objectives', title: 'Objectives', desc: 'Daily & weekly goals, login reward, achievements' },
     { id: 'market', title: 'Transfer Market', desc: 'Buy & sell players' }
   ];
