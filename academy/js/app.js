@@ -153,9 +153,9 @@ postMessage({logs,ok,error});};`;
   });
 }
 // TypeScript lessons (lang: "ts") type-check and compile first (runTS in lessons-ts.js).
-function runCode(code, test, needs, ts) {
+function runCode(code, test, needs, ts, node) {
   const L = LESSONS[currentLesson()];
-  return (ts || L && L.lang === "ts") && typeof runTS === "function" ? runTS(code, test, needs) : runJS(L && L.lang === "node" && typeof NODE_PRELUDE === "string" ? NODE_PRELUDE + code : code, test);
+  return (ts || L && L.lang === "ts") && typeof runTS === "function" ? runTS(code, test, needs) : runJS((node || L && L.lang === "node") && typeof NODE_PRELUDE === "string" ? NODE_PRELUDE + code : code, test);
 }
 function showConsole(key, r) {
   const out = content.querySelector(`[data-console="${key}"]`);
@@ -276,7 +276,7 @@ content.addEventListener("click", async e => {
   }
   if (e.target.dataset.run) {
     const k = e.target.dataset.run;
-    showConsole(k, await runCode(content.querySelector(`[data-js="${k}"]`).value, null, null, e.target.closest("[data-ts]")));
+    showConsole(k, await runCode(content.querySelector(`[data-js="${k}"]`).value, null, null, e.target.closest("[data-ts]"), e.target.closest("[data-node]")));
   }
   if (e.target.dataset.rundom) { const k = e.target.dataset.rundom; showConsole(k, await runDOM(k)); }
   if (e.target.dataset.note && typeof notesPage === "function") notesPage.current = e.target.dataset.note;

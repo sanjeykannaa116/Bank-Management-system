@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 18 (completed) · **Next session:** 19
+**Branch:** `study` · **Current session:** 19 (completed) · **Next session:** 20
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -18,12 +18,12 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Module | Status |
 |---|---|
 | Dashboard | ✅ Foundation (overall %, up next, track cards) |
-| Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; Node.js (Backend) has a full lesson; HTML5, CSS3, JavaScript, DOM Manipulation, Responsive Design, jQuery, Bootstrap, React, TypeScript, Tailwind CSS and Angular (concepts-first) have full lessons |
+| Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; Node.js, Express.js and REST APIs (Backend) have full lessons; HTML5, CSS3, JavaScript, DOM Manipulation, Responsive Design, jQuery, Bootstrap, React, TypeScript, Tailwind CSS and Angular (concepts-first) have full lessons |
 | Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js`, `js/lessons-async.js`, `js/lessons-extras2.js`, `js/lessons-s17.js` append extra chapters) |
 | JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in, mock `fetch("/api/accounts")`, async tests (test runs 300ms after the code, awaited) |
 | Coding Playground | ✅ HTML + CSS + JS editor (tabs), Run button, console panel, sandboxed preview |
 | Progress Tracker | ✅ Per-track %, reset |
-| Daily Challenges | ✅ 4 timed JS + 2 DOM + 1 TypeScript (`lang: "ts"` → `runTS`, Run button type-checks via a `data-ts` wrapper) + 1 React (`lib: "react"`) + 1 Angular-style TS service (`js/lessons-s17.js`) challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
+| Daily Challenges | ✅ 4 timed JS + 2 DOM + 1 TypeScript (`lang: "ts"` → `runTS`, Run button type-checks via a `data-ts` wrapper) + 1 React (`lib: "react"`) + 1 Angular-style TS service (`js/lessons-s17.js`) + 1 Express rate-limit (`lang: "node"`, `js/lessons-express.js`) challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
 | Notes | ✅ One note per topic + General (`js/notes.js`), saves as you type (localStorage, memory fallback), filterable list, download all as .txt |
 | Interview Preparation | ✅ 21 banking-flavoured questions in 6 sections (HTML/CSS/JS, React/jQuery, TypeScript/Tailwind, DSA) with reveal answers (`js/modules.js`) |
 | Quiz System | ✅ 10 random MCQs from every lesson's pool, per-question right/wrong marking, New quiz (`js/modules.js`) |
@@ -34,6 +34,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Tailwind CSS lesson | ✅ `js/lessons-tailwind.js`; `lib: "tailwind"` makes `runDOM` await `twHead()`: lazily loads `js/vendor/tailwind-src.js` (Tailwind 4.3.3 compiler + index.css bundled with esbuild, ~310KB, only on first run), compiles every class-like token in the HTML + JS tabs and inlines the CSS. Class-based `dark:` via `@custom-variant dark (&:where(.dark, .dark *))` |
 | Bootstrap lesson | ✅ `js/lessons-bootstrap.js`; `lib: "bootstrap"` makes the DOM runner inline vendored Bootstrap 5.3.2 CSS (`js/vendor/bootstrap-src.js`, Bootswatch Cerulean build) |
 | Node.js lesson | ✅ `js/lessons-node.js`; `lang: "node"` makes `runCode` prepend `NODE_PRELUDE` (Worker-side `require` with in-memory `fs` incl. `fs.promises` + ENOENT errors, `path`, `events` EventEmitter, `http.createServer` stub; `inject(method, url, body)` calls the handler with fake req/res; `module.exports`, `process.env`) |
+| Express.js + REST APIs lessons | ✅ `js/lessons-express.js` (`lang: "node"`): appends a mini `express()` to `NODE_PRELUDE` (now `var`): app.get/post/put/patch/delete/all/use, `:params`, `req.query`, `req.get()`, middleware + `next()`, `next(err)`/thrown errors → 4-arg error middleware, `express.json()`, `express.Router()` mounting, `res.status/json/send/sendStatus/set`, default 404. `inject(method, url, body, headers)` now takes headers. Challenges with `lang: "node"` get the prelude (Run via `data-node`) |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
 
@@ -43,7 +44,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1 started: Node.js (4 chapters); next Express.js.
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3); next Authentication.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -57,9 +58,11 @@ TypeScript: Basic types and inference, Typed functions, Interfaces and type alia
 Tailwind CSS: Spacing/sizing/typography, Colors and states, Flex/grid, Responsive prefixes, Dark mode.
 Bootstrap: Grid (container/row/col), Components (buttons, cards, alerts, badges), Utility classes, Forms and validation styles.
 Node.js: Modules (require/module.exports, path), fs (sync, promises, ENOENT), EventEmitter + event loop order, HTTP server (routing, JSON body, status codes).
+Express.js: Routes and res.json, Route params and query strings, Middleware/next()/express.json(), express.Router + error middleware.
+REST APIs: Resources/methods/status codes (CRUD), Validation and error responses (400 details / 422), Pagination/filtering/sorting.
 
 ## Pending chapters
-React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Backend: Express.js, REST APIs, Authentication; then Database, DevOps, Cloud tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Backend: Authentication (sessions, JWT, bcrypt-style hashing); then Database, DevOps, Cloud tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -178,12 +181,24 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 5 Angular exercises and the useReducer exercise reject the starter and pass with a correct solution, useContext starter still rejected (regression), Angular quiz 6/6, assignment Run type-checks and logs, Angular Lessons button on Frontend page, theme toggle switches to dark, no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed: none found.
 
-## Next session objectives (Session 19)
-1. Express.js lesson (`js/lessons-express.js`, `lang: "node"`): extend NODE_PRELUDE with a mini `express()` (app.get/post/use, `req.params`, `req.query`, `express.json()`, `res.status().json()`, middleware `next()`, error middleware) driven by `inject`.
-2. REST APIs chapter set: resource design, status codes, validation, pagination; a Node Daily Challenge.
+### Session 19 (2026-12-05)
+- New `js/lessons-express.js`: mini Express stand-in appended to NODE_PRELUDE; Express.js lesson (4 chapters, 6 MCQs, assignment) and REST APIs lesson (3 chapters, 6 MCQs, assignment); Express rate-limit Node Daily Challenge.
+- `js/lessons-node.js`: NODE_PRELUDE `const`→`var` (so it can be extended), `inject()` accepts a headers argument. `js/app.js`: `runCode(..., node)` flag + Run passes `[data-node]`. `js/challenges.js`: node challenges wrapped in `data-node`, Submit prepends NODE_PRELUDE. `index.html`: script tag.
+- Code lines: 240 added, 8 modified (`git diff --numstat`, new file 231).
+- Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 7 new exercises reject the starter and pass with a correct solution, Node challenge rejects starter / passes solution / Run executes, Node modules starter still rejected (regression), no horizontal scroll at 375px on both lessons and Challenges. 0 console errors.
+- Bugs fixed: none found.
+
+## Next session objectives (Session 20)
+1. Authentication lesson (`backend:authentication`, `lang: "node"`): password hashing (mock `crypto.createHash`/a bcrypt-like stand-in in NODE_PRELUDE), sessions vs JWT (mock sign/verify with HMAC-like stub), auth middleware reading `Authorization: Bearer`, role-based 403; checked exercises via inject with headers.
+2. 2–3 Express/REST interview questions in `js/modules.js`.
 3. Optional: React useMemo/useCallback; TS `satisfies` + exhaustiveness (`never`).
-4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery/bootstrap/react vendor strings still load on every page; Node stand-in has no streams/Buffer/real async I/O timing.
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; vendor strings still load on every page; Node stand-in has no streams/Buffer; Express stand-in: no res.redirect/cookies/static, async handlers resolving after inject returns aren't awaited.
 Budget: 500 lines.
+
+## Previous objectives (Session 19)
+1. Express.js lesson with mini express() in NODE_PRELUDE. ✅
+2. REST APIs chapters (design/status codes, validation, pagination) + Node Daily Challenge. ✅
+3. Optional React/TS extras — not done.
 
 ## Previous objectives (Session 18)
 1. Node.js concepts lesson with mock require (fs, path, events, http). ✅

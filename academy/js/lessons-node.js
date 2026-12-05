@@ -1,7 +1,7 @@
 // Session 18: Node.js (Backend Phase 1). Browsers can't run Node, so lang: "node" makes runCode prepend NODE_PRELUDE:
 // a small CommonJS-style require() with in-memory fs, path, events and an http.createServer stub. Tests drive the
 // server handler with fake req/res objects (inject). Real Node code is shown in each syntax block.
-const NODE_PRELUDE = `var __files={"/data/accounts.json":'[{"id":1,"owner":"Asha","balance":5200},{"id":2,"owner":"Ravi","balance":830}]'};
+var NODE_PRELUDE = `var __files={"/data/accounts.json":'[{"id":1,"owner":"Asha","balance":5200},{"id":2,"owner":"Ravi","balance":830}]'};
 var __servers=[];class __EE{constructor(){this._h={}}on(n,f){(this._h[n]=this._h[n]||[]).push(f);return this}
 once(n,f){const w=(...a)=>{this.off(n,w);f(...a)};return this.on(n,w)}off(n,f){this._h[n]=(this._h[n]||[]).filter(x=>x!==f);return this}
 emit(n,...a){const l=(this._h[n]||[]).slice();l.forEach(f=>f(...a));return l.length>0}listenerCount(n){return (this._h[n]||[]).length}}
@@ -17,10 +17,10 @@ var __http={createServer(h){const s={handler:h,port:null,listen(p,cb){s.port=p;c
 var __mods={fs:__fs,path:__path,events:__EE,http:__http};__EE.EventEmitter=__EE;
 var module={exports:{}},exports=module.exports,process={env:{PORT:"3000",NODE_ENV:"development"},argv:["node","app.js"]};
 function require(n){n=String(n).replace(/^node:/,"");if(!(n in __mods))throw new Error("Cannot find module '"+n+"'");return __mods[n]}
-function inject(method,url,body){const s=__servers[__servers.length-1];if(!s)throw new Error("No server created");
+function inject(method,url,body,headers){const s=__servers[__servers.length-1];if(!s)throw new Error("No server created");
 const res={statusCode:200,headers:{},body:"",ended:false,setHeader(k,v){this.headers[k.toLowerCase()]=v},
 writeHead(c,h){this.statusCode=c;Object.entries(h||{}).forEach(([k,v])=>this.setHeader(k,v));return this},write(c){this.body+=c},end(c){if(c)this.body+=c;this.ended=true}};
-const req=new __EE();req.method=method;req.url=url;req.headers={};s.handler(req,res);
+const req=new __EE();req.method=method;req.url=url;req.headers=headers||{};s.handler(req,res);
 if(body!==undefined){req.emit("data",typeof body==="string"?body:JSON.stringify(body));}req.emit("end");return res}
 `;
 LESSONS["backend:node-js"] = {
