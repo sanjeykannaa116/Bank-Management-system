@@ -96,3 +96,6 @@ authorization, secure-authentication
 - **[BaaRai/ARTEX](https://github.com/BaaRai/ARTEX)** — ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0. <!-- repo:BaaRai/ARTEX -->
   - Meta: Go, license AGPL-3.0, ★32,089; seen 2026-12-05; topics: ai, ai-agents, artex, autonomous-agents, bug-bounty, docker
   - Status: unverified lead — review before relying on it.
+- **[swisskyrepo/PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings)** — A list of useful payloads and bypass for Web Application Security and Pentest/CTF <!-- repo:swisskyrepo/PayloadsAllTheThings -->
+  - Meta: Python, license MIT, ★83,233; seen 2026-12-06; topics: bounty, bugbounty, bypass, cheatsheet, enumeration, hacking
+  - Status: unverified lead — review before relying on it.

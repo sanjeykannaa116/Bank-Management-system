@@ -73,3 +73,9 @@ last_verified: 2026-12-03
 - **[sarvarbekabdupattoyev/dictator-win](https://github.com/sarvarbekabdupattoyev/dictator-win)** — Dictator for Windows: an AI agent for your PC that types what you say. Dictation in any app, any model, Telegram under your rules. <!-- repo:sarvarbekabdupattoyev/dictator-win -->
   - Meta: Python, license Apache-2.0, ★750; seen 2026-12-05; topics: ai-agent, dictation, telegram, whisper, windows
   - Status: unverified lead — review before relying on it.
+- **[openai/mcpfs](https://github.com/openai/mcpfs)** — MCP Filesystem Tools <!-- repo:openai/mcpfs -->
+  - Meta: Rust, license Apache-2.0, ★1,138; seen 2026-12-06; topics: n/a
+  - Status: unverified lead — review before relying on it.
+- **[seeARMS/keystone](https://github.com/seeARMS/keystone)** — A free, open-source virtual AI Key and AI Port for UniFi Protect: plain-English search, event descriptions and third-party camera detections with local models. <!-- repo:seeARMS/keystone -->
+  - Meta: Python, license Apache-2.0, ★1,018; seen 2026-12-06; topics: ai-key, computer-vision, home-assistant, homelab, local-ai, nvr
+  - Status: unverified lead — review before relying on it.
