@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const { User, MfaResetRequest, RefreshToken, AuditLog } = require('../models');
 const { AppError } = require('../utils/errors');
 const { checkMfaResetDecision } = require('./makerChecker');
+const { notify } = require('./notifications');
 
 const ERRORS = {
   NOT_FOUND: [404, 'MFA reset request not found'],
@@ -44,6 +45,7 @@ async function decideMfaReset({ id, user, approve, note, ip }) {
       if (approve) {
         await User.updateOne({ _id: claimed.target }, { mfaEnabled: false, mfaSecret: null, mfaLastStep: -1, mfaRecoveryHashes: [] }, { session });
         await RefreshToken.updateMany({ user: claimed.target, revokedAt: null }, { revokedAt: new Date() }, { session });
+        await notify(claimed.target, 'MFA_RESET_APPROVED', {}, session);
       }
     });
   } finally { await session.endSession(); }

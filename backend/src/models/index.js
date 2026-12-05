@@ -101,6 +101,17 @@ for (const op of ['updateOne', 'updateMany', 'findOneAndUpdate', 'replaceOne']) 
   loginEventSchema.pre(op, () => { throw new Error('Login events are immutable'); });
 }
 
+// In-app notifications: content is immutable once created; only readAt may be set.
+const notificationSchema = new Schema({
+  user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  type: { type: String, required: true, enum: ['SUSPICIOUS_LOGIN', 'MFA_RECOVERY_CODE_USED', 'MFA_RESET_APPROVED', 'MFA_ENABLED', 'MFA_DISABLED'] },
+  message: { type: String, required: true, maxlength: 300 },
+  meta: Schema.Types.Mixed,
+  readAt: { type: Date, default: null },
+}, { timestamps: { createdAt: true, updatedAt: false } });
+notificationSchema.index({ user: 1, createdAt: -1 });
+notificationSchema.index({ user: 1, readAt: 1 });
+
 const auditSchema = new Schema({
   actor: { type: Schema.Types.ObjectId, ref: 'User' },
   action: { type: String, required: true },
@@ -117,5 +128,6 @@ module.exports = {
   ReversalRequest: mongoose.model('ReversalRequest', reversalRequestSchema),
   MfaResetRequest: mongoose.model('MfaResetRequest', mfaResetRequestSchema),
   LoginEvent: mongoose.model('LoginEvent', loginEventSchema),
+  Notification: mongoose.model('Notification', notificationSchema),
   AuditLog: mongoose.model('AuditLog', auditSchema),
 };

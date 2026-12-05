@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const crypto = require('node:crypto');
 const { User, AuditLog, RefreshToken, LoginEvent } = require('../models');
+const { notify } = require('../services/notifications');
 const { validate } = require('../middleware/validate');
 const { isLocked, nextLoginState } = require('../services/lockout');
 const { hashToken, newRefreshToken, classifyRefresh, REFRESH_TTL_MS } = require('../services/tokens');
@@ -86,6 +87,8 @@ router.post('/login', limiter, validate(z.object({ email: z.string().email(), pa
 
     const tokens = await issueTokens(user, crypto.randomUUID(), req.ip);
     const recoveryCodesLeft = usedRecovery ? (await User.findById(user._id).select('+mfaRecoveryHashes')).mfaRecoveryHashes.length : undefined;
+    if (suspicious) await notify(user._id, 'SUSPICIOUS_LOGIN', { reasons });
+    if (usedRecovery) await notify(user._id, 'MFA_RECOVERY_CODE_USED', { left: recoveryCodesLeft });
     res.json({ ...tokens, suspicious, recoveryCodesLeft, user: { id: user._id, name: user.name, role: user.role } });
   } catch (e) { next(e); }
 });
@@ -151,6 +154,7 @@ router.post('/mfa/enable', limiter, authenticate, otpBody, async (req, res, next
     const { codes, hashes } = recovery.generate();
     await User.updateOne({ _id: user._id }, { mfaEnabled: true, mfaRecoveryHashes: hashes });
     await AuditLog.create({ actor: user._id, action: 'MFA_ENABLED', ip: req.ip });
+    await notify(user._id, 'MFA_ENABLED');
     // Plaintext codes are returned exactly once; only SHA-256 hashes are stored.
     res.json({ mfaEnabled: true, recoveryCodes: codes });
   } catch (e) { next(e); }
@@ -166,6 +170,7 @@ router.post('/mfa/disable', limiter, authenticate, validate(z.object({ password:
     await User.updateOne({ _id: user._id }, { mfaEnabled: false, mfaSecret: null, mfaLastStep: -1, mfaRecoveryHashes: [] });
     await RefreshToken.updateMany({ user: user._id, revokedAt: null }, { revokedAt: new Date() });
     await AuditLog.create({ actor: user._id, action: 'MFA_DISABLED', ip: req.ip });
+    await notify(user._id, 'MFA_DISABLED');
     res.json({ mfaEnabled: false });
   } catch (e) { next(e); }
 });

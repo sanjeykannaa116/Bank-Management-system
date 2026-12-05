@@ -34,6 +34,9 @@ BMS_ADMIN_EMAIL=admin@example.com BMS_ADMIN_PASSWORD='<strong password>' npm run
 | POST | `/api/admin/users/:id/mfa-reset` | ADMIN | Maker: `{reason}`; request MFA reset for a user (not yourself) |
 | GET | `/api/admin/mfa-reset-requests` | ADMIN | `?status=PENDING\|APPROVED\|REJECTED&page=` |
 | POST | `/api/admin/mfa-reset-requests/:id/decision` | ADMIN | Checker: `{approve, note?}`; must differ from maker and target; approval clears MFA + revokes sessions in one transaction |
+| GET | `/api/notifications` | any | `?page=&unread=true`; own in-app notifications + unread count |
+| POST | `/api/notifications/:id/read` | any | Mark one of your notifications read |
+| POST | `/api/notifications/read-all` | any | Mark all your notifications read |
 | GET | `/api/auth/login-history?page=` | JWT | Own login attempts (IP, device, suspicious reasons), 20 per page |
 | POST | `/api/auth/refresh` | – | Rotate refresh token (replay of an old token revokes the whole session) |
 | POST | `/api/auth/logout` | – | Revoke the session's refresh tokens |
@@ -49,6 +52,8 @@ BMS_ADMIN_EMAIL=admin@example.com BMS_ADMIN_PASSWORD='<strong password>' npm run
 Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as integer paise. No floating-point math.
 
 ## Design notes
+
+- **In-app security notifications:** suspicious login, recovery-code use, MFA enabled/disabled and admin MFA reset create a notification from fixed server templates (no free-form text). The MFA-reset notification commits in the same transaction as the reset; others are best-effort and never block login. Email/SMS/Socket.IO delivery is not implemented yet.
 
 - **MFA:** RFC 6238 TOTP implemented with `node:crypto` only; secrets sealed with AES-256-GCM (`MFA_ENC_KEY`), ±1 step drift, used steps recorded atomically to block replay. `TRUST_PROXY` sets Express `trust proxy` (default 0) so `req.ip` can't be spoofed via `X-Forwarded-For`.
 

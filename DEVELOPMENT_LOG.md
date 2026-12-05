@@ -171,3 +171,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** indexed status + partial unique index; negligible.
 11. **Remaining issues:** after reset the user logs in with password only until re-enrolling (no forced re-enrollment flag yet); no notification to the user on reset; seed race on concurrent runs; no integration tests; no KYC; no frontend.
 12. **Next priorities:** integration test suite once installs work; notify user on MFA reset / suspicious login / recovery-code use; force MFA re-enrollment after reset; customer KYC profile; step-up for suspicious non-MFA logins.
+
+---
+
+## Cycle 11 — 2026-12-05 21:15 IST
+
+1. **Existing condition:** Cycle 10 backend (TOTP MFA + recovery codes, maker-checker MFA reset, login history + suspicious-login detection, double-entry ledger, reversals, first-admin seed); 42 unit tests. Security events were audited but the affected user was never told.
+2. **Problems identified:** **security** — users had no way to learn of a suspicious sign-in, recovery-code use, or an admin-performed MFA reset on their account (account-takeover goes unnoticed); no notifications module at all.
+3. **Features implemented:** in-app notifications: `Notification` model (typed enum, indexed by user/createdAt and user/readAt); `notify()` service with fixed server-side templates (unknown types rejected, message capped at 300 chars); triggers on `SUSPICIOUS_LOGIN`, `MFA_RECOVERY_CODE_USED`, `MFA_ENABLED`, `MFA_DISABLED`, `MFA_RESET_APPROVED` (the last written inside the reset transaction; others best-effort so they never block login); routes `GET /api/notifications` (paginated, `unread` filter, unread count), `POST /:id/read` (owner-scoped filter, ObjectId validated), `POST /read-all`.
+4. **Files created:** `backend/src/services/notifications.js`, `backend/src/routes/notifications.js`, `backend/test/cycle11.test.js`
+5. **Files modified:** `backend/src/models/index.js`, `backend/src/app.js`, `backend/src/routes/auth.js`, `backend/src/services/mfaReset.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 90 source + 40 test
+7. **Tests performed:** `npm test` (node:test); 3 new tests (template building/unknown-type rejection/length cap, model-enum ↔ template consistency and owner-scoped route wiring, trigger wiring incl. transactional MFA-reset notification); `node --check` on all source files
+8. **Test results:** 45/45 passed. **Not run:** HTTP/MongoDB integration tests for the notification routes and triggers — npm packages still cannot be installed (no network; `node_modules` absent). DB behaviour is **not verified**.
+9. **Security:** users are alerted to possible account takeover; no user-controlled notification text (no stored-XSS vector); IDOR prevented by including `user` in every query filter; invalid ids rejected before querying.
+10. **Performance:** compound indexes for listing and unread count; count and page fetched in parallel.
+11. **Remaining issues:** no email/SMS/Socket.IO delivery; no notification retention/TTL; no forced MFA re-enrollment after reset; seed race on concurrent runs; no integration tests; no KYC; no frontend.
+12. **Next priorities:** integration test suite once installs work; force MFA re-enrollment after reset; customer KYC profile; transaction notifications (debit/credit alerts) reusing this module; step-up for suspicious non-MFA logins.
