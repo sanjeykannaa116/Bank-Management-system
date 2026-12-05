@@ -18,6 +18,7 @@ const userSchema = new Schema({
   mfaSecret: { type: String, select: false, default: null },
   mfaEnabled: { type: Boolean, default: false },
   mfaLastStep: { type: Number, default: -1, select: false },
+  mfaRecoveryHashes: { type: [String], default: [], select: false },
 }, { timestamps: true });
 
 const accountSchema = new Schema({

@@ -22,7 +22,8 @@ npm run dev
 | POST | `/api/auth/register` | – | Create customer (bcrypt-hashed password) |
 | POST | `/api/auth/login` | – | Get access JWT + refresh token; locks for 15 min after 5 failures; response has `suspicious` flag |
 | POST | `/api/auth/mfa/setup` | JWT | Generate a pending TOTP secret + `otpauth://` URI |
-| POST | `/api/auth/mfa/enable` | JWT | Confirm with `{otp}`; MFA then required at login (`otp` field, `401 MFA_REQUIRED` if missing) |
+| POST | `/api/auth/mfa/enable` | JWT | Confirm with `{otp}`; MFA then required at login (`otp` field, `401 MFA_REQUIRED` if missing); returns 10 single-use `recoveryCodes` once. Login also accepts `recoveryCode` instead of `otp` |
+| POST | `/api/auth/mfa/recovery-codes` | JWT | `{otp}`; replace all recovery codes (old ones invalidated) |
 | POST | `/api/auth/mfa/disable` | JWT | `{password, otp}`; revokes all refresh tokens |
 | GET | `/api/auth/login-history?page=` | JWT | Own login attempts (IP, device, suspicious reasons), 20 per page |
 | POST | `/api/auth/refresh` | – | Rotate refresh token (replay of an old token revokes the whole session) |

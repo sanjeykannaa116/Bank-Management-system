@@ -14,6 +14,7 @@ const { deviceOf, assessLogin, isSuspicious } = require('../services/loginRisk')
 const { authenticate } = require('../middleware/auth');
 const { jwtSecret, jwtExpiresIn, mfaEncKey } = require('../config/env');
 const totp = require('../services/totp');
+const recovery = require('../services/recoveryCodes');
 const { AppError } = require('../utils/errors');
 
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
@@ -29,6 +30,14 @@ async function consumeOtp(user, code) {
   const step = totp.verify(totp.open(user.mfaSecret, mfaEncKey), code, { lastStep: user.mfaLastStep ?? -1 });
   if (step === null) return false;
   const res = await User.updateOne({ _id: user._id, mfaLastStep: { $lt: step } }, { mfaLastStep: step });
+  return res.modifiedCount === 1;
+}
+
+/** Atomically burns a single-use recovery code; true only for the request that removed it. */
+async function consumeRecoveryCode(user, code) {
+  const hash = recovery.hashCode(code);
+  if (!hash) return false;
+  const res = await User.updateOne({ _id: user._id, mfaRecoveryHashes: hash }, { $pull: { mfaRecoveryHashes: hash } });
   return res.modifiedCount === 1;
 }
 
@@ -50,7 +59,7 @@ router.post('/register', limiter, validate(z.object({
   } catch (e) { next(e); }
 });
 
-router.post('/login', limiter, validate(z.object({ email: z.string().email(), password: z.string().max(128), otp: z.string().regex(/^\d{6}$/).optional() })), async (req, res, next) => {
+router.post('/login', limiter, validate(z.object({ email: z.string().email(), password: z.string().max(128), otp: z.string().regex(/^\d{6}$/).optional(), recoveryCode: z.string().max(16).optional() })), async (req, res, next) => {
   try {
     const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+passwordHash +mfaSecret +mfaLastStep');
     const invalid = new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
@@ -59,8 +68,11 @@ router.post('/login', limiter, validate(z.object({ email: z.string().email(), pa
 
     const pwOk = await bcrypt.compare(req.body.password, user.passwordHash);
     // Correct password but no code yet: ask the client for the second factor without counting a failure.
-    if (pwOk && user.mfaEnabled && !req.body.otp) throw new AppError(401, 'MFA_REQUIRED', 'Enter the code from your authenticator app');
-    const ok = pwOk && (!user.mfaEnabled || await consumeOtp(user, req.body.otp));
+    const { otp, recoveryCode } = req.body;
+    if (pwOk && user.mfaEnabled && !otp && !recoveryCode) throw new AppError(401, 'MFA_REQUIRED', 'Enter the code from your authenticator app');
+    const secondOk = async () => (otp ? consumeOtp(user, otp) : consumeRecoveryCode(user, recoveryCode));
+    const ok = pwOk && (!user.mfaEnabled || await secondOk());
+    const usedRecovery = ok && user.mfaEnabled && !otp;
     await User.updateOne({ _id: user._id }, nextLoginState(user, ok));
     const device = deviceOf(req.get('user-agent'));
     const history = await LoginEvent.find({ user: user._id }).sort({ createdAt: -1 }).limit(50).lean();
@@ -68,11 +80,13 @@ router.post('/login', limiter, validate(z.object({ email: z.string().email(), pa
     const suspicious = isSuspicious(reasons);
     await LoginEvent.create({ user: user._id, success: ok, ip: req.ip, device, suspicious, reasons });
     await AuditLog.create({ actor: user._id, action: ok ? 'LOGIN_SUCCESS' : 'LOGIN_FAILED', ip: req.ip, meta: reasons.length ? { reasons } : undefined });
+    if (usedRecovery) await AuditLog.create({ actor: user._id, action: 'MFA_RECOVERY_CODE_USED', ip: req.ip });
     if (suspicious) await AuditLog.create({ actor: user._id, action: 'SUSPICIOUS_LOGIN', ip: req.ip, meta: { reasons, device } });
     if (!ok) throw invalid;
 
     const tokens = await issueTokens(user, crypto.randomUUID(), req.ip);
-    res.json({ ...tokens, suspicious, user: { id: user._id, name: user.name, role: user.role } });
+    const recoveryCodesLeft = usedRecovery ? (await User.findById(user._id).select('+mfaRecoveryHashes')).mfaRecoveryHashes.length : undefined;
+    res.json({ ...tokens, suspicious, recoveryCodesLeft, user: { id: user._id, name: user.name, role: user.role } });
   } catch (e) { next(e); }
 });
 
@@ -134,9 +148,11 @@ router.post('/mfa/enable', limiter, authenticate, otpBody, async (req, res, next
     if (!user || !user.mfaSecret) throw new AppError(400, 'MFA_NOT_SET_UP', 'Call /mfa/setup first');
     if (user.mfaEnabled) throw new AppError(409, 'MFA_ALREADY_ENABLED', 'MFA is already enabled');
     if (!await consumeOtp(user, req.body.otp)) throw new AppError(400, 'INVALID_OTP', 'Invalid or expired code');
-    await User.updateOne({ _id: user._id }, { mfaEnabled: true });
+    const { codes, hashes } = recovery.generate();
+    await User.updateOne({ _id: user._id }, { mfaEnabled: true, mfaRecoveryHashes: hashes });
     await AuditLog.create({ actor: user._id, action: 'MFA_ENABLED', ip: req.ip });
-    res.json({ mfaEnabled: true });
+    // Plaintext codes are returned exactly once; only SHA-256 hashes are stored.
+    res.json({ mfaEnabled: true, recoveryCodes: codes });
   } catch (e) { next(e); }
 });
 
@@ -147,10 +163,23 @@ router.post('/mfa/disable', limiter, authenticate, validate(z.object({ password:
     if (!user || !user.mfaEnabled) throw new AppError(400, 'MFA_NOT_ENABLED', 'MFA is not enabled');
     const valid = await bcrypt.compare(req.body.password, user.passwordHash) && await consumeOtp(user, req.body.otp);
     if (!valid) throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid password or code');
-    await User.updateOne({ _id: user._id }, { mfaEnabled: false, mfaSecret: null, mfaLastStep: -1 });
+    await User.updateOne({ _id: user._id }, { mfaEnabled: false, mfaSecret: null, mfaLastStep: -1, mfaRecoveryHashes: [] });
     await RefreshToken.updateMany({ user: user._id, revokedAt: null }, { revokedAt: new Date() });
     await AuditLog.create({ actor: user._id, action: 'MFA_DISABLED', ip: req.ip });
     res.json({ mfaEnabled: false });
+  } catch (e) { next(e); }
+});
+
+// Replaces all recovery codes (old ones stop working). Needs a current TOTP code, not a recovery code.
+router.post('/mfa/recovery-codes', limiter, authenticate, otpBody, async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id).select('+mfaSecret +mfaLastStep');
+    if (!user || !user.mfaEnabled) throw new AppError(400, 'MFA_NOT_ENABLED', 'MFA is not enabled');
+    if (!await consumeOtp(user, req.body.otp)) throw new AppError(400, 'INVALID_OTP', 'Invalid or expired code');
+    const { codes, hashes } = recovery.generate();
+    await User.updateOne({ _id: user._id }, { mfaRecoveryHashes: hashes });
+    await AuditLog.create({ actor: user._id, action: 'MFA_RECOVERY_CODES_REGENERATED', ip: req.ip });
+    res.json({ recoveryCodes: codes });
   } catch (e) { next(e); }
 });
 
