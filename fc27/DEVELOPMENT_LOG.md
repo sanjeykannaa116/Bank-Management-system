@@ -171,3 +171,26 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 7 — 2026-12-05 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-05, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 299 / 3,000 (git diff --numstat added lines: progress.js 100, drills.js 90, training.js 74, index.html 13, css 8, ui.js 7 (4 replaced), engine.js 5 (1 replaced), storage.js 1 replaced, ut.js 1).
+
+### Implemented
+- **Training Ground** (new `js/drills.js` + `js/training.js`, menu tile unlocked): six drills that run on the real match engine with a reduced cast and automatic rep resets — Shooting (60 s), Dribbling vs two CBs (75 s), Passing rondo vs two pressers (60 s, completed passes), Defending vs four attackers (75 s, ball wins minus goals conceded), Free Kicks (10 with a wall), Penalties (10). HUD shows drill score and time/reps. Best score, 1–3 stars per drill, 150 coins per new star, team and opposition-level pickers. Drills are DOM-free and testable in Node.
+- **Objectives** (new `js/progress.js`, new menu tile): 3 daily + 3 weekly objectives picked deterministically from the date, progress from matches (all modes, via a `Save.recordMatch` hook), drills and pack openings; claimable coin rewards. Daily login reward with streak (250 × day, capped at day 7). 14 achievements (wins, goals, clean sheets, routs, drills, 3-star/all-drills, packs, trophies, login streak, objectives claimed) with automatic coin rewards and toasts.
+- **Engine:** direct free kicks from 14 m+ are now dipping shots that can clear the wall (previously the wall blocked virtually every direct free kick); new `noOffside` match flag (used by drills).
+- `ui.js`: `startMatch` accepts a custom `build` and a `drill` hook; drill results return to the Training screen without recording a match. Save: new `prog` and `training` fields, older saves migrate automatically.
+
+### Testing performed
+- Headless Node: 9 AI-vs-AI engine matches (120 s halves, three difficulties): all finished, no NaN, avg 1.3 goals / 4.9 shots (in line with session 6). Each of the 6 drills × 4 difficulties with a scripted bot and with idle input: no exceptions/NaN, timed drills always finish, bot scores within star ranges (e.g. shooting 11–20, passing 26–34, penalties 5–6/10). Found and fixed: passing drill scored 0 because the forward was always offside and the pressers sat in the passing lane → offside off in drills, pressers repositioned; free kicks 0/10 because the wall blocked every shot → dipping free kick.
+- Objectives in Node with a stubbed clock: 13 matches + drill + pack, 6 objectives claimed (no double claim), 8-day login streak (250→1750, capped, second claim same day 0), 8 achievements unlocked, new day rotates objectives, state survives reload.
+- Playwright in /usr/bin/google-chrome: all menu tiles open their screens, full Kick Off match through half-time to the post-match screen, all 6 drills started from the Training screen and played to completion (result card, stars, coins), daily login claimed, save/load across reload identical (coins, objectives, achievements, training bests) and login button disabled after reload, 390 px mobile without horizontal overflow on Training/Objectives/menu. Zero console errors.
+
+### Next session priorities
+1. Gameplay: AI crosses + headers (corners still rare), pass assist / shot aim tuning.
+2. Custom tournaments; Player Career polish (playable cup ties, sub appearances, contract talks).
+3. Goalkeeper practice with a controllable keeper; drill XP for Player Career.
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.

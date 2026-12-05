@@ -270,3 +270,11 @@ select:focus, input:focus { border-color: var(--acc); outline: none; }
 .pc-attr .bar { display: block; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .pc-attr .bar i { display: block; height: 100%; background: var(--acc); }
 .pc-offer { border: 1px solid var(--acc); } .tr-next b.ok { color: var(--acc); } .tr-next b.bad { color: var(--bad); }
 .opts input { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; }
+/* training & objectives */
+.tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; width: 100%; }
+.tn-card { align-items: flex-start; } .tn-stars { color: #ffd400; letter-spacing: 2px; font-size: 16px; }
+.ob-row { justify-content: space-between; width: 100%; } .ob-row > div:first-child { flex: 1; } .ob-row.claimed { opacity: .6; }
+.ob-bar { width: 100%; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .ob-bar i { display: block; height: 100%; background: var(--acc); }
+.ob-ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; width: 100%; }
+.ob-a { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 3px; opacity: .55; }
+.ob-a.on { opacity: 1; border-color: var(--acc2); } .ob-a small { color: var(--mut); font-size: 12px; } .ob-a em { font-style: normal; font-size: 11px; color: var(--acc); }

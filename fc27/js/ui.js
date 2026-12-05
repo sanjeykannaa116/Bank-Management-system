@@ -36,7 +36,8 @@
     { id: 'career', title: 'Career Mode', desc: 'Manager or Player career, league & cup' },
     { id: 'tournament', title: 'Tournaments', desc: 'Groups & knockouts' },
     { id: 'shootout', title: 'Penalty Shootout', desc: 'Five kicks, then sudden death' },
-    { id: 'training', title: 'Training', desc: 'Drills & set pieces', locked: true },
+    { id: 'training', title: 'Training', desc: 'Shooting, passing, dribbling, defending & set-piece drills' },
+    { id: 'objectives', title: 'Objectives', desc: 'Daily & weekly goals, login reward, achievements' },
     { id: 'market', title: 'Transfer Market', desc: 'Buy & sell players' }
   ];
   $('#tiles').innerHTML = TILES.map(t => `<button class="tile${t.big ? ' big' : ''}${t.locked ? ' locked' : ''}" data-tile="${t.id}">
@@ -89,12 +90,13 @@
     cfg = cfg || lastCfg; lastCfg = cfg;
     const { home, away } = cfg, fH = D.FORMATIONS[cfg.formH], fA = D.FORMATIONS[away.formation];
     stadium = D.STADIUMS[cfg.stadium] || D.STADIUMS[0];
-    match = new FCEngine.Match({
+    match = cfg.build ? cfg.build() : new FCEngine.Match({
       home: Object.assign({}, home, { starters: cfg.homeStarters }),
       away: Object.assign({}, away, { starters: D.lineup(away.squad, fA) }),
       formations: [fH, fA], humanTeam: cfg.watch ? null : 0, lockIdx: cfg.lockIdx, difficulty: cfg.difficulty, halfLength: cfg.duration * 30
     });
     match.meta = Object.assign({}, cfg);
+    if (cfg.drill) cfg.drill.setup(match);
     const ko = cfg;
     $('#hud-h').textContent = home.id; $('#hud-a').textContent = away.id;
     $('#hud-hc').style.background = home.color; $('#hud-ac').style.background = away.color;
@@ -108,7 +110,7 @@
   function loop(ts) {
     if (!match) return;
     const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
-    if (!paused) { readInput(); match.update(dt); }
+    if (!paused) { readInput(); match.update(dt); if (match.meta.drill) match.meta.drill.step(dt); }
     draw(); hud();
     if (match.state === 'halftime' && !halfShown) { halfShown = true; paused = true; $('#half-stats').innerHTML = miniStats(); $('#ov-half').classList.add('show'); }
     if (match.state === 'fulltime') return finishMatch();
@@ -137,6 +139,7 @@
 
   function finishMatch() {
     cancelAnimationFrame(raf);
+    if (match.meta.drill) { const dm = match.meta; match = null; return dm.onDrill(dm.drill); }
     const m = match, meta = m.meta, s = m.stats, p = poss(), [g0, g1] = m.score;
     let result = null, coins = 0;
     if (!meta.watch) {
@@ -308,7 +311,7 @@
   function hud() {
     const m = match; if (!m) return;
     $('#hud-score').textContent = m.score[0] + ' - ' + m.score[1];
-    $('#hud-clock').textContent = Math.floor(m.clock) + "'" + (m.half === 2 ? ' 2H' : ' 1H');
+    $('#hud-clock').textContent = m.meta.drill ? m.meta.drill.label() : Math.floor(m.clock) + "'" + (m.half === 2 ? ' 2H' : ' 1H');
     if (m.flashQ.length) {
       let txt = m.flashQ.shift();
       if (txt === 'GOAL!' && m.lastGoal) txt = 'GOAL! ' + m.lastGoal.name;

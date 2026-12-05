@@ -179,7 +179,7 @@
     }
 
     isOffside(q, t) {
-      if (this.setPiece && NO_OFFSIDE.has(this.setPiece)) return false;
+      if (this.noOffside || (this.setPiece && NO_OFFSIDE.has(this.setPiece))) return false;
       const dir = this.dir(t);
       return (q.x - W / 2) * dir > 0 && (q.x - this.ball.x) * dir > 0.2 && (q.x - this.offLine[t]) * dir > 0.3;
     }
@@ -271,6 +271,10 @@
       else if (type === 'through') spd = clamp(d * 0.95 + 7, 10, 30);
       else if (type === 'shoot') { spd = 17 + power * 13 + p.a.sho * 0.04; vz = 0.6 + power * power * 4.2 + rnd() * 1.2 + Math.max(0, power - 0.85) * 20; }
       else { const T = clamp(d / 17, 0.7, 2.3); vz = G * T / 2; spd = d / T; }
+      if (type === 'shoot' && this.setPiece === 'freekick' && d > 14) { // direct free kick: dipping shot over the wall
+        spd = 16 + d * 0.25 + power * 3; const tw = 9.2 / spd, hw = 1.55 + power * 0.6 + rnd() * 0.35;
+        vz = (hw + 0.5 * G * tw * tw) / tw;
+      }
       b.owner = null; b.vx = Math.cos(ang) * spd; b.vy = Math.sin(ang) * spd; b.vz = vz; b.z = 0.05;
       b.x = p.x + Math.cos(ang) * 0.8; b.y = p.y + Math.sin(ang) * 0.8;
       b.last = p; b.lastTeam = t; p.cd = 0.3;

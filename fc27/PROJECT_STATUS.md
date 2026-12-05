@@ -1,6 +1,6 @@
 # Project Status
 
-**Phase:** Core gameplay, Ultimate Team, Manager + Player Career with domestic cup done. Last session: 6 (2026-12-05).
+**Phase:** Core gameplay, Ultimate Team, careers, tournaments, training drills, objectives and achievements done. Last session: 7 (2026-12-05).
 **Run:** open `fc27/index.html` in a browser. No server or build needed.
 
 ## Architecture
@@ -12,6 +12,9 @@
 | `js/tour.js` | Tournament mode (groups/knockouts, tables, CPU result model, trophies) and penalty shootout |
 | `js/career.js` | Career mode chooser, Manager Career: seasons, objectives, board, table, Federation Cup, transfers, contracts, training, development, promotion/relegation |
 | `js/pcareer.js` | Player Career: player creation, selection, locked-control matches, ratings, drills, growth, transfer offers |
+| `js/drills.js` | Training drills on the real engine (reduced-cast Match, rep reset, scoring, stars); DOM-free, Node-testable |
+| `js/progress.js` | Daily/weekly objectives, daily login streak reward, 14 achievements; hooks every recorded match; DOM-free |
+| `js/training.js` | Training Ground and Objectives screens |
 | `js/storage.js` | Save/load with validation, backup and recovery |
 | `js/ui.js` | Screens, navigation, input (keyboard/mouse/touch), canvas rendering, HUD, match flow |
 | `css/style.css` | UI styling, animations, responsive/touch layout |
@@ -23,15 +26,18 @@ Transfer market: search, position/rating/club/nation/price filters, buy, transfe
 Tournaments: Champions Cup (groups + semis + final) and Knockout Cup, tables, results, rewards, trophy cabinet, saved progress. Penalty shootout (in tournaments and standalone).
 
 Career Mode (manager): any club, league seasons with fixtures/table, board objectives and confidence, transfers, contracts, focused training and player development/ageing, team selection, promotion/relegation, history and titles. Federation Cup (8-club knockout between league matchdays).
+Training: 6 drills (shooting, dribbling, passing, defending, free kicks, penalties) played on the match engine, best scores, 1–3 stars, coins for new stars.
+Objectives: 3 daily + 3 weekly objectives (rotating by date), claimable coin rewards, daily login reward with 7-day streak, 14 achievements with coin rewards.
 Player Career: create a player, win selection, control only him in matches (engine `lockIdx`), match ratings, form, drills, growth, season history, transfer offers.
 
 ## Partially implemented
 - Career: transfers always open, no CPU-to-CPU transfers. Player Career: cup ties simulated, no substitute appearances or contract talks.
 - Club management / player profile: read-only database browser only.
-- Economy: coins from matches, packs, quick sell and transfer market. No daily rewards, objectives or achievements yet.
+- Economy: coins from matches, packs, quick sell, transfer market, drills, objectives, login and achievements.
+- Goalkeeper practice: no human-controlled keeper (keepers are AI in all modes).
 
 ## Not started (shown as "Planned" in the menu, not clickable features)
-Training drills, objectives, achievements, backend/MySQL.
+Backend/MySQL cloud saves.
 
 ## Known issues / limitations
 - CPU-vs-CPU tournament fixtures use a rating-based result model, not the full engine (for speed).
@@ -43,3 +49,4 @@ Training drills, objectives, achievements, backend/MySQL.
 - Transfer-list asking price is entered with a browser prompt (works on desktop and mobile, but plain).
 - Not yet verified on real mobile devices or non-Chromium browsers.
 - Career CPU-vs-CPU fixtures use the rating-based result model.
+- Drills: idle players in free-kick/penalty drills wait for the shot (by design, like set pieces in matches). Offside is disabled inside drills.

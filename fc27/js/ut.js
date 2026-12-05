@@ -213,6 +213,7 @@
     const best = got[got.length - 1];
     u.packLog.unshift({ date: Date.now(), pack: pk.name, best: best.name, bestOvr: best.ovr, dupes, dupeCoins, ids: got.map(p => p.id) });
     if (u.packLog.length > 30) u.packLog.length = 30;
+    if (window.FCProg) FCProg.event('pack');
     window.Save.save();
     reveal(pk, res, dupeCoins);
   }
