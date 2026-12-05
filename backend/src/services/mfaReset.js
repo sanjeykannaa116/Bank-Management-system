@@ -43,7 +43,7 @@ async function decideMfaReset({ id, user, approve, note, ip }) {
       claimed = await MfaResetRequest.findOneAndUpdate(filter, update, { new: true, session });
       if (!claimed) throw new AppError(409, 'ALREADY_DECIDED', ERRORS.ALREADY_DECIDED[1]);
       if (approve) {
-        await User.updateOne({ _id: claimed.target }, { mfaEnabled: false, mfaSecret: null, mfaLastStep: -1, mfaRecoveryHashes: [] }, { session });
+        await User.updateOne({ _id: claimed.target }, { mfaEnabled: false, mfaSecret: null, mfaLastStep: -1, mfaRecoveryHashes: [], mfaReenrollRequired: true }, { session });
         await RefreshToken.updateMany({ user: claimed.target, revokedAt: null }, { revokedAt: new Date() }, { session });
         await notify(claimed.target, 'MFA_RESET_APPROVED', {}, session);
       }

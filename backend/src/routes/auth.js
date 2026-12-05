@@ -12,7 +12,7 @@ const { validate } = require('../middleware/validate');
 const { isLocked, nextLoginState } = require('../services/lockout');
 const { hashToken, newRefreshToken, classifyRefresh, REFRESH_TTL_MS } = require('../services/tokens');
 const { deviceOf, assessLogin, isSuspicious } = require('../services/loginRisk');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authenticateForEnrollment } = require('../middleware/auth');
 const { jwtSecret, jwtExpiresIn, mfaEncKey } = require('../config/env');
 const totp = require('../services/totp');
 const recovery = require('../services/recoveryCodes');
@@ -20,7 +20,8 @@ const { AppError } = require('../utils/errors');
 
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
 async function issueTokens(user, family, ip) {
-  const token = jwt.sign({ role: user.role }, jwtSecret, { subject: String(user._id), expiresIn: jwtExpiresIn, algorithm: 'HS256' });
+  const claims = user.mfaReenrollRequired ? { role: user.role, scope: 'mfa_enroll' } : { role: user.role };
+  const token = jwt.sign(claims, jwtSecret, { subject: String(user._id), expiresIn: jwtExpiresIn, algorithm: 'HS256' });
   const refreshToken = newRefreshToken();
   await RefreshToken.create({ user: user._id, tokenHash: hashToken(refreshToken), family, expiresAt: new Date(Date.now() + REFRESH_TTL_MS), ip });
   return { token, refreshToken };
@@ -89,7 +90,7 @@ router.post('/login', limiter, validate(z.object({ email: z.string().email(), pa
     const recoveryCodesLeft = usedRecovery ? (await User.findById(user._id).select('+mfaRecoveryHashes')).mfaRecoveryHashes.length : undefined;
     if (suspicious) await notify(user._id, 'SUSPICIOUS_LOGIN', { reasons });
     if (usedRecovery) await notify(user._id, 'MFA_RECOVERY_CODE_USED', { left: recoveryCodesLeft });
-    res.json({ ...tokens, suspicious, recoveryCodesLeft, user: { id: user._id, name: user.name, role: user.role } });
+    res.json({ ...tokens, suspicious, recoveryCodesLeft, mfaReenrollRequired: user.mfaReenrollRequired || undefined, user: { id: user._id, name: user.name, role: user.role } });
   } catch (e) { next(e); }
 });
 
@@ -134,7 +135,7 @@ router.get('/login-history', authenticate, async (req, res, next) => {
 const otpBody = validate(z.object({ otp: z.string().regex(/^\d{6}$/) }));
 
 // Step 1: generate a pending secret (replaces any unconfirmed one). MFA stays off until /mfa/enable.
-router.post('/mfa/setup', limiter, authenticate, async (req, res, next) => {
+router.post('/mfa/setup', limiter, authenticateForEnrollment, async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id);
     if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
@@ -145,18 +146,18 @@ router.post('/mfa/setup', limiter, authenticate, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/mfa/enable', limiter, authenticate, otpBody, async (req, res, next) => {
+router.post('/mfa/enable', limiter, authenticateForEnrollment, otpBody, async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id).select('+mfaSecret +mfaLastStep');
     if (!user || !user.mfaSecret) throw new AppError(400, 'MFA_NOT_SET_UP', 'Call /mfa/setup first');
     if (user.mfaEnabled) throw new AppError(409, 'MFA_ALREADY_ENABLED', 'MFA is already enabled');
     if (!await consumeOtp(user, req.body.otp)) throw new AppError(400, 'INVALID_OTP', 'Invalid or expired code');
     const { codes, hashes } = recovery.generate();
-    await User.updateOne({ _id: user._id }, { mfaEnabled: true, mfaRecoveryHashes: hashes });
+    await User.updateOne({ _id: user._id }, { mfaEnabled: true, mfaRecoveryHashes: hashes, mfaReenrollRequired: false });
     await AuditLog.create({ actor: user._id, action: 'MFA_ENABLED', ip: req.ip });
     await notify(user._id, 'MFA_ENABLED');
     // Plaintext codes are returned exactly once; only SHA-256 hashes are stored.
-    res.json({ mfaEnabled: true, recoveryCodes: codes });
+    res.json({ mfaEnabled: true, recoveryCodes: codes, refreshRequired: req.user.scope === 'mfa_enroll' || undefined });
   } catch (e) { next(e); }
 });
 

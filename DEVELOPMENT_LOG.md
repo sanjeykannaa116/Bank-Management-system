@@ -188,3 +188,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** compound indexes for listing and unread count; count and page fetched in parallel.
 11. **Remaining issues:** no email/SMS/Socket.IO delivery; no notification retention/TTL; no forced MFA re-enrollment after reset; seed race on concurrent runs; no integration tests; no KYC; no frontend.
 12. **Next priorities:** integration test suite once installs work; force MFA re-enrollment after reset; customer KYC profile; transaction notifications (debit/credit alerts) reusing this module; step-up for suspicious non-MFA logins.
+
+---
+
+## Cycle 12 — 2026-12-06 02:10 IST
+
+1. **Existing condition:** Cycle 11 backend (TOTP MFA + recovery codes, maker-checker MFA reset, login history + suspicious-login detection, in-app notifications, double-entry ledger, reversals, first-admin seed); 45 unit tests.
+2. **Problems identified:** **security** — after an approved admin MFA reset the account fell back to password-only access indefinitely; anyone holding the password (the likely reason MFA was protecting it) got full access, including money movement.
+3. **Features implemented:** forced MFA re-enrollment: `User.mfaReenrollRequired` set inside the reset transaction; access tokens for such users carry `scope: 'mfa_enroll'`; `authenticate` rejects that scope with `403 MFA_REENROLL_REQUIRED`; new `authenticateForEnrollment` accepts it and is used only on `/mfa/setup` and `/mfa/enable`; enabling MFA clears the flag and tells the client to refresh for a full token. Login response exposes `mfaReenrollRequired`.
+4. **Files created:** `backend/test/cycle12.test.js`
+5. **Files modified:** `backend/src/middleware/auth.js`, `backend/src/models/index.js`, `backend/src/services/mfaReset.js`, `backend/src/routes/auth.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 20 source + 60 test
+7. **Tests performed:** `npm test` (node:test); 3 new tests — two execute the real auth middleware (with `jsonwebtoken`/`dotenv` stubbed) for restricted, full-scope and invalid tokens; one checks reset/route/model wiring; `node --check` on all source files
+8. **Test results:** 48/48 passed. **Not run:** HTTP/MongoDB integration tests (login → restricted token → enroll → refresh) — npm packages still cannot be installed (no network; `node_modules` absent). DB behaviour is **not verified**.
+9. **Security:** reset accounts cannot transact or read data until a new second factor is enrolled; restriction is enforced centrally in the default middleware, so new routes are restricted by default (fail-closed).
+10. **Performance:** none (one extra boolean claim check).
+11. **Remaining issues:** restricted token stays restricted until expiry/refresh (by design); no email/SMS/Socket.IO delivery; no notification retention; seed race on concurrent runs; no integration tests; no KYC; no frontend.
+12. **Next priorities:** integration test suite once installs work; customer KYC profile; debit/credit transaction notifications; step-up for suspicious non-MFA logins; notification retention/TTL.

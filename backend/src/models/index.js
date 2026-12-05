@@ -19,6 +19,8 @@ const userSchema = new Schema({
   mfaEnabled: { type: Boolean, default: false },
   mfaLastStep: { type: Number, default: -1, select: false },
   mfaRecoveryHashes: { type: [String], default: [], select: false },
+  // Set when an admin MFA reset is approved; sessions are limited to MFA enrollment until cleared.
+  mfaReenrollRequired: { type: Boolean, default: false },
 }, { timestamps: true });
 
 const accountSchema = new Schema({

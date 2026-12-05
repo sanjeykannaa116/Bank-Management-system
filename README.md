@@ -53,6 +53,7 @@ Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as int
 
 ## Design notes
 
+- **Forced MFA re-enrollment:** an approved admin MFA reset sets `mfaReenrollRequired`. Until the user re-enables MFA, login/refresh issue access tokens with scope `mfa_enroll` (login response includes `mfaReenrollRequired: true`); every route except `POST /api/auth/mfa/setup` and `/mfa/enable` answers `403 MFA_REENROLL_REQUIRED`. Enabling MFA clears the flag; the client then calls `/api/auth/refresh` (`refreshRequired: true` in the response) to get a full-scope token.
 - **In-app security notifications:** suspicious login, recovery-code use, MFA enabled/disabled and admin MFA reset create a notification from fixed server templates (no free-form text). The MFA-reset notification commits in the same transaction as the reset; others are best-effort and never block login. Email/SMS/Socket.IO delivery is not implemented yet.
 
 - **MFA:** RFC 6238 TOTP implemented with `node:crypto` only; secrets sealed with AES-256-GCM (`MFA_ENC_KEY`), ±1 step drift, used steps recorded atomically to block replay. `TRUST_PROXY` sets Express `trust proxy` (default 0) so `req.ip` can't be spoofed via `X-Forwarded-For`.
