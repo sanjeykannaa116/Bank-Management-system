@@ -137,3 +137,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** negligible (one conditional update per recovery login).
 11. **Remaining issues:** no audited admin MFA reset (maker-checker); suspicious logins not forced into step-up for non-MFA users; no notifications; no integration tests; no first-admin seed; no KYC; no frontend.
 12. **Next priorities:** integration test suite once installs work; admin MFA reset under maker-checker; first-admin seed script; customer KYC profile; notifications on suspicious login / recovery-code use.
+
+---
+
+## Cycle 9 — 2026-12-05 11:15 IST
+
+1. **Existing condition:** Cycle 8 backend (auth with TOTP MFA + recovery codes, login history, double-entry ledger, reversals under maker-checker, daily limits); 35 unit tests. No way to create the first ADMIN — `/api/admin/staff` itself requires an admin, so a fresh deployment could only be bootstrapped by hand-editing the database.
+2. **Problems identified:** **security/operations** — bootstrapping required manual DB writes (unaudited, unhashed-password risk, invites hardcoded credentials).
+3. **Features implemented:** `npm run seed:admin` — creates the first ADMIN from `BMS_ADMIN_EMAIL` / `BMS_ADMIN_PASSWORD` / optional `BMS_ADMIN_NAME` env vars; validates email and password strength server-side (same policy as the API) without echoing the password in errors; bcrypt cost 12; atomic `findOneAndUpdate({role:'ADMIN'}, {$setOnInsert}, {upsert})` so it never overwrites or duplicates an existing admin; audited as `ADMIN_SEEDED`.
+4. **Files created:** `backend/src/services/seedAdmin.js`, `backend/src/scripts/seedAdmin.js`, `backend/test/cycle9.test.js`
+5. **Files modified:** `backend/package.json` (script only, no new deps), `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 55 source + 45 test
+7. **Tests performed:** `npm test` (node:test); 4 new tests (env parsing/normalization, invalid-input rejection without password leakage, password policy incl. injection-shaped values, script wiring); `node --check` on all source files
+8. **Test results:** 39/39 passed. **Not run:** executing the seed script against MongoDB — npm packages still cannot be installed (no network; `node_modules` absent), so DB behaviour is **not verified**.
+9. **Security:** removes the need for manual DB edits; no hardcoded credentials; idempotent and non-overwriting; audited.
+10. **Performance:** n/a (one-off script).
+11. **Remaining issues:** two concurrent seed runs could in theory each upsert (no unique index on role) — acceptable for a manual one-off but noted; no audited admin MFA reset; no notifications; no integration tests; no KYC; no frontend.
+12. **Next priorities:** integration test suite once installs work; admin MFA reset under maker-checker; customer KYC profile; notifications on suspicious login / recovery-code use; force step-up for suspicious non-MFA logins.

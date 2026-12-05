@@ -15,6 +15,12 @@ npm test
 npm run dev
 ```
 
+First admin (one-time; does nothing if an ADMIN already exists, audited as `ADMIN_SEEDED`):
+
+```bash
+BMS_ADMIN_EMAIL=admin@example.com BMS_ADMIN_PASSWORD='<strong password>' npm run seed:admin
+```
+
 ## API (so far)
 
 | Method | Path | Auth | Purpose |
