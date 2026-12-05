@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 23 (completed) · **Next session:** 24
+**Branch:** `study` · **Current session:** 24 (completed) · **Next session:** 25
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -39,6 +39,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | SQL + MySQL lessons | ✅ `js/lessons-sql.js`; `lang: "sql"` makes `runCode` call `runJS(sqlProgram(code))`: an in-Worker SQL subset (`__sqlEngine`: CREATE TABLE (types/constraints parsed, not enforced), INSERT multi-row with auto id, UPDATE, DELETE, SELECT with DISTINCT, aliases, WHERE (AND/OR/NOT, BETWEEN, IN, LIKE, IS NULL), GROUP BY, HAVING, ORDER BY multi-key, LIMIT/OFFSET, COUNT/SUM/AVG/MIN/MAX, UPPER/LOWER/LENGTH/ROUND/ABS/COALESCE/CONCAT) on a seeded banking schema; result printed as a text table. Tests see `rows`, `db`, `sql(q)`, `same(a,b)`, `src` (learner query). Session 22: `[INNER|LEFT [OUTER]] JOIN ... ON` with aliases (rows keep bare keys, first table wins, plus hidden `alias.col` keys), `IN (SELECT ...)` (uncorrelated), `CREATE [UNIQUE] INDEX` (stored in `table.idx`, unique enforced on create/INSERT), simplified `EXPLAIN` (ref when an index's leftmost column is compared with =, else ALL) |
 | Joins + Indexes lessons | ✅ `js/lessons-joins.js` (`lang: "sql"`): Joins 4 chapters, Indexes 2 chapters; SQL Daily Challenge (`lang: "sql"` → `data-sql`, Run/Submit via `sqlProgram`) |
 | Stored Procedures + Database Design lessons | ✅ `js/lessons-procs.js` (`lang: "sql"`): engine gains `CREATE PROCEDURE name(IN p TYPE, ...) BEGIN ... END` (body stored in `db.__procs`), `CALL name(args)` (IN params substituted as literals, body run recursively), `START TRANSACTION` / `COMMIT` / `ROLLBACK` (row snapshot per table, tables created inside are dropped on rollback); INSERT without a column list into a CREATEd table uses its declared columns |
+| MongoDB + Aggregation lessons | ✅ `js/lessons-mongo.js`; `lang: "mongo"` makes `runCode` prepend `MONGO_PRELUDE` (in-Worker mini MongoDB `__mongoEngine` on seeded customers/accounts/transactions: `db.<name>`/`db.collection()`, insertOne/insertMany (unique _id), find/findOne with $eq/$ne/$gt/$gte/$lt/$lte/$in/$nin/$exists/$regex/$and/$or/$nor, dot paths, array contains, projection, cursor sort/skip/limit/toArray/count, countDocuments, updateOne/updateMany ($set/$inc/$unset/$push), deleteOne/deleteMany, aggregate ($match/$group with $sum/$avg/$min/$max/$count/$push/$first/$last, $sort, $project, $limit, $skip, $unwind, $lookup, $count)). Tests see `db`, `same`, `src`. `database:collections` shares the Documents lesson |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
 
@@ -48,7 +49,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete.
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete. Database Phase 2: MongoDB (2 chapters), Documents + Collections (2, shared lesson), Aggregation (2).
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -71,9 +72,12 @@ Joins: INNER JOIN + aliases, LEFT JOIN + IS NULL anti-join, Joins with GROUP BY,
 Indexes: CREATE INDEX + EXPLAIN, Composite (leftmost prefix) and UNIQUE indexes.
 Stored Procedures: CREATE PROCEDURE + CALL, Transactions in a transfer procedure (START TRANSACTION/COMMIT), ROLLBACK of a bad batch.
 Database Design: Entities/relationships/keys (junction table), Normalisation 1NF–3NF (splitting a denormalised table).
+MongoDB: insertOne/find/sort/limit, Query operators + projection.
+Documents/Collections: updateOne/updateMany ($inc/$push/$set)/deleteOne, Embed vs reference modelling (loans with EMIs).
+Aggregation: $match/$group/$sort (balance per branch city), $lookup/$unwind/$project (credits with owner names).
 
 ## Pending chapters
-React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); SQL extras (correlated subqueries/EXISTS, NOT NULL/UNIQUE column enforcement, procedure OUT params/IF); Database Phase 2: MongoDB, Collections, Documents, Aggregation, Atlas; then, DevOps, Cloud tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); SQL extras (correlated subqueries/EXISTS, NOT NULL/UNIQUE column enforcement, procedure OUT params/IF); Database Phase 2: MongoDB Atlas (+ Mongo Daily Challenge/interview Qs); then, DevOps, Cloud tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -227,7 +231,26 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; Node script: all 5 new exercises reject the starter and pass with a correct solution, existing SQL lessons still load; headless Chromium from file:// at 1280px and 375px: both lessons render, transfer exercise passes via the Check button at 375px, no horizontal scroll. 0 console errors.
 - Bugs fixed (during development): `INSERT INTO t VALUES (...)` without a column list failed on a freshly CREATEd (empty) table ("column count doesn't match").
 
-## Next session objectives (Session 24)
+### Session 24 (2026-12-05)
+- New `js/lessons-mongo.js`: in-Worker mini MongoDB engine + MongoDB lesson (2 chapters, 4 MCQs, search-API assignment), Documents lesson (also used for Collections; 2 chapters, 4 MCQs, modelling assignment), Aggregation lesson (2 chapters, 4 MCQs, reports assignment).
+- `js/app.js`: `runCode` routes `lang: "mongo"` (1 line). `index.html`: script tag.
+- Code lines: 258 added, 0 modified (`git diff --numstat`; new file 256).
+- Tests: `node --check` on all JS; Node script: all 6 exercises reject the starter and pass with a correct solution; headless Chromium from file:// at 1280px and 375px: aggregation exercise passes via Check, Run shows output/errors in the console panel, no horizontal scroll (scrollWidth = viewport), 0 console errors.
+- Bugs fixed (during development): cursor helper methods were enumerable and cluttered console output (now non-enumerable); `insertOne()` with no argument gave a cryptic JSON error (now a clear message).
+
+## Next session objectives (Session 25)
+1. MongoDB Atlas lesson (`database:mongodb-atlas`): concepts (clusters, connection strings, network access, users/roles, indexes with createIndex + explain in the mini engine), Node driver syntax with async/await; checked exercises on the mini engine.
+2. Mongo Daily Challenge (`lang: "mongo"` in challenges.js) + 2 interview Q&A (MongoDB vs SQL, embedding vs referencing) + 2 on transactions/normalisation.
+3. Optional: SQL correlated subqueries / EXISTS; NOT NULL / UNIQUE enforcement; start DevOps track (Linux/Shell basics) if budget remains.
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; vendor strings load on every page; SQL engine limits as before; mini Mongo: numeric _id instead of ObjectId, no indexes, no $elemMatch/$addFields, $lookup without pipelines, sync API (real driver is async).
+Budget: 500 lines.
+
+## Previous objectives (Session 24)
+1. MongoDB lesson with mini db.collection API. ✅ (MongoDB + Documents/Collections, 4 chapters)
+2. Aggregation lesson. ✅ (2 chapters incl. $lookup/$unwind)
+3. Optional SQL extras / interview Q&A — not done.
+
+## Previous-previous objectives (Session 24, original)
 1. Database Phase 2 kickoff: MongoDB lesson (`database:mongodb`, `database:collections`, `database:documents`): an in-Worker mini `db.collection` API (insertOne/insertMany, find with query operators $eq/$gt/$lt/$in/$and/$or, projection, sort/limit, updateOne with $set/$inc, deleteOne) on seeded banking documents; new `lang: "mongo"`.
 2. Aggregation lesson (`database:aggregation`): $match, $group ($sum/$avg/$count), $sort, $project, $lookup (simple).
 3. Optional: SQL correlated subqueries / EXISTS; enforce NOT NULL / UNIQUE column constraints; 2 interview Q&A on transactions/normalisation.
