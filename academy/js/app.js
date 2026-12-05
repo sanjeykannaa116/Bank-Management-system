@@ -155,6 +155,7 @@ postMessage({logs,ok,error});};`;
 // TypeScript lessons (lang: "ts") type-check and compile first (runTS in lessons-ts.js).
 function runCode(code, test, needs, ts, node) {
   const L = LESSONS[currentLesson()];
+  if (L && L.lang === "sql" && !ts && !node) return runJS(sqlProgram(code), test);
   return (ts || L && L.lang === "ts") && typeof runTS === "function" ? runTS(code, test, needs) : runJS((node || L && L.lang === "node") && typeof NODE_PRELUDE === "string" ? NODE_PRELUDE + code : code, test);
 }
 function showConsole(key, r) {

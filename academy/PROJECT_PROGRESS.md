@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 20 (completed) · **Next session:** 21
+**Branch:** `study` · **Current session:** 21 (completed) · **Next session:** 22
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -36,6 +36,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Node.js lesson | ✅ `js/lessons-node.js`; `lang: "node"` makes `runCode` prepend `NODE_PRELUDE` (Worker-side `require` with in-memory `fs` incl. `fs.promises` + ENOENT errors, `path`, `events` EventEmitter, `http.createServer` stub; `inject(method, url, body)` calls the handler with fake req/res; `module.exports`, `process.env`) |
 | Express.js + REST APIs lessons | ✅ `js/lessons-express.js` (`lang: "node"`): appends a mini `express()` to `NODE_PRELUDE` (now `var`): app.get/post/put/patch/delete/all/use, `:params`, `req.query`, `req.get()`, middleware + `next()`, `next(err)`/thrown errors → 4-arg error middleware, `express.json()`, `express.Router()` mounting, `res.status/json/send/sendStatus/set`, default 404. `inject(method, url, body, headers)` now takes headers. Challenges with `lang: "node"` get the prelude (Run via `data-node`) |
 | Authentication lesson | ✅ `js/lessons-auth.js` (`lang: "node"`): adds to NODE_PRELUDE `crypto` (real SHA-256 verified against Node, createHmac, randomBytes, timingSafeEqual), a `bcryptjs`/`bcrypt` stand-in (salted, 2^cost SHA-256 rounds, `$2b$cost$salt$hash`) and a real HS256 `jsonwebtoken` (sign with expiresIn, verify throws JsonWebTokenError/TokenExpiredError, decode) |
+| SQL + MySQL lessons | ✅ `js/lessons-sql.js`; `lang: "sql"` makes `runCode` call `runJS(sqlProgram(code))`: an in-Worker SQL subset (`__sqlEngine`: CREATE TABLE (types/constraints parsed, not enforced), INSERT multi-row with auto id, UPDATE, DELETE, SELECT with DISTINCT, aliases, WHERE (AND/OR/NOT, BETWEEN, IN, LIKE, IS NULL), GROUP BY, HAVING, ORDER BY multi-key, LIMIT/OFFSET, COUNT/SUM/AVG/MIN/MAX, UPPER/LOWER/LENGTH/ROUND/ABS/COALESCE/CONCAT) on a seeded banking schema; result printed as a text table. Tests see `rows`, `db`, `sql(q)`, `same(a,b)`. No JOINs yet |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
 
@@ -45,7 +46,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete; next Backend Phase 2 (Java) or Database Phase 1 (SQL).
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1 started: SQL (3 chapters), MySQL (2).
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -62,9 +63,11 @@ Node.js: Modules (require/module.exports, path), fs (sync, promises, ENOENT), Ev
 Express.js: Routes and res.json, Route params and query strings, Middleware/next()/express.json(), express.Router + error middleware.
 REST APIs: Resources/methods/status codes (CRUD), Validation and error responses (400 details / 422), Pagination/filtering/sorting.
 Authentication: Password hashing with bcrypt (register/login, identical 401s), JWT login + Bearer auth middleware, Roles and ownership (requireRole, 403 vs 401, IDOR).
+SQL: SELECT/WHERE/ORDER BY/LIMIT, INSERT/UPDATE/DELETE (transfer), Aggregates/GROUP BY/HAVING.
+MySQL: CREATE TABLE + data types + constraints, Functions (strings, numbers, COALESCE).
 
 ## Pending chapters
-React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); then Database (MySQL/SQL next), DevOps, Cloud tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); Database Phase 1: Joins, Indexes, Stored Procedures, Database Design; then MongoDB, DevOps, Cloud tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -197,7 +200,26 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; Node script: SHA-256 and HMAC match Node's crypto on 4 inputs (incl. UTF-8 and a >64-byte key), JWT verify rejects a wrong secret, bcrypt compare true/false; headless Chromium from file:// at 1200px and 375px: all 3 exercises reject the starter and pass with a correct solution, Run prints hashed users, Express starter still rejected (regression), interview section shown, no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed: none found.
 
-## Next session objectives (Session 21)
+### Session 21 (2026-12-05)
+- New `js/lessons-sql.js`: in-Worker SQL engine subset + seeded banking schema; SQL lesson (3 chapters, 6 MCQs, assignment) and MySQL lesson (2 chapters, 5 MCQs, assignment). No offline sql.js/sqlite found, so the engine is hand-written.
+- `js/app.js`: `runCode` routes `lang: "sql"` lessons. `js/modules.js`: Interview section "SQL" (2 Q&A). `index.html`: script tag.
+- Code lines: 243 added, 0 modified (`git diff --numstat`, new file 237).
+- Tests: `node --check` on all JS; Node script exercising every statement type, NULL handling, LIKE/IN/BETWEEN, GROUP BY/HAVING, CREATE TABLE with constraints, error messages; headless Chromium from file:// at 1200px and 375px: all 5 exercises reject the starter and pass with a correct solution, Run prints the result table, Auth starter still rejected (regression), no horizontal scroll at 375px. 0 console errors.
+- Bugs fixed (during development): select-list aliases picked up trailing whitespace (token end offset was overwritten by whitespace matches); INSERT into seeded tables didn't auto-fill id.
+
+## Next session objectives (Session 22)
+1. Joins lesson (`database:joins`): extend `__sqlEngine` with FROM a [AS] x JOIN b ON ..., LEFT JOIN (NULL-filled), table-qualified columns (lookup already strips `t.`; rows need prefixed keys), and 3 checked chapters (INNER, LEFT + IS NULL anti-join, join + GROUP BY).
+2. Indexes lesson (concepts + EXPLAIN-style explanation; exercise could count rows scanned) and/or Database Design (normalisation, 1NF–3NF exercise).
+3. Optional SQL Daily Challenge (challenges.js would need `lang: "sql"` → sqlProgram); subqueries (IN (SELECT ...)).
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; vendor strings still load on every page; SQL engine: no JOINs/subqueries/transactions, types and constraints not enforced, string comparison case-sensitive except LIKE.
+Budget: 500 lines.
+
+## Previous objectives (Session 21)
+1. Database Phase 1 kickoff: SQL/MySQL lessons with an offline SQL engine. ✅ (hand-written in-Worker subset)
+2. SQL interview questions. ✅ (2); SQL Daily Challenge — not done.
+3. Optional React/TS/auth extras — not done.
+
+## Previous-previous objectives (Session 21, original)
 1. Database Phase 1 kickoff: MySQL/SQL lesson (`database:mysql`/`database:sql`). Check for an offline SQL engine (e.g. sql.js/sqlite wasm in local node_modules) to vendor lazily like TypeScript; otherwise a tiny in-Worker SQL subset. Chapters: SELECT/WHERE/ORDER BY, INSERT/UPDATE/DELETE, aggregates + GROUP BY, with checked queries on a banking schema.
 2. 2 SQL interview questions; optional SQL Daily Challenge.
 3. Optional: React useMemo/useCallback; TS `satisfies` + exhaustiveness (`never`); auth refresh tokens.

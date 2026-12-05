@@ -39,6 +39,10 @@ const INTERVIEW = {
     ["401 vs 403?", "401: not authenticated (missing, invalid or expired token). 403: authenticated but not allowed, e.g. a customer calling an admin endpoint or reading another customer's account."],
     ["Session cookie vs JWT?", "A session keeps state on the server and can be revoked instantly; a JWT is self-contained and scales without a session store but can't be revoked before it expires, so keep it short-lived and pair it with a refresh token."]
   ],
+  SQL: [
+    ["WHERE vs HAVING?", "WHERE filters individual rows before grouping and can't use aggregates; HAVING filters groups after GROUP BY, e.g. HAVING SUM(amount) > 10000."],
+    ["Why DECIMAL instead of FLOAT for money?", "FLOAT is binary floating point and can't represent 0.1 exactly, so sums drift (0.1 + 0.2 = 0.30000000000000004). DECIMAL(12,2) stores exact base-10 digits."]
+  ],
   DSA: [
     ["How do you find two transactions that sum to a target in O(n)?", "Walk the list once with a Map of value → index; for each amount check whether target − amount is already in the map."],
     ["Which data structure checks balanced brackets in an expression?", "A stack: push opening brackets, pop and compare on closing ones; it is balanced if the stack is empty at the end."]
