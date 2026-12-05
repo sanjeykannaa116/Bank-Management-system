@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 25 (completed) · **Next session:** 26
+**Branch:** `study` · **Current session:** 26 (completed) · **Next session:** 27
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -41,6 +41,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Stored Procedures + Database Design lessons | ✅ `js/lessons-procs.js` (`lang: "sql"`): engine gains `CREATE PROCEDURE name(IN p TYPE, ...) BEGIN ... END` (body stored in `db.__procs`), `CALL name(args)` (IN params substituted as literals, body run recursively), `START TRANSACTION` / `COMMIT` / `ROLLBACK` (row snapshot per table, tables created inside are dropped on rollback); INSERT without a column list into a CREATEd table uses its declared columns |
 | MongoDB + Aggregation lessons | ✅ `js/lessons-mongo.js`; `lang: "mongo"` makes `runCode` prepend `MONGO_PRELUDE` (in-Worker mini MongoDB `__mongoEngine` on seeded customers/accounts/transactions: `db.<name>`/`db.collection()`, insertOne/insertMany (unique _id), find/findOne with $eq/$ne/$gt/$gte/$lt/$lte/$in/$nin/$exists/$regex/$and/$or/$nor, dot paths, array contains, projection, cursor sort/skip/limit/toArray/count, countDocuments, updateOne/updateMany ($set/$inc/$unset/$push), deleteOne/deleteMany, aggregate ($match/$group with $sum/$avg/$min/$max/$count/$push/$first/$last, $sort, $project, $limit, $skip, $unwind, $lookup, $count)). Tests see `db`, `same`, `src`. `database:collections` shares the Documents lesson |
 | MongoDB Atlas lesson | ✅ `js/lessons-atlas.js` (`lang: "mongo"`): appends `ATLAS_PRELUDE` to `MONGO_PRELUDE`: `process.env` (DB_USER/DB_PASS/DB_HOST), `require("mongodb")` → `__MongoClient` stand-in (validates SRV/standard URIs, unescaped @/# → MongoParseError, connect() required → MongoNotConnectedError, async methods, cursor wrapper with async toArray, close). Engine gains per-collection indexes: `createIndex` (name `field_1`, `{unique}` enforced on build + insert with E11000), `getIndexes`, `dropIndex`, `find(q).explain()` (COLLSCAN vs FETCH/IXSCAN on leftmost key, executionStats). Async exercise tests use `wait(ms).then(...)`. Mongo Daily Challenge (`data-mongo`, `runCode` 7th arg) |
+| Elasticsearch lessons | ✅ `js/lessons-es.js`; `lang: "es"` makes `runCode` (8th arg / `data-es`) prepend `ES_PRELUDE`: in-Worker mini Elasticsearch (`__esEngine`, JS-client-style sync API `es.indices.create/exists/delete/getMapping`, `es.index/get/count/search/analyze`): text vs keyword/double/date mappings + dynamic mapping, lowercase alnum analyzer, inverted index, match (or/and, TF-IDF score), term/terms, range, bool must/filter/should/must_not, match_all, sort, from/size, aggs terms/avg/sum/min/max. Seeded `transactions` index (8 docs), helpers `ids(r)`, `same`, `src`. Elasticsearch + Indexing share one lesson; Searching; Kibana (KQL → bool query). ES Daily Challenge |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
 
@@ -50,7 +51,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete. Database Phase 2: MongoDB (2 chapters), Documents + Collections (2, shared lesson), Aggregation (2), MongoDB Atlas (3) — Database Phase 2 complete.
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete. Database Phase 2: MongoDB (2 chapters), Documents + Collections (2, shared lesson), Aggregation (2), MongoDB Atlas (3) — Database Phase 2 complete. Database Phase 3: Elasticsearch + Indexing (3 chapters, shared lesson), Searching (2), Kibana (1) — Database Phase 3 complete.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -77,9 +78,12 @@ MongoDB: insertOne/find/sort/limit, Query operators + projection.
 Documents/Collections: updateOne/updateMany ($inc/$push/$set)/deleteOne, Embed vs reference modelling (loans with EMIs).
 Aggregation: $match/$group/$sort (balance per branch city), $lookup/$unwind/$project (credits with owner names).
 MongoDB Atlas: Clusters + connection strings with the Node driver (env vars, encodeURIComponent, async/await, finally close), Network access/users/roles (CIDR access-list checker), Indexes + explain() + unique keys (E11000).
+Elasticsearch/Indexing: Indices/documents/mappings, Analyzers + inverted index (buildIndex), match/term/bool with relevance.
+Searching: Range filters + sort + from/size pagination, terms + sum/avg aggregations.
+Kibana: Discover + KQL translated to a bool query (filter/range/must_not).
 
 ## Pending chapters
-React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); SQL extras (correlated subqueries/EXISTS, NOT NULL/UNIQUE column enforcement, procedure OUT params/IF); Mongo extras ($elemMatch, $addFields, ObjectId, compound-index explain); Database Phase 3: Elasticsearch, Indexing, Searching, Kibana; then DevOps, Cloud tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); SQL extras (correlated subqueries/EXISTS, NOT NULL/UNIQUE column enforcement, procedure OUT params/IF); Mongo extras ($elemMatch, $addFields, ObjectId, compound-index explain); ES extras (match_phrase, fuzzy, highlight, date_histogram, BM25); then DevOps, Cloud tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -247,7 +251,26 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; headless Chromium at 1280px and 375px: each Atlas exercise rejects its starter (unencoded password → MongoParseError) and passes with a correct solution, Mongo challenge solves, interview MongoDB section renders, existing MongoDB chapter still passes, no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed: learner's `const { MongoClient } = require(...)` clashed with the prelude class (renamed to `__MongoClient`); async exercise test was evaluated before the async code finished (test now `wait(100).then(...)`).
 
-## Next session objectives (Session 26)
+### Session 26 (2026-12-05)
+- New `js/lessons-es.js`: mini Elasticsearch engine + `ES_PRELUDE`; lessons Elasticsearch/Indexing (3 chapters), Searching (2), Kibana (1), each chapter with explanation, runnable syntax, real-world example, checked exercise; 5+4+3 MCQs; 3 assignments; ES Daily Challenge.
+- `js/app.js`: `runCode` `es` flag + `data-es`; `js/challenges.js`: es Run/Submit; `index.html`: script tag.
+- Code lines: 211 added, 4 modified (`git diff --numstat` 6/4 + new file 205).
+- Tests: `node --check` on all JS; Node harness: all 6 exercises + challenge pass with reference solutions, starters fail; headless Chromium at 1280px and 375px: ES chapter Check passes, Run shows output, Searching/Kibana render, challenge listed, no horizontal scroll. 0 console errors.
+- Bugs fixed: none found.
+
+## Next session objectives (Session 27)
+1. DevOps kickoff: Linux + Shell lessons (`devops:linux`, `devops:shell`) with an in-Worker mini shell (`lang: "sh"`): in-memory filesystem, ls/cd/pwd/cat/echo/mkdir/touch/rm/grep/wc/head, pipes and > redirection, variables; checked exercises on bank log files.
+2. Git/GitHub lesson (`devops:git-github`) with a mini git model (init/add/commit/branch/checkout/log) exercise.
+3. Optional: 2 Elasticsearch interview Q&A; ES extras (match_phrase, highlight).
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; vendor strings load on every page; mini ES is synchronous, single shard, TF-IDF instead of BM25, no match_phrase/fuzzy/nested/date math; empty `query: {}` throws parsing_exception (as real ES).
+Budget: 500 lines.
+
+## Previous objectives (Session 26)
+1. Elasticsearch lesson with mini engine. ✅ (3 chapters)
+2. Searching + Kibana lessons. ✅ (2 + 1 chapters)
+3. Optional: ES Daily Challenge ✅; interview Q&A / SQL EXISTS — not done.
+
+## Previous-previous objectives (Session 26, original)
 1. Database Phase 3 kickoff: Elasticsearch lesson (`database:elasticsearch`, `database:indexing`): an in-Worker mini Elasticsearch (`lang: "es"`): PUT index with mappings (text vs keyword), POST _doc, analyzer (lowercase + whitespace/punctuation tokenizer), inverted index, GET _search with match / term / bool (must/filter/should) and simple relevance scoring (TF-IDF-like); checked exercises on banking transaction descriptions.
 2. Searching lesson (`database:searching`): range filters, sort, from/size pagination, terms + avg aggregations; Kibana lesson as concepts (Discover, KQL syntax, dashboards) with a KQL-to-query exercise.
 3. Optional: Elasticsearch Daily Challenge + 2 interview Q&A; SQL correlated subqueries / EXISTS.

@@ -53,13 +53,13 @@ function challengesPage() {
     ${CHALLENGES.map(c => { chalStart[c.id] = now; const ok = Progress.isDone("chal:" + c.id);
       return `<section class="card chapter" id="chal-${c.id}">
       <h3>${esc(c.title)} <span class="muted">· ${c.level} · target ${c.minutes} min</span> ${ok ? '<span class="pass">✔ solved</span>' : ""}</h3>
-      <p>${esc(c.task)}</p><div${c.lang === "ts" ? " data-ts" : c.lang === "node" ? " data-node" : c.lang === "sql" ? " data-sql" : c.lang === "mongo" ? " data-mongo" : ""}>${c.dom != null ? domRunner("c-" + c.id, c.dom, c.starter, undefined, c.lib) : jsRunner("c-" + c.id, c.starter)}</div>
+      <p>${esc(c.task)}</p><div${c.lang === "ts" ? " data-ts" : c.lang === "node" ? " data-node" : c.lang === "sql" ? " data-sql" : c.lang === "mongo" ? " data-mongo" : c.lang === "es" ? " data-es" : ""}>${c.dom != null ? domRunner("c-" + c.id, c.dom, c.starter, undefined, c.lib) : jsRunner("c-" + c.id, c.starter)}</div>
       <p><button class="btn" data-chal="${c.id}">Submit</button> <span class="result" id="res-c-${c.id}"></span></p></section>`; }).join("")}`;
 }
 document.getElementById("content").addEventListener("click", async e => {
   const id = e.target.dataset.chal;
   if (!id) return;
-  const c = CHALLENGES.find(x => x.id === id), r = c.dom != null ? await runDOM("c-" + id, c.test) : c.lang === "ts" ? await runTS(pane2(c.id), c.test, c.needs) : c.lang === "sql" ? await runJS(sqlProgram(pane2(c.id)), c.test) : c.lang === "mongo" ? await runJS(MONGO_PRELUDE + "var src=" + JSON.stringify(pane2(c.id)) + ";\n" + pane2(c.id), c.test) : await runJS((c.lang === "node" ? NODE_PRELUDE : "") + pane2(c.id), c.test);
+  const c = CHALLENGES.find(x => x.id === id), r = c.dom != null ? await runDOM("c-" + id, c.test) : c.lang === "ts" ? await runTS(pane2(c.id), c.test, c.needs) : c.lang === "sql" ? await runJS(sqlProgram(pane2(c.id)), c.test) : c.lang === "mongo" ? await runJS(MONGO_PRELUDE + "var src=" + JSON.stringify(pane2(c.id)) + ";\n" + pane2(c.id), c.test) : c.lang === "es" ? await runJS(ES_PRELUDE + "var src=" + JSON.stringify(pane2(c.id)) + ";\n" + pane2(c.id), c.test) : await runJS((c.lang === "node" ? NODE_PRELUDE : "") + pane2(c.id), c.test);
   showConsole("c-" + id, r);
   const secs = Math.round((Date.now() - chalStart[id]) / 1000), res = $("#res-c-" + id);
   if (r.ok) Progress.toggle("chal:" + id, true);
