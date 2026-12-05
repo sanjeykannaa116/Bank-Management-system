@@ -57,12 +57,14 @@ function __mongoEngine(seed) {
       return out;
     });
   }
-  const store = {};
+  const store = {}, idx = {};
   function coll(name) {
     if (!store[name]) store[name] = [];
-    const docs = store[name];
+    const docs = store[name], ix = idx[name] = idx[name] || [{ v: 2, key: { _id: 1 }, name: "_id_" }];
+    const ixKey = (i, d) => JSON.stringify(Object.keys(i.key).map(k => get(d, k)));
+    const dupCheck = (i, d) => { if (i.unique && docs.some(x => ixKey(i, x) === ixKey(i, d))) throw new Error("E11000 duplicate key error collection: bank." + name + " index: " + i.name + " dup key: " + ixKey(i, d)); };
     let nextId = docs.reduce((m, d) => typeof d._id === "number" ? Math.max(m, d._id) : m, 0) + 1;
-    const add = d => { if (!d || typeof d !== "object") throw new Error("insertOne/insertMany need a document object"); d = clone(d); if (d._id === undefined) d._id = nextId++; if (docs.some(x => eq(x._id, d._id))) throw new Error("E11000 duplicate key error: _id " + JSON.stringify(d._id)); docs.push(d); return d._id; };
+    const add = d => { if (!d || typeof d !== "object") throw new Error("insertOne/insertMany need a document object"); d = clone(d); if (d._id === undefined) d._id = nextId++; ix.forEach(i => dupCheck(i, d)); if (docs.some(x => eq(x._id, d._id))) throw new Error("E11000 duplicate key error: _id " + JSON.stringify(d._id)); docs.push(d); return d._id; };
     function upd(d, u) {
       if (!Object.keys(u).every(k => k[0] === "$")) throw new Error("Update document requires atomic operators like $set");
       for (const op in u) for (const k in u[op]) {
@@ -76,7 +78,15 @@ function __mongoEngine(seed) {
     const c = {
       insertOne: d => ({ acknowledged: true, insertedId: add(d) }),
       insertMany: ds => ({ acknowledged: true, insertedIds: ds.map(add) }),
-      find: (q, p) => cursor(docs.filter(d => match(d, q)).map(d => project(clone(d), p))),
+      find: (q, p) => { const r = cursor(docs.filter(d => match(d, q)).map(d => project(clone(d), p)));
+        const used = ix.find(i => Object.keys(q || {}).includes(Object.keys(i.key)[0]));
+        return Object.defineProperty(r, "explain", { value: () => ({ queryPlanner: { winningPlan: used ? { stage: "FETCH", inputStage: { stage: "IXSCAN", indexName: used.name } } : { stage: "COLLSCAN" } },
+          executionStats: { nReturned: r.length, totalDocsExamined: used ? r.length : docs.length } }) }); },
+      createIndex: (key, o = {}) => { const n = o.name || Object.keys(key).map(k => k + "_" + key[k]).join("_"); if (ix.some(i => i.name === n)) return n;
+        const i = { v: 2, key: clone(key), name: n }; if (o.unique) { i.unique = true; const seen = new Set(); docs.forEach(d => { const k = ixKey(i, d); if (seen.has(k)) throw new Error("E11000 duplicate key error: cannot build unique index " + n); seen.add(k); }); }
+        ix.push(i); return n; },
+      getIndexes: () => clone(ix),
+      dropIndex: n => { const j = ix.findIndex(i => i.name === n && n !== "_id_"); if (j < 0) throw new Error("index not found with name [" + n + "]"); ix.splice(j, 1); return { ok: 1 }; },
       findOne: (q, p) => { const d = docs.find(x => match(x, q)); return d ? project(clone(d), p) : null; },
       countDocuments: q => docs.filter(d => match(d, q)).length,
       updateOne: (q, u) => { const d = docs.find(x => match(x, q)); if (d) upd(d, u); return { matchedCount: d ? 1 : 0, modifiedCount: d ? 1 : 0 }; },

@@ -45,6 +45,12 @@ const INTERVIEW = {
     ["INNER JOIN vs LEFT JOIN?", "INNER JOIN returns only rows with a match in both tables; LEFT JOIN returns every left row and fills the right side with NULLs when there is no match, which is how you find customers with no accounts (WHERE right.id IS NULL)."],
     ["When would you not add an index?", "On small tables, low-selectivity columns or write-heavy tables: every index costs disk and slows INSERT/UPDATE/DELETE. Index columns used in WHERE, JOIN and ORDER BY of frequent queries and confirm with EXPLAIN."]
   ],
+  MongoDB: [
+    ["MongoDB or SQL for a core banking ledger?", "SQL: balances and transfers need strict schemas, foreign keys, joins and multi-row ACID transactions. MongoDB fits flexible, read-heavy data (customer profiles, activity feeds, logs); it has multi-document transactions too, but if every write needs one, the model is fighting the database."],
+    ["Embed or reference?", "Embed what is read together and bounded (branch info, addresses); reference by _id what is shared, unbounded or updated on its own (transactions, EMIs over years). Documents max out at 16 MB."],
+    ["Why wrap a transfer in a transaction?", "Debit and credit must both happen or neither: START TRANSACTION, two UPDATEs (debit filtered on balance >= amount), COMMIT, or ROLLBACK on any error so money is never created or lost."],
+    ["What does 3NF buy you?", "Each fact is stored once (no repeating groups, every column depends on the whole key and only the key), so updating a branch address touches one row instead of thousands and can't leave rows disagreeing."]
+  ],
   DSA: [
     ["How do you find two transactions that sum to a target in O(n)?", "Walk the list once with a Map of value → index; for each amount check whether target − amount is already in the map."],
     ["Which data structure checks balanced brackets in an expression?", "A stack: push opening brackets, pop and compare on closing ones; it is balanced if the stack is empty at the end."]

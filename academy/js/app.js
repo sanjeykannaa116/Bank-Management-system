@@ -153,10 +153,10 @@ postMessage({logs,ok,error});};`;
   });
 }
 // TypeScript lessons (lang: "ts") type-check and compile first (runTS in lessons-ts.js).
-function runCode(code, test, needs, ts, node, sql) {
+function runCode(code, test, needs, ts, node, sql, mongo) {
   const L = LESSONS[currentLesson()];
   if ((sql || L && L.lang === "sql") && !ts && !node) return runJS(sqlProgram(code), test);
-  if (L && L.lang === "mongo" && !ts && !node && !sql) return runJS(MONGO_PRELUDE + "var src=" + JSON.stringify(code) + ";\n" + code, test);
+  if ((mongo || L && L.lang === "mongo") && !ts && !node && !sql) return runJS(MONGO_PRELUDE + "var src=" + JSON.stringify(code) + ";\n" + code, test);
   return (ts || L && L.lang === "ts") && typeof runTS === "function" ? runTS(code, test, needs) : runJS((node || L && L.lang === "node") && typeof NODE_PRELUDE === "string" ? NODE_PRELUDE + code : code, test);
 }
 function showConsole(key, r) {
@@ -278,7 +278,7 @@ content.addEventListener("click", async e => {
   }
   if (e.target.dataset.run) {
     const k = e.target.dataset.run;
-    showConsole(k, await runCode(content.querySelector(`[data-js="${k}"]`).value, null, null, e.target.closest("[data-ts]"), e.target.closest("[data-node]"), e.target.closest("[data-sql]")));
+    showConsole(k, await runCode(content.querySelector(`[data-js="${k}"]`).value, null, null, e.target.closest("[data-ts]"), e.target.closest("[data-node]"), e.target.closest("[data-sql]"), e.target.closest("[data-mongo]")));
   }
   if (e.target.dataset.rundom) { const k = e.target.dataset.rundom; showConsole(k, await runDOM(k)); }
   if (e.target.dataset.note && typeof notesPage === "function") notesPage.current = e.target.dataset.note;
