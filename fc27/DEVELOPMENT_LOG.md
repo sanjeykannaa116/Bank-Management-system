@@ -143,3 +143,31 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 6 — 2026-12-05 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-05, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 234 / 3,000 (git diff --numstat added lines: pcareer.js 160, career.js 54 (10 replaced), css 9, engine.js 7 (3 replaced), ui.js 2 replaced, storage.js 1 replaced, index.html 1).
+
+### Implemented
+- **Player Career** (new `js/pcareer.js`): create a player (name, position, nation, starting club, difficulty, length). Starts at 18 years, 62 OVR, 90 potential.
+  - Selection: the manager picks the best XI; you start if you're within 4 OVR of the weakest player in your position group, otherwise you're on the bench (matchday simulated, small XP).
+  - Matches through the full engine with **control locked to your player** (new engine option `lockIdx`; switching and auto-switch disabled for that match, teammates are AI). Or simulate with a probabilistic goal/assist model.
+  - Match ratings (goals, assists, result), form (last 5), season stats, XP from ratings → OVR growth, weekly attribute drill (+1 every two matchdays), ageing via the shared career season logic.
+  - Season history; end-of-season **transfer offers** from stronger clubs when you averaged ≥ 6.8 over ≥ 3 apps; accepting moves you and rebuilds the season at the new club.
+  - Built on the manager-career league engine (fixtures, table, promotion/relegation, cup).
+- **Federation Cup** (domestic cup) in Manager Career: 8 clubs (you + the 7 strongest), quarter-final / semi-final / final played before league matchdays at ¼, ½ and ¾ of the season; draws go to penalties. Your ties are playable or simulated; CPU ties auto-resolved. Winning gives a trophy, +€8M budget, board +10, 5,000 coins. New Cup tab. Player Career cup ties are simulated.
+- Career screen now opens with a **mode chooser** (Manager / Player, each shows Continue or New); "‹ Modes" tab to switch.
+- Save: new `pcareer` field; older saves migrate automatically (old careers get a cup from their next season).
+
+### Testing performed
+- Headless Node: 9 AI-vs-AI engine matches + 3 matches with human team 0 locked to the striker and random inputs (120 s halves, three difficulties): all finished, no NaN; avg 1.4 goals / 6.3 shots; selected player stayed the locked player in 99 % of play steps (the remainder is the frame between a pass and the re-lock).
+- In-page logic: 12 manager careers × 50 matchdays (50 seasons): every cup finished with 3 rounds and a winner; 12 player careers × 60 matchdays: 5 transfer offers accepted, always exactly one created player in the squad, squad ≥ 16, finite OVR.
+- Playwright in /usr/bin/google-chrome: all menu tiles, Kick Off full match (regression), Manager Career start, Cup tab, cup quarter-final played through the engine (half-time → post-match → back to hub), season simulated to season 2, Player Career creation, a full player-career match with control locked to the created ST (2-0 win, rating recorded), attribute drill change, season simulated to season 2 with history, table/history tabs, save/load across reload (state identical, both careers show "Continue"), 390 px mobile without horizontal overflow. Zero console errors.
+
+### Next session priorities
+1. Training drills (penalty practice via the shootout module, shooting/passing drills), daily/weekly objectives, achievements.
+2. Gameplay: AI crosses + headers (corners still rare), pass assist/shot aim tuning.
+3. Player Career polish: playable cup ties, substitute appearances, contract talks; custom tournaments.
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.

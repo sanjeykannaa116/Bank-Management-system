@@ -64,6 +64,36 @@
     roundRobin(c.leagues[c.div]).forEach((m, r) => m.forEach(([h, a]) => c.fixtures.push({ md: r, h, a, hs: null, as: null })));
     c.mdCount = (c.leagues[c.div].length - 1) * 2;
     c.objective = makeObjective(c);
+    c.cup = makeCup(c);
+  }
+
+  /* ---------- domestic cup: 8 clubs, QF / SF / final between league matchdays ---------- */
+  const CUP = 'Federation Cup', CUP_RND = ['Quarter-final', 'Semi-final', 'Final'];
+  function makeCup(c) {
+    const others = DB.teams.map((t, i) => i).filter(i => i !== c.user).sort((a, b) => teamOvr(c, b) - teamOvr(c, a)).slice(0, 7);
+    const t = [c.user].concat(others).sort(() => Math.random() - 0.5), ties = [];
+    for (let k = 0; k < 8; k += 2) ties.push({ h: t[k], a: t[k + 1], hs: null, as: null, pen: null, w: null });
+    return { rounds: [ties], round: 0, at: [1, 2, 3].map(k => Math.floor(k * c.mdCount / 4)), winner: null };
+  }
+  const cupTie = c => { const u = c.cup; return u && u.winner == null && c.md === u.at[u.round] ? u.rounds[u.round].find(x => x.w == null && (x.h === c.user || x.a === c.user)) || null : null; };
+  const cupDue = c => { const u = c.cup; return !!u && u.winner == null && c.md === u.at[u.round]; };
+  function cupRound(c, userScore) {
+    const u = c.cup, ties = u.rounds[u.round];
+    ties.forEach(x => {
+      if (x.w != null) return;
+      const mine = x.h === c.user || x.a === c.user;
+      let s = mine && userScore ? (x.h === c.user ? userScore : [userScore[1], userScore[0]]) : simScore(teamOvr(c, x.h), teamOvr(c, x.a));
+      x.hs = s[0]; x.as = s[1];
+      if (x.hs === x.as) { const ph = 3 + Math.floor(Math.random() * 3); x.pen = Math.random() < 0.5 + (teamOvr(c, x.h) - teamOvr(c, x.a)) * 0.02 ? [ph, ph - 1] : [ph - 1, ph]; }
+      x.w = x.hs > x.as || (x.pen && x.pen[0] > x.pen[1]) ? x.h : x.a;
+      if (mine) news(c, `${CUP} ${CUP_RND[u.round]}: ${T(x.h).name} ${x.hs}-${x.as} ${T(x.a).name}${x.pen ? ` (${x.pen[0]}-${x.pen[1]} pens)` : ''}${x.w === c.user ? ' – through!' : ' – knocked out.'}`);
+    });
+    const win = ties.map(x => x.w);
+    if (win.length === 1) {
+      u.winner = win[0];
+      if (u.winner === c.user) { c.titles.push({ season: c.season, name: CUP }); c.budget += 8e6; c.board = clamp(c.board + 10, 0, 100); S.trophies.unshift({ name: CUP + ' (Career S' + c.season + ')', team: T(c.user).name, date: Date.now(), bonus: 5000 }); S.coins += 5000; news(c, `${CUP} winners! +${money(8e6)} budget.`); G.toast(CUP + ' winners!'); }
+      else news(c, `${T(u.winner).name} won the ${CUP}.`);
+    } else { const n = []; for (let k = 0; k < win.length; k += 2) n.push({ h: win[k], a: win[k + 1], hs: null, as: null, pen: null, w: null }); u.rounds.push(n); u.round++; }
   }
   function create(user, difficulty, duration) {
     const P = [], C = [];
@@ -96,6 +126,7 @@
     const w = D.ROLE_W[p.pos]; for (const k in p.attr) p.attr[k] = clamp(Math.round(p.ovr * w[k] + (p.attr[k] - (p.ovr - d) * w[k])), 25, 99);
   }
   function playMatchday(c, userScore, played, scorers) {
+    if (cupDue(c)) cupRound(c, null);
     const f = userFx(c);
     if (f) {
       const home = f.h === c.user;
@@ -173,22 +204,28 @@
 
   /* ---------- user match ---------- */
   function play(simOnly) {
-    const c = S.career, f = userFx(c); if (!f) return;
-    if (simOnly) { playMatchday(c, null); save(); return render(); }
+    const c = S.career, cup = cupTie(c), f = cup || userFx(c); if (!f) return;
+    if (simOnly) { if (cup) cupRound(c, null); else playMatchday(c, null); save(); return render(); }
     if (avail(c).length < 11) return G.toast('Select at least 11 available players.');
     const opp = f.h === c.user ? f.a : f.h, home = Object.assign({}, T(c.user), { squad: avail(c) }), away = cpuTeam(c, opp), xi = D.lineup(home.squad, D.FORMATIONS[c.formation]);
     G.startMatch({
       home, away, homeStarters: xi, formH: c.formation, stadium: c.stadium, difficulty: c.difficulty, duration: c.duration, watch: false, mode: 'career',
       onFinish(result, g0, g1) {
         const m = G.match, sc = m ? m.scorers.filter(g => g.team === 0).map(g => g.name) : [];
-        playMatchday(c, [g0, g1], new Set(xi.map(p => p.id)), sc); save(); return 0;
+        if (cup) cupRound(c, [g0, g1]); else playMatchday(c, [g0, g1], new Set(xi.map(p => p.id)), sc);
+        save(); return 0;
       },
       next: { label: 'Career hub', fn: () => G.go('career') }
     });
   }
 
   /* ---------- rendering ---------- */
-  let tab = 'hub', mf = { pos: '', min: 0 }, setup = { user: 0 };
+  let tab = 'hub', mf = { pos: '', min: 0 }, setup = { user: 0 }, mode = null;
+  function renderModes() {
+    const card = (k, title, desc, on) => `<button class="cr-mode" data-mode="${k}"><b>${title}</b><small>${desc}</small><em>${on ? 'Continue' : 'New career'}</em></button>`;
+    $('#cr-body').innerHTML = `<div class="cr-modes">${card('manager', 'Manager Career', 'Run a club: transfers, contracts, training, board objectives.', S.career)}${card('player', 'Player Career', 'Create a player, earn your place, control only him on the pitch.', S.pcareer)}</div>`;
+    $$('[data-mode]').forEach(b => { b.onclick = () => { mode = b.dataset.mode; render(); }; });
+  }
   const crest = i => `<i class="crest-sm" style="background:linear-gradient(135deg,${T(i).color} 50%,${T(i).alt} 50%)"></i>`;
   const nm = (c, i) => `<span class="${i === c.user ? 'me' : ''}">${crest(i)}${esc(T(i).name)}</span>`;
   function renderSetup() {
@@ -201,16 +238,18 @@
     $('#cr-start').onclick = () => { S.career = create(setup.user, $('#cr-diff').value, +$('#cr-dur').value); tab = 'hub'; save(); render(); };
   }
   function render() {
+    if (!mode) return renderModes();
+    if (mode === 'player') return window.FCPlayer.render();
     const c = S.career; if (!c) return renderSetup();
-    const tabs = [['hub', 'Overview'], ['squad', 'Squad'], ['transfers', 'Transfers'], ['fixtures', 'Fixtures'], ['table', 'Table'], ['history', 'History']];
+    const tabs = [['hub', 'Overview'], ['squad', 'Squad'], ['transfers', 'Transfers'], ['fixtures', 'Fixtures'], ['table', 'Table'], ['cup', 'Cup'], ['history', 'History'], ['modes', '‹ Modes']];
     const head = `<div class="tr-head"><h3>${crest(c.user)}${esc(T(c.user).name)}</h3><small>Season ${c.season} (${c.year}) · ${DIV[c.div]} · Matchday ${Math.min(c.md + 1, c.mdCount)}/${c.mdCount} · Budget ${money(c.budget)}</small></div>
       <div class="tabs cr-tabs">${tabs.map(([k, l]) => `<button class="tab sm${tab === k ? ' on' : ''}" data-crt="${k}">${l}</button>`).join('')}</div>`;
-    $('#cr-body').innerHTML = head + '<div class="cr-pane">' + ({ hub, squad, transfers, fixtures, table: tableHtml, history }[tab])(c) + '</div>';
+    $('#cr-body').innerHTML = head + '<div class="cr-pane">' + ({ hub, squad, transfers, fixtures, table: tableHtml, cup: cupHtml, history }[tab])(c) + '</div>';
     bind(c);
   }
   function hub(c) {
-    const f = userFx(c), pos = position(c);
-    return `<div class="tr-next"><span class="hint">Matchday ${c.md + 1} · ${f && f.h === c.user ? 'Home' : 'Away'}</span>${f ? `<div class="tr-fx">${nm(c, f.h)}<b class="vs">vs</b>${nm(c, f.a)}</div>` : ''}
+    const cup = cupTie(c), f = cup || userFx(c), pos = position(c);
+    return `<div class="tr-next"><span class="hint">${cup ? CUP + ' ' + CUP_RND[c.cup.round] : 'Matchday ' + (c.md + 1)} · ${f && f.h === c.user ? 'Home' : 'Away'}</span>${f ? `<div class="tr-fx">${nm(c, f.h)}<b class="vs">vs</b>${nm(c, f.a)}</div>` : ''}
       <div class="row"><button class="btn primary" id="cr-play">Play match</button><button class="btn" id="cr-sim">Simulate</button></div></div>
       <div class="cr-cards"><div><small>Objective</small><b>${esc(c.objective.text)}</b><em class="${pos <= c.objective.target ? 'ok' : 'bad'}">Currently ${ord(pos)}</em></div>
       <div><small>Board confidence</small><b>${c.board}%</b><i class="bar"><i style="width:${c.board}%"></i></i></div>
@@ -249,13 +288,18 @@
       `<tr class="${(c.div === 'C' && k === 0) || (c.div === 'P' && k === 0) ? 'q' : ''}${c.div === 'P' && k === n - 1 ? ' rel' : ''}"><td>${k + 1}</td><td class="l">${nm(c, r.i)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf - r.ga}</td><th>${r.pts}</th></tr>`).join('')}</table>
       <p class="hint">${c.div === 'P' ? 'Bottom club is relegated to the Coastal League.' : 'Champions are promoted to the Premier Circuit.'} Your objective: ${esc(c.objective.text)}.</p>`;
   }
+  function cupHtml(c) {
+    const u = c.cup; if (!u) return '<p class="hint">No cup this season.</p>';
+    return `<p class="hint">${CUP}: 8 clubs, single-leg ties before league matchdays ${u.at.map(x => x + 1).join(', ')}. Draws go to penalties.${u.winner != null ? ' Winners: <b>' + esc(T(u.winner).name) + '</b>' : ''}</p>` +
+      u.rounds.map((r, k) => `<h3 class="sub">${CUP_RND[k]}</h3><div class="tr-list">${r.map(x => `<div class="tr-fx${x.w != null ? ' done' : ''}">${nm(c, x.h)}${x.w == null ? '<b class="vs">vs</b>' : `<b>${x.hs} - ${x.as}${x.pen ? ` <small>(${x.pen[0]}-${x.pen[1]}p)</small>` : ''}</b>`}${nm(c, x.a)}</div>`).join('')}</div>`).join('');
+  }
   function history(c) {
     return `<div class="history">${c.seasons.map(s => `<div class="h ${s.met ? 'W' : 'L'}"><em>${ord(s.pos)}</em><span>Season ${s.season} (${s.year}) · ${DIV[s.div]}${s.moved ? ' · ' + s.moved : ''}<br><small>${esc(s.objective)} – ${s.met ? 'met' : 'missed'} · Champions ${esc(T(s.champion).name)}</small></span><small>+${money(s.prize)}</small></div>`).join('') || '<p class="hint">No completed seasons yet.</p>'}</div>`;
   }
   function bind(c) {
     const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
     const act = r => { if (r) G.toast(r); save(); render(); };
-    $$('[data-crt]').forEach(b => { b.onclick = () => { tab = b.dataset.crt; render(); }; });
+    $$('[data-crt]').forEach(b => { b.onclick = () => { if (b.dataset.crt === 'modes') { mode = null; tab = 'hub'; } else tab = b.dataset.crt; render(); }; });
     on('#cr-play', () => play(false)); on('#cr-sim', () => play(true));
     on('#cr-quit', () => { if (confirm('Retire from this career? Progress will be lost.')) { S.career = null; save(); render(); } });
     const form = $('#cr-form'); if (form) { G.opt(form, Object.keys(D.FORMATIONS).map(k => [k, k]), c.formation); form.onchange = e => { c.formation = e.target.value; act(); }; }
@@ -273,5 +317,5 @@
   const $$ = s => [...document.querySelectorAll(s)];
 
   G.renderers.career = render;
-  window.FCCareer = { create, newSeason, table, position, playMatchday, endSeason, market, buy, sell, renew, toggleFocus, value, teamOvr, roundRobin, userFx };
+  window.FCCareer = { setMode: m => { mode = m; }, cpuTeam, avail, grow, cupTie, cupRound, simScore, money, ord, crest, DIV, CUP, create, newSeason, table, position, playMatchday, endSeason, market, buy, sell, renew, toggleFocus, value, teamOvr, roundRobin, userFx };
 })();

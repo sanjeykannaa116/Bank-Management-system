@@ -261,3 +261,12 @@ select:focus, input:focus { border-color: var(--acc); outline: none; }
 .cr-scroll { width: 100%; max-width: 980px; overflow-x: auto; } .cr-tbl { width: 100%; font-size: 13px; } .cr-tbl .l { text-align: left; white-space: nowrap; }
 .cr-tbl tr.q td:first-child { box-shadow: inset 3px 0 var(--acc); } .cr-tbl tr.rest { opacity: .5; } .cr-tbl small { color: var(--acc); font-size: 10px; }
 .cr-act { white-space: nowrap; } .cr-act .btn { margin: 1px; } .cr-league { width: min(560px, 100%); } .cr-league tr.rel td:first-child { box-shadow: inset 3px 0 var(--bad); }
+/* career mode chooser + player career */
+.cr-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; width: min(820px, 100%); }
+.cr-mode { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; color: inherit; text-align: left; display: flex; flex-direction: column; gap: 6px; cursor: pointer; font: inherit; }
+.cr-mode:hover, .cr-mode:focus { border-color: var(--acc); } .cr-mode b { font-size: 18px; } .cr-mode small { color: var(--mut); } .cr-mode em { color: var(--acc); font-style: normal; font-weight: 700; }
+.pc-attr { display: flex; flex-direction: column; gap: 8px; width: min(560px, 100%); }
+.pc-attr > div { display: grid; grid-template-columns: 90px 1fr 32px 84px; align-items: center; gap: 8px; }
+.pc-attr .bar { display: block; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .pc-attr .bar i { display: block; height: 100%; background: var(--acc); }
+.pc-offer { border: 1px solid var(--acc); } .tr-next b.ok { color: var(--acc); } .tr-next b.bad { color: var(--bad); }
+.opts input { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; }

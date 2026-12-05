@@ -25,6 +25,7 @@
     constructor(o) {
       this.teams = [o.home, o.away];
       this.human = o.humanTeam == null ? null : o.humanTeam;
+      this.lock = o.lockIdx == null ? null : o.lockIdx; // Player Career: human controls only this starter
       this.diff = DIFF[o.difficulty] || DIFF.pro;
       this.halfReal = o.halfLength || 150;
       this.clock = 0; this.half = 1; this.score = [0, 0];
@@ -162,8 +163,9 @@
       pr.clear();
     }
 
+    lockedP() { return this.lock != null && this.human != null ? this.players.find(q => q.team === this.human && q.i === this.lock && !q.off) : null; }
     frameCalc() {
-      const b = this.ball;
+      const b = this.ball, lp = this.lockedP(); if (lp) this.sel = lp;
       this.ballPred = b.owner ? { x: b.owner.x, y: b.owner.y } : { x: b.x + b.vx * 0.35, y: b.y + b.vy * 0.35 };
       for (let t = 0; t < 2; t++) {
         const dir = this.dir(t);
@@ -186,9 +188,11 @@
     humanControl() {
       for (const q of this.act) { q.manual = false; q.shield = false; }
       const b = this.ball, inp = this.input, pr = inp.pressed;
-      if (!this.sel || this.sel.off || this.sel.role === 'GK' || this.sel.team !== this.human) this.autoSwitch();
+      const lp = this.lockedP();
+      if (lp) this.sel = lp;
+      else if (!this.sel || this.sel.off || this.sel.role === 'GK' || this.sel.team !== this.human) this.autoSwitch();
       const p = this.sel; if (!p) return;
-      if (!b.owner && b.lastTeam !== this.human) {
+      if (!lp && !b.owner && b.lastTeam !== this.human) {
         const near = this.act.filter(q => q.team === this.human && q.role !== 'GK').sort((a, c) => dist(a, b) - dist(c, b))[0];
         if (near && near !== p && dist(p, b) > dist(near, b) + 6) this.sel = near;
       }
