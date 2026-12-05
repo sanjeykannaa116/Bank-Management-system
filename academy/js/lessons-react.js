@@ -182,3 +182,30 @@ function Avatar() {
 LESSONS["frontend:react"].mcqs.push(
   { q: "Two sibling components need the same state. Where should it live?", options: ["In both, kept in sync with useEffect", "In their closest common parent", "In a global variable", "In localStorage"], answer: 1 }
 );
+// Session 16: useReducer
+LESSONS["frontend:react"].chapters.push({
+  id: "rx-reducer",
+  title: "useReducer: state changes as actions",
+  explain: "When state has several fields or many ways to change, useReducer keeps the rules in one pure function. reducer(state, action) returns the NEW state (never mutate). const [state, dispatch] = React.useReducer(reducer, initialState) gives the current state and a dispatch function; dispatch({ type: \"deposit\", amount: 100 }) runs the reducer and re-renders. Because the reducer is a plain function, you can unit-test it without any UI.",
+  syntax: `function reducer(state, action) {
+  switch (action.type) {
+    case "deposit":  return { ...state, balance: state.balance + action.amount };
+    case "withdraw": return action.amount > state.balance
+      ? { ...state, error: "Insufficient funds" }
+      : { ...state, balance: state.balance - action.amount, error: "" };
+    default: return state;
+  }
+}
+const [state, dispatch] = React.useReducer(reducer, { balance: 0, error: "" });
+h("button", { onClick: () => dispatch({ type: "deposit", amount: 100 }) }, "+100");`,
+  realWorld: "A transfer wizard's state (amount, payee, step, error) is updated by actions like SET_AMOUNT, NEXT_STEP and FAIL; every rule lives in one tested reducer instead of scattered setState calls.",
+  exercise: {
+    task: "Write reducer(state, action) for { balance, error } handling \"deposit\" and \"withdraw\" (withdrawing more than the balance sets error \"Insufficient funds\" and keeps the balance; success clears error). In App use React.useReducer(reducer, { balance: 500, error: \"\" }) and render <p id=\"bal\">Balance: 500</p>, <p id=\"err\"></p>, a #dep button (+100) and a #wd button (-1000).",
+    dom: '<div id="root"></div>',
+    js: "const h = React.createElement;\nfunction reducer(state, action) {\n  return state;\n}\nfunction App() {\n  return h(\"p\", { id: \"bal\" }, \"Balance: 500\");\n}\nReactDOM.createRoot(document.getElementById(\"root\")).render(h(App));\n",
+    test: `(async()=>{const q=s=>document.querySelector(s);if(!q('#dep')||!q('#wd'))return false;const s0={balance:50,error:''};const r=reducer(s0,{type:'withdraw',amount:80});if(r.error!=='Insufficient funds'||r.balance!==50||s0.error!=='')return false;q('#dep').click();${RX_WAIT};const a=q('#bal').textContent==='Balance: 600';q('#wd').click();${RX_WAIT};return a&&q('#bal').textContent==='Balance: 600'&&q('#err').textContent==='Insufficient funds'&&/useReducer/.test(App.toString());})()`
+  }
+});
+LESSONS["frontend:react"].mcqs.push(
+  { q: "What must a reducer do?", options: ["Mutate state and return nothing", "Return a new state from (state, action)", "Call setState", "Fetch data"], answer: 1 }
+);

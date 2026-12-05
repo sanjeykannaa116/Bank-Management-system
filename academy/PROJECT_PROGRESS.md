@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 15 (completed) · **Next session:** 16
+**Branch:** `study` · **Current session:** 16 (completed) · **Next session:** 17
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -18,7 +18,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Module | Status |
 |---|---|
 | Dashboard | ✅ Foundation (overall %, up next, track cards) |
-| Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; HTML5, CSS3, JavaScript, DOM Manipulation, Responsive Design, jQuery, Bootstrap, React, TypeScript and Tailwind CSS have full lessons |
+| Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; HTML5, CSS3, JavaScript, DOM Manipulation, Responsive Design, jQuery, Bootstrap, React, TypeScript, Tailwind CSS and Angular (concepts-first) have full lessons |
 | Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js`, `js/lessons-async.js`, `js/lessons-extras2.js` append extra chapters) |
 | JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in, mock `fetch("/api/accounts")`, async tests (test runs 300ms after the code, awaited) |
 | Coding Playground | ✅ HTML + CSS + JS editor (tabs), Run button, console panel, sandboxed preview |
@@ -30,6 +30,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | jQuery lesson | ✅ `js/lessons-jquery.js`; `lib: "jquery"` makes the DOM runner inline vendored jQuery 3.6.1 (`js/vendor/jquery-src.js`, works offline and from file://) with a mocked `$.ajax` |
 | React lesson | ✅ `js/lessons-react.js`; `lib: "react"` makes the DOM runner inline vendored React 19.2.8 + ReactDOM client (`js/vendor/react-src.js`, esbuild IIFE bundle from local node_modules). No JSX compiler offline, so lessons use `React.createElement` (aliased `h`) with JSX shown in comments |
 | TypeScript lesson | ✅ `js/lessons-ts.js`; `lang: "ts"` routes Run/Check through `runCode` → `runTS`: lazily loads `js/vendor/typescript-src.js` (TypeScript 6.0.3 minified with esbuild + ES5–ES2017 lib .d.ts as `TS_LIBS`, ~3.9MB, only on first TS run), type-checks in strict mode with an in-memory compiler host, shows type errors with line numbers, then runs the emitted JS in the Worker. `needs` regexes require annotations in the source |
+| Angular lesson | ✅ `js/lessons-angular.js` (`lang: "ts"`): no @angular packages offline, so each chapter shows real Angular syntax and the exercise rebuilds the idea in compiler-checked TypeScript (component class + EventEmitter, {{ }} interpolation, DI injector, router matching, pipe + signals) |
 | Tailwind CSS lesson | ✅ `js/lessons-tailwind.js`; `lib: "tailwind"` makes `runDOM` await `twHead()`: lazily loads `js/vendor/tailwind-src.js` (Tailwind 4.3.3 compiler + index.css bundled with esbuild, ~310KB, only on first run), compiles every class-like token in the HTML + JS tabs and inlines the CSS. Class-based `dark:` via `@custom-variant dark (&:where(.dark, .dark *))` |
 | Bootstrap lesson | ✅ `js/lessons-bootstrap.js`; `lib: "bootstrap"` makes the DOM runner inline vendored Bootstrap 5.3.2 CSS (`js/vendor/bootstrap-src.js`, Bootswatch Cerulean build) |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
@@ -168,7 +169,21 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: both new TS exercises reject the starter and pass with a correct solution, TS basics starter still rejected (regression), TS and React challenges reject the starter and pass, TS challenge Run compiles, JS challenge still passes, Interview shows the new section, no horizontal scroll at 375px on Challenges/TypeScript/Interview. 0 console errors.
 - Bugs fixed: none found (loosened the TS challenge union regex so any literal order passes).
 
-## Next session objectives (Session 16)
+### Session 16 (2026-12-05)
+- New `js/lessons-angular.js`: Angular topic, concepts-first (5 chapters: components/@Input/@Output, templates and data binding, services + dependency injection, routing with params/guards, pipes + signals; each with real Angular syntax, banking example and a TS exercise checked by the compiler + tests; 6 MCQs; mini Angular account module assignment).
+- `js/lessons-react.js`: useReducer chapter (transaction reducer, reducer unit-tested + UI clicks) + 1 MCQ. `index.html`: script tag.
+- Code lines: 171 added, 0 modified (`git diff --numstat` incl. new file 143).
+- Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 5 Angular exercises and the useReducer exercise reject the starter and pass with a correct solution, useContext starter still rejected (regression), Angular quiz 6/6, assignment Run type-checks and logs, Angular Lessons button on Frontend page, theme toggle switches to dark, no horizontal scroll at 375px. 0 console errors.
+- Bugs fixed: none found.
+
+## Next session objectives (Session 17)
+1. React extras: custom hook useFetch (loading/error/data with mock fetch) with a checked exercise; optional Angular challenge in Daily Challenges (TS, e.g. an injectable service).
+2. TypeScript extras: enums, custom type guards (`x is T`), typing React props via interfaces (runtime-checked).
+3. Backend Phase 1 kickoff: Node.js concepts lesson (modules, event loop, fs/http simulated in the Worker) — plan how to mock `require`.
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery/bootstrap/react vendor strings still load on every page (reuse lazy `loadTS`/`loadTW` pattern).
+Budget: 500 lines.
+
+## Previous objectives (Session 16)
 1. Angular topic (Frontend Phase 3): check local node_modules for @angular packages; otherwise a concepts-first lesson (components, templates/bindings, services + DI, routing) with runnable plain-TS exercises via `runTS` (e.g. a decorator-free component class, an injectable service).
 2. TypeScript extras: TS with React (typed props via interfaces in comments + runtime checks), enums and custom type guards.
 3. React extras: useReducer (transaction reducer) and a custom hook (useFetch) with checked exercises.
