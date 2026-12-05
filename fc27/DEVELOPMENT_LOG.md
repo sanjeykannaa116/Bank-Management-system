@@ -197,7 +197,7 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ## Session 8 — 2026-12-05 (branch `fc27-december-2026`)
 - **Start / end:** 2026-12-05, single scheduled working session (no six-hour runtime claimed).
-- **New / replaced source-code lines:** 85 / 3,000 (git diff --numstat added lines: engine.js 84 (6 replaced), ui.js 1 replaced).
+- **New / replaced source-code lines:** 84 / 3,000 (git diff --numstat added lines: engine.js 83 (6 replaced), ui.js 1 replaced).
 
 ### Implemented
 - **AI crosses:** wide carriers in the final 30 m (more than 12 m from the centre line) deliver crosses when a teammate is in the box; wide players now dribble down the line instead of always cutting inside. Crosses are lofted (`loft()`) so they drop through head height at the target point.
