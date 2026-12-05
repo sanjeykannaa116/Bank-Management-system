@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 22 (completed) · **Next session:** 23
+**Branch:** `study` · **Current session:** 23 (completed) · **Next session:** 24
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -38,6 +38,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Authentication lesson | ✅ `js/lessons-auth.js` (`lang: "node"`): adds to NODE_PRELUDE `crypto` (real SHA-256 verified against Node, createHmac, randomBytes, timingSafeEqual), a `bcryptjs`/`bcrypt` stand-in (salted, 2^cost SHA-256 rounds, `$2b$cost$salt$hash`) and a real HS256 `jsonwebtoken` (sign with expiresIn, verify throws JsonWebTokenError/TokenExpiredError, decode) |
 | SQL + MySQL lessons | ✅ `js/lessons-sql.js`; `lang: "sql"` makes `runCode` call `runJS(sqlProgram(code))`: an in-Worker SQL subset (`__sqlEngine`: CREATE TABLE (types/constraints parsed, not enforced), INSERT multi-row with auto id, UPDATE, DELETE, SELECT with DISTINCT, aliases, WHERE (AND/OR/NOT, BETWEEN, IN, LIKE, IS NULL), GROUP BY, HAVING, ORDER BY multi-key, LIMIT/OFFSET, COUNT/SUM/AVG/MIN/MAX, UPPER/LOWER/LENGTH/ROUND/ABS/COALESCE/CONCAT) on a seeded banking schema; result printed as a text table. Tests see `rows`, `db`, `sql(q)`, `same(a,b)`, `src` (learner query). Session 22: `[INNER|LEFT [OUTER]] JOIN ... ON` with aliases (rows keep bare keys, first table wins, plus hidden `alias.col` keys), `IN (SELECT ...)` (uncorrelated), `CREATE [UNIQUE] INDEX` (stored in `table.idx`, unique enforced on create/INSERT), simplified `EXPLAIN` (ref when an index's leftmost column is compared with =, else ALL) |
 | Joins + Indexes lessons | ✅ `js/lessons-joins.js` (`lang: "sql"`): Joins 4 chapters, Indexes 2 chapters; SQL Daily Challenge (`lang: "sql"` → `data-sql`, Run/Submit via `sqlProgram`) |
+| Stored Procedures + Database Design lessons | ✅ `js/lessons-procs.js` (`lang: "sql"`): engine gains `CREATE PROCEDURE name(IN p TYPE, ...) BEGIN ... END` (body stored in `db.__procs`), `CALL name(args)` (IN params substituted as literals, body run recursively), `START TRANSACTION` / `COMMIT` / `ROLLBACK` (row snapshot per table, tables created inside are dropped on rollback); INSERT without a column list into a CREATEd table uses its declared columns |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
 
@@ -47,7 +48,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2).
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -68,9 +69,11 @@ SQL: SELECT/WHERE/ORDER BY/LIMIT, INSERT/UPDATE/DELETE (transfer), Aggregates/GR
 MySQL: CREATE TABLE + data types + constraints, Functions (strings, numbers, COALESCE).
 Joins: INNER JOIN + aliases, LEFT JOIN + IS NULL anti-join, Joins with GROUP BY, Subqueries IN (SELECT ...).
 Indexes: CREATE INDEX + EXPLAIN, Composite (leftmost prefix) and UNIQUE indexes.
+Stored Procedures: CREATE PROCEDURE + CALL, Transactions in a transfer procedure (START TRANSACTION/COMMIT), ROLLBACK of a bad batch.
+Database Design: Entities/relationships/keys (junction table), Normalisation 1NF–3NF (splitting a denormalised table).
 
 ## Pending chapters
-React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); Database Phase 1: Stored Procedures, Database Design (normalisation), transactions (START TRANSACTION/COMMIT/ROLLBACK); then MongoDB, DevOps, Cloud tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); SQL extras (correlated subqueries/EXISTS, NOT NULL/UNIQUE column enforcement, procedure OUT params/IF); Database Phase 2: MongoDB, Collections, Documents, Aggregation, Atlas; then, DevOps, Cloud tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -217,7 +220,26 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; Node script: inner/left/3-table joins, anti-join, join + GROUP BY, subquery, SELECT * over a join, qualified single-table columns, CREATE INDEX + EXPLAIN ref/ALL, UNIQUE index rejecting existing and inserted duplicates; headless Chromium from file:// at 1200px and 375px: all 6 new exercises reject the starter and pass with a correct solution, Run prints the result table, SQL challenge rejects starter / passes solution / Run works, SQL Group-by starter still rejected and JS challenge still checks (regression), Database track shows Joins and Indexes Lessons buttons, no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed (during development): ORDER BY over joined rows threw "Cannot assign to read only property 'c.name'" (hidden alias keys now writable).
 
-## Next session objectives (Session 23)
+### Session 23 (2026-12-05)
+- New `js/lessons-procs.js`: Stored Procedures lesson (3 chapters: CREATE PROCEDURE/CALL, transactions in a transfer procedure, ROLLBACK of a fee batch; 5 MCQs; safe-transfer assignment) and Database Design lesson (2 chapters: ER/keys/junction table, 1NF–3NF split of a denormalised loan table; 5 MCQs; schema-design assignment).
+- `js/lessons-sql.js`: engine gains CREATE PROCEDURE / CALL with IN parameters, START TRANSACTION / COMMIT / ROLLBACK. `index.html`: script tag.
+- Code lines: 149 added, 1 modified (`git diff --numstat`, new file 133).
+- Tests: `node --check` on all JS; Node script: all 5 new exercises reject the starter and pass with a correct solution, existing SQL lessons still load; headless Chromium from file:// at 1280px and 375px: both lessons render, transfer exercise passes via the Check button at 375px, no horizontal scroll. 0 console errors.
+- Bugs fixed (during development): `INSERT INTO t VALUES (...)` without a column list failed on a freshly CREATEd (empty) table ("column count doesn't match").
+
+## Next session objectives (Session 24)
+1. Database Phase 2 kickoff: MongoDB lesson (`database:mongodb`, `database:collections`, `database:documents`): an in-Worker mini `db.collection` API (insertOne/insertMany, find with query operators $eq/$gt/$lt/$in/$and/$or, projection, sort/limit, updateOne with $set/$inc, deleteOne) on seeded banking documents; new `lang: "mongo"`.
+2. Aggregation lesson (`database:aggregation`): $match, $group ($sum/$avg/$count), $sort, $project, $lookup (simple).
+3. Optional: SQL correlated subqueries / EXISTS; enforce NOT NULL / UNIQUE column constraints; 2 interview Q&A on transactions/normalisation.
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; vendor strings still load on every page; SQL engine: no RIGHT/FULL JOIN, no correlated subqueries, procedures support IN params only (no OUT/DECLARE/IF), transactions are single-session snapshots, types/column constraints not enforced.
+Budget: 500 lines.
+
+## Previous objectives (Session 23)
+1. Stored Procedures lesson with CREATE PROCEDURE/CALL + transactions. ✅ (3 chapters)
+2. Database Design lesson. ✅ (2 chapters)
+3. Optional correlated subqueries / constraint enforcement — not done.
+
+## Previous-previous objectives (Session 23, original)
 1. Stored Procedures lesson (`database:stored-procedures`): engine support for a minimal `CREATE PROCEDURE name(IN p INT) BEGIN ... END` + `CALL name(args)` (parameter substitution into the body statements), plus transactions `START TRANSACTION` / `COMMIT` / `ROLLBACK` (snapshot of db) with a transfer exercise.
 2. Database Design lesson (`database:database-design`): ER modelling, keys, 1NF–3NF normalisation; exercise: CREATE TABLEs splitting a denormalised table, checked via `db.<table>.cols`.
 3. Optional: correlated subqueries / EXISTS; enforce NOT NULL / UNIQUE column constraints from CREATE TABLE.

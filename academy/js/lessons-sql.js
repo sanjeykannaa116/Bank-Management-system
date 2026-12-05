@@ -92,11 +92,25 @@ function __sqlEngine(seed) {
       const k = (t.idx || []).find(x => eq.includes(x.cols[0])); return { id: 1, table: tn, type: k ? "ref" : "ALL", key: k ? k.name : null, rows: k ? n : t.length }; }
     while (i < T.length) {
       if (eat(";")) continue;
+      // Session 23: stored procedures (parameters substituted into the body) and transactions (snapshot/restore).
+      if (is("CREATE") && T[i + 1] && T[i + 1].u === "PROCEDURE") { i += 2; const n = name(), ps = []; need("(");
+        while (!eat(")")) { eat("IN"); ps.push(name()); while (i < T.length && !is(",") && !is(")")) i++; eat(","); }
+        need("BEGIN"); const b = i; let d = 1; while (i < T.length && d) { if (is("BEGIN")) d++; else if (is("END")) d--; i++; }
+        if (d) err("missing END for procedure " + n); (db.__procs = db.__procs || {})[n] = { ps, body: src.slice(T[b] ? T[b].p : 0, T[i - 1].p) }; continue; }
+      if (eat("CALL")) { const n = name(), p = (db.__procs || {})[n] || err("PROCEDURE " + n + " does not exist"), a = []; need("(");
+        if (!eat(")")) { do a.push(expr()(null)); while (eat(",")); need(")"); } if (a.length !== p.ps.length) err("incorrect number of arguments for " + n);
+        let s = p.body; lex(s).reverse().forEach(t => { const j = t.k === "w" ? p.ps.indexOf(t.v.toLowerCase()) : -1;
+          if (j >= 0) { const v = a[j]; s = s.slice(0, t.p) + (v == null ? "NULL" : typeof v === "number" ? v : "'" + String(v).replace(/'/g, "''") + "'") + s.slice(t.e); } });
+        const r = run(s); if (r.rows) out.rows = r.rows; out.affected += r.affected; continue; }
+      if (eat("START")) { need("TRANSACTION"); db.__snap = Object.keys(db).filter(k => k.slice(0, 2) !== "__").map(k => [k, db[k], db[k].map(r => ({ ...r }))]); continue; }
+      if (eat("COMMIT")) { delete db.__snap; continue; }
+      if (eat("ROLLBACK")) { const s = db.__snap || err("no active transaction"); Object.keys(db).forEach(k => { if (k.slice(0, 2) !== "__" && !s.some(x => x[0] === k)) delete db[k]; });
+        s.forEach(([k, t, rs]) => { t.length = 0; t.push(...rs); db[k] = t; }); delete db.__snap; continue; }
       if (eat("SELECT")) out.rows = select();
       else if (eat("INSERT")) { need("INTO"); const n = name(), t = db[n] || err("no such table: " + n); let cols = null;
         if (eat("(")) { cols = [name()]; while (eat(",")) cols.push(name()); need(")"); }
         need("VALUES"); do { need("("); const v = [expr()(null)]; while (eat(",")) v.push(expr()(null)); need(")");
-          const c = cols || Object.keys(t[0] || {}); if (c.length !== v.length) err("column count doesn't match value count");
+          const c = cols || t.cols || Object.keys(t[0] || {}); if (c.length !== v.length) err("column count doesn't match value count");
           const r = {}; (t.cols || Object.keys(t[0] || {}).concat(c)).forEach(k => r[k] = null); c.forEach((k, j) => r[k] = v[j]);
           if ("id" in r && r.id == null) r.id = t.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1; (t.idx || []).forEach(x => x.unique && t.some(o => x.cols.every(c => o[c] === r[c])) && err("Duplicate entry for key " + x.name)); t.push(r); out.affected++; } while (eat(",")); }
       else if (eat("UPDATE")) { const t = table(); need("SET"); const sets = []; do { const c = name(); need("="); sets.push([c, expr()]); } while (eat(","));
