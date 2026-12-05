@@ -153,7 +153,7 @@
     $('#post-scorers').innerHTML = m.scorers.map(g => `<div class="${g.team ? 'r' : 'l'}">⚽ ${esc(g.name)} ${g.min}'${g.assist ? ` <small>(${esc(g.assist)})</small>` : ''}</div>`).join('') || '<div class="none">No goals</div>';
     const pa = i => s[i].passes ? Math.round(s[i].passesOk / s[i].passes * 100) + '%' : '–';
     const rows = [['Possession', p[0] + '%', p[1] + '%'], ['Shots', s[0].shots, s[1].shots], ['On target', s[0].onTarget, s[1].onTarget], ['Pass accuracy', pa(0), pa(1)],
-      ['Tackles', s[0].tackles, s[1].tackles], ['Interceptions', s[0].interceptions, s[1].interceptions], ['Fouls', s[0].fouls, s[1].fouls], ['Corners', s[0].corners, s[1].corners],
+      ['Tackles', s[0].tackles, s[1].tackles], ['Interceptions', s[0].interceptions, s[1].interceptions], ['Fouls', s[0].fouls, s[1].fouls], ['Corners', s[0].corners, s[1].corners], ['Crosses', s[0].crosses || 0, s[1].crosses || 0], ['Headers', s[0].headers || 0, s[1].headers || 0],
       ['Saves', s[0].saves, s[1].saves], ['Offsides', s[0].offsides, s[1].offsides], ['Assists', s[0].assists, s[1].assists], ['Yellow cards', s[0].yellow, s[1].yellow], ['Red cards', s[0].red, s[1].red]];
     $('#post-stats').innerHTML = rows.map(r => `<tr><td>${r[1]}</td><th>${r[0]}</th><td>${r[2]}</td></tr>`).join('');
     $('#post-reward').innerHTML = meta.watch ? 'Exhibition – no rewards' : `<span class="coin"></span> +${coins.toLocaleString()} coins · Balance ${S.coins.toLocaleString()}`;

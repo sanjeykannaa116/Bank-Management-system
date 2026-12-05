@@ -19,7 +19,7 @@
   };
   const ATT = new Set(['ST', 'LW', 'RW', 'CAM']), WIDE = new Set(['LB', 'RB', 'LM', 'RM', 'LW', 'RW']);
   const NO_OFFSIDE = new Set(['throwin', 'corner', 'goalkick']);
-  const newStats = () => ({ poss: 0, shots: 0, onTarget: 0, passes: 0, passesOk: 0, tackles: 0, interceptions: 0, fouls: 0, corners: 0, saves: 0, offsides: 0, yellow: 0, red: 0, assists: 0 });
+  const newStats = () => ({ poss: 0, shots: 0, onTarget: 0, passes: 0, passesOk: 0, tackles: 0, interceptions: 0, fouls: 0, corners: 0, crosses: 0, headers: 0, saves: 0, offsides: 0, yellow: 0, red: 0, assists: 0 });
 
   class Match {
     constructor(o) {
@@ -233,6 +233,8 @@
         tx = best.x + f.x * 8; ty = best.y + f.y * 8;
       }
       this.kick(p, clamp(tx, 1, W - 1), clamp(ty, 1, H - 1), type);
+      const gx = this.oppGoalX(p.team), dir = this.dir(p.team);
+      if (type === 'lob' && (gx - p.x) * dir < 32 && Math.abs(p.y - CY) > 10 && (gx - tx) * dir < 20 && Math.abs(ty - CY) < 16) { this.loft(tx, ty); this.stats[p.team].crosses = (this.stats[p.team].crosses || 0) + 1; } // human cross
       if (best.role !== 'GK') this.sel = best;
     }
 
@@ -277,7 +279,7 @@
       }
       b.owner = null; b.vx = Math.cos(ang) * spd; b.vy = Math.sin(ang) * spd; b.vz = vz; b.z = 0.05;
       b.x = p.x + Math.cos(ang) * 0.8; b.y = p.y + Math.sin(ang) * 0.8;
-      b.last = p; b.lastTeam = t; p.cd = 0.3;
+      b.last = p; b.lastTeam = t; p.cd = 0.3; b.cross = false;
       if (type === 'shoot') {
         b.passer = null; b.offside = null; this.stats[t].shots++;
         const lx = this.oppGoalX(t), tl = Math.abs((lx - b.x) / (b.vx || 1e-6));
@@ -379,7 +381,7 @@
       const react = this.human === t ? 0.3 : this.diff.react;
       p.ai.t = react * (0.6 + rnd() * 0.8);
       if (sp === 'penalty') return this.aiShoot(p, 0.75);
-      if (sp === 'corner') return this.kick(p, gx - dir * (7 + rnd() * 6), CY + (rnd() - 0.5) * 12, 'lob');
+      if (sp === 'corner') { const cx = gx - dir * (6 + rnd() * 6), cy = CY + (rnd() - 0.5) * 12; this.kick(p, cx, cy, 'lob'); this.loft(cx, cy); return; }
       const dG = Math.hypot(gx - p.x, CY - p.y), press = this.pressure(p);
       if (!sp || sp === 'freekick') {
         if (dG < (sp ? 28 : 30)) {
@@ -389,6 +391,7 @@
           if (rnd() < ch) return this.aiShoot(p, dG > 18 ? 0.85 : 0.65);
         }
       }
+      if (!sp && this.tryCross(p, gx, dir, press)) return;
       const opt = this.bestPass(p);
       const space = this.spaceAhead(p);
       if (!sp && space > 7 && press > 4 && (!opt || opt.score < 0.9)) return this.dribbleMove(p);
@@ -405,10 +408,69 @@
       this.dribbleMove(p);
     }
 
+    tryCross(p, gx, dir, press) { // wide final-third delivery into the box
+      const toLine = (gx - p.x) * dir, wide = Math.abs(p.y - CY);
+      if (toLine > 30 || toLine < 1 || wide < 12) return false;
+      const box = this.act.filter(q => q.team === p.team && q !== p && q.role !== 'GK' && (gx - q.x) * dir < 22 && (gx - q.x) * dir > 2 && Math.abs(q.y - CY) < 16);
+      if (!box.length || rnd() > (toLine < 12 ? 0.75 : 0.4) + (press < 2.5 ? 0.15 : 0)) return false;
+      const q = box[(rnd() * box.length) | 0];
+      const cx = gx - dir * (5 + rnd() * 6), cy = q.y + (CY - q.y) * 0.3 + (rnd() - 0.5) * 4;
+      const blk = this.act.find(o => o.team !== p.team && o.role !== 'GK' && dist(o, p) < 2.2);
+      if (blk && rnd() < 0.3) { // blocked cross, deflected out for a corner
+        this.kick(p, cx, cy, 'pass'); const b = this.ball;
+        b.vx = dir * (4 + rnd() * 3); b.vy = (p.y < CY ? -1 : 1) * (5 + rnd() * 4); b.vz = 1 + rnd() * 2; b.passer = null; b.target = null; b.last = blk; b.lastTeam = blk.team;
+        return true;
+      }
+      this.kick(p, cx, cy, 'lob'); this.loft(cx, cy); this.stats[p.team].crosses = (this.stats[p.team].crosses || 0) + 1;
+      return true;
+    }
+
+    loft(cx, cy) { // re-shape a lofted delivery so it drops through head height at (cx, cy)
+      const b = this.ball, d = Math.hypot(cx - b.x, cy - b.y), u = unit(b.vx, b.vy), T = 1.23 * (1 + (rnd() - 0.5) * 0.15), spd = d / T * 1.07;
+      b.vx = u.x * spd; b.vy = u.y * spd; b.vz = 7.5; b.cross = { x: b.x + u.x * d, y: b.y + u.y * d };
+    }
+
+    header(p) { // airborne ball at head height: header on goal, clearance or knock-down
+      const b = this.ball, t = p.team, dir = this.dir(t), gx = this.oppGoalX(t), z = b.z;
+      const dG = Math.hypot(gx - p.x, CY - p.y), attack = b.lastTeam === t && (gx - p.x) * dir < 16 && dG < 16;
+      const passer = b.passer && b.passer.team === t ? b.passer : null;
+      if (b.offside && b.offside.has(p) && passer) {
+        this.stats[t].offsides++; this.log('offside', t, p.name + ' offside'); this.flash('OFFSIDE');
+        return this.restart('freekick', 1 - t, clamp(p.x, 1, W - 1), clamp(p.y, 1, H - 1));
+      }
+      if (passer) { this.stats[t].passesOk++; b.lastPass = { from: passer, to: p }; }
+      else if (b.passer) this.stats[t].interceptions++;
+      if (attack) {
+        const g = this.gk(1 - t), side = g ? (g.y < CY ? 1 : -1) : rnd() < 0.5 ? 1 : -1;
+        const skill = (p.a.sho * 0.6 + (p.a.phy || 60) * 0.4) / 100, err = (1 - skill) * 0.5 + 0.08;
+        const ty = CY + side * (GW / 2 - 0.5 - rnd() * 1.5), ang = Math.atan2(ty - p.y, gx - p.x) + (rnd() * 2 - 1) * err;
+        const spd = 13 + skill * 7, tl = dG / spd, vz = (0.6 + rnd() * 1.2 - z + 0.5 * G * tl * tl) / tl;
+        b.vx = Math.cos(ang) * spd; b.vy = Math.sin(ang) * spd; b.vz = vz;
+        this.stats[t].shots++;
+        const yAt = b.y + b.vy * tl, zAt = z + vz * tl - 0.5 * G * tl * tl, onT = Math.abs(yAt - CY) < GW / 2 && zAt < GH && zAt > -0.5;
+        b.shot = { team: t, shooter: p, onTarget: onT, header: true };
+        if (onT) this.stats[t].onTarget++;
+        this.stats[t].headers = (this.stats[t].headers || 0) + 1;
+        b.passer = null; b.offside = null; b.target = null;
+      } else {
+        const own = (p.x - this.goalX(t)) * dir < 30, glance = own && (p.x - this.goalX(t)) * dir < 14 && rnd() < 0.35;
+        if (glance) { // flicked behind under pressure: corner
+          b.vx = -dir * (6 + rnd() * 4); b.vy = (p.y < CY ? -1 : 1) * (3 + rnd() * 4); b.vz = 2 + rnd() * 2;
+          b.shot = null; b.passer = null; b.offside = null; b.target = null; b.last = p; b.lastTeam = t; b.cross = false; p.cd = 0.4; return;
+        }
+        const u = own ? unit(dir, (p.y - CY) * 0.04) : unit(dir * 0.8 + (b.vx < 0 ? 0.2 : -0.2) * dir, (CY - p.y) * 0.03);
+        const spd = own ? 13 + rnd() * 5 : 7 + rnd() * 3;
+        b.vx = u.x * spd; b.vy = u.y * spd + (rnd() - 0.5) * 4; b.vz = own ? 3 + rnd() * 2 : 1 + rnd();
+        b.shot = null; b.passer = own ? null : p; b.offside = own ? null : new Set(this.act.filter(q => q.team === t && q !== p && this.isOffside(q, t))); b.target = null;
+      }
+      b.last = p; b.lastTeam = t; b.cross = false; p.cd = 0.4; if (attack) this.flash('HEADER!');
+    }
+
     dribbleMove(p) {
       const dir = this.dir(p.team);
       const fin = (p.x - this.goalX(p.team)) * dir > W * 0.65;
-      let tx = p.x + dir * 10, ty = p.y + (CY - p.y) * (fin ? 0.6 : 0.25), rx = 0, ry = 0;
+      const flank = WIDE.has(p.role) && Math.abs(p.y - CY) > 11 && !this.setPiece; // wide men go down the line to cross
+      let tx = p.x + dir * 10, ty = p.y + (CY - p.y) * (flank ? 0.05 : fin ? 0.6 : 0.25), rx = 0, ry = 0;
       for (const o of this.act) {
         if (o.team === p.team) continue;
         const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 0.1;
@@ -467,11 +529,18 @@
       let tx = w.x, ty = w.y, run = 0.7;
       if (this.setPiece === 'corner' && t === this.restartTeam && (ATT.has(p.role) || p.role === 'CB' || p.role === 'CM')) {
         tx = this.oppGoalX(t) - dir * (5 + p.depth * 10); ty = CY + (p.lat - 0.5) * 18; run = 0.8;
+      } else if (b.cross && !b.owner && !frozen && (b.lastTeam === t ? ATT.has(p.role) || p.role === 'CB' : p.role === 'CB' || p.rank < 2)) {
+        const j = p.role === 'ST' || (b.lastTeam !== t && p.rank === 0) ? 0 : 3.5; // attack the delivery / defend it
+        tx = b.cross.x + (p.lat - 0.5) * j; ty = b.cross.y + (p.depth - 0.5) * j; run = 1;
       } else if (att) {
         if (!frozen && (ATT.has(p.role) || p.role === 'LM' || p.role === 'RM')) {
           p.ai.run = (p.ai.run || 0) - dt;
           if (p.ai.run <= 0) { p.ai.run = 2 + rnd() * 3; p.ai.runOn = rnd() < 0.45; }
           if (p.ai.runOn) { tx = p.x + dir * 12; run = 1; }
+        }
+        const car = b.owner, gxa = this.oppGoalX(t);
+        if (!frozen && car && car !== p && (gxa - car.x) * dir < 36 && Math.abs(car.y - CY) > 11 && (ATT.has(p.role) || (p.role === 'CM' && p.depth > 0.5))) {
+          tx = gxa - dir * (6 + p.depth * 4 + (p.lat - 0.5) * 4); ty = CY + (p.lat - 0.5) * 14 + (car.y < CY ? 2 : -2); run = 1;
         }
         const lim = Math.max(this.offLine[t] * dir, b.x * dir) - 0.4;
         if (tx * dir > lim) tx = lim * dir;
@@ -615,7 +684,15 @@
         const d = dist(p, b);
         if (d < reach && d < bd) { best = p; bd = d; }
       }
-      if (best) this.touch(best);
+      if (best) return this.touch(best);
+      if (b.z > 1.3 && b.z < 2.6 && b.vz < 2) { // headers
+        for (const p of this.act) {
+          if (p.role === 'GK' || p.cd > 0 || p.slide > 0 || p.stun > 0) continue;
+          const d = dist(p, b), reach = 1.15 + (p.a.phy || 60) / 300;
+          if (d < reach && d < bd) { best = p; bd = d; }
+        }
+        if (best) this.header(best);
+      }
     }
 
     touch(p) {
@@ -636,7 +713,7 @@
       if (b.passer && b.passer.team === p.team && b.passer !== p) { this.stats[p.team].passesOk++; b.lastPass = { from: b.passer, to: p }; }
       else if (b.passer && b.passer.team !== p.team) this.stats[p.team].interceptions++;
       if (prevTeam !== p.team) b.lastPass = null;
-      b.owner = p; b.last = p; b.lastTeam = p.team; b.passer = null; b.offside = null; b.shot = null; b.z = 0; b.target = null;
+      b.owner = p; b.cross = false; b.last = p; b.lastTeam = p.team; b.passer = null; b.offside = null; b.shot = null; b.z = 0; b.target = null;
       p.ai.t = 0.15 + rnd() * 0.2;
       if (p.role === 'GK') p.ai.hold = 1.0;
       if (this.human === p.team && p.role !== 'GK') this.sel = p;

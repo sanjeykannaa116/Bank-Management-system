@@ -194,3 +194,28 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 8 — 2026-12-05 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-05, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 85 / 3,000 (git diff --numstat added lines: engine.js 84 (6 replaced), ui.js 1 replaced).
+
+### Implemented
+- **AI crosses:** wide carriers in the final 30 m (more than 12 m from the centre line) deliver crosses when a teammate is in the box; wide players now dribble down the line instead of always cutting inside. Crosses are lofted (`loft()`) so they drop through head height at the target point.
+- **Box runs:** forwards (and advanced CMs) attack the box when a teammate has the ball wide in the final third; during a cross the attackers and CBs go for the drop zone, defending CBs and the nearest defenders contest it.
+- **Headers:** an airborne ball at 1.3–2.6 m can be headed by outfield players (reach grows with physical). Attacking headers within 16 m become shots (aimed away from the keeper, accuracy from shooting + physical); defensive headers clear upfield, and near goal are sometimes flicked behind for a corner; midfield headers are knock-downs to teammates. Offside is checked on headed receptions.
+- **Corners:** corner deliveries use the same lofted cross; blocked crosses (defender within 2.2 m) deflect out for corners.
+- **Human crosses:** a lob from a wide final-third position into the box uses the same lofted delivery.
+- New match stats Crosses and Headers (post-match / pause stats table).
+
+### Testing performed
+- Headless Node: 30 AI-vs-AI matches (120 s halves, three difficulties): all finished, no NaN. Per match: 1.67 goals, 6.97 shots, **1.47 corners (was ~0.6)**, 2.3 crosses, 0.63 headers, 0.17 headed goals. Found and fixed during testing: cross runners never moved because the in-flight ball counts as no possession (moved the cross-run branch ahead of the possession branches); crosses reached head height too briefly (re-shaped trajectory).
+- 3 human-team matches with random inputs (one with Player Career `lockIdx`): finished, no NaN. All 6 drills × 3 difficulties ran without exceptions; free-kick/penalty drills with scripted shots complete (results match the pre-session baseline).
+- Playwright in /usr/bin/google-chrome: all 11 menu tiles open their screens, a full CPU-vs-CPU Kick Off match through half-time to the post-match screen (Crosses/Headers rows present), save persisted identically across reload, 390 px mobile without horizontal overflow. Zero console errors.
+
+### Next session priorities
+1. Pass assist / shot aim tuning for human play; human-controlled header direction.
+2. Custom tournaments; Player Career polish (playable cup ties, sub appearances, contract talks).
+3. Goalkeeper practice with a controllable keeper; drill XP for Player Career; a crossing drill.
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.
