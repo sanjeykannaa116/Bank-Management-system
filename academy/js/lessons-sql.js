@@ -30,7 +30,7 @@ function __sqlEngine(seed) {
       if (eat("IS")) { const n = !!eat("NOT"); need("NULL"); return (r, g) => (a(r, g) == null) !== n; }
       const neg = !!eat("NOT"); let f;
       if (eat("BETWEEN")) { const lo = add(); need("AND"); const hi = add(); f = (r, g) => { const v = a(r, g); return v >= lo(r, g) && v <= hi(r, g); }; }
-      else if (eat("IN")) { need("("); const l = [expr()]; while (eat(",")) l.push(expr()); need(")"); f = (r, g) => l.some(e => e(r, g) === a(r, g)); }
+      else if (eat("IN")) { need("("); if (eat("SELECT")) { const ag = out.agg, sub = select().map(o => Object.values(o)[0]); out.agg = ag; need(")"); f = (r, g) => sub.includes(a(r, g)); } else { const l = [expr()]; while (eat(",")) l.push(expr()); need(")"); f = (r, g) => l.some(e => e(r, g) === a(r, g)); } }
       else if (eat("LIKE")) { const p = add(); f = (r, g) => { const v = a(r, g); if (v == null) return null;
         return new RegExp("^" + String(p(r, g)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$", "i").test(v); }; }
       else { if (neg) err("expected BETWEEN, IN or LIKE after NOT"); return a; }
@@ -55,13 +55,22 @@ function __sqlEngine(seed) {
         return (r, g) => f(...args.map(e => e(r, g))); }
       const n = t.v.toLowerCase(); return r => col(r, n);
     }
+    // Joins: each row keeps bare column names (first table wins on a clash) plus hidden "alias.col" keys for qualified lookups.
+    const KW = ["JOIN", "LEFT", "INNER", "OUTER", "ON", "WHERE", "GROUP", "ORDER", "LIMIT", "HAVING"];
+    const tref = () => { const n = name(), t = db[n] || err("no such table: " + n); return [t, eat("AS") ? name() : pk().k === "w" && !KW.includes(pk().u) ? name() : n]; };
+    const cl = o => Object.defineProperties({}, Object.getOwnPropertyDescriptors(o));
+    const tag = (o, r, a) => { for (const k in r) { if (!(k in o)) o[k] = r[k]; Object.defineProperty(o, a + "." + k, { value: r[k], configurable: true, writable: true }); } return o; };
     const where = () => eat("WHERE") ? expr() : () => true;
     function select() {
       const dis = !!eat("DISTINCT"), items = []; out.agg = false;
       do { if (eat("*")) { items.push("*"); continue; } const s = i, e = expr();
-        const alias = eat("AS") ? name() : pk().k === "w" && !["FROM", "WHERE", "GROUP", "ORDER", "LIMIT", "HAVING"].includes(pk().u) ? name() : src.slice(T[s].p, T[i - 1].e).toLowerCase().replace(/\s+/g, " ");
+        const alias = eat("AS") ? name() : pk().k === "w" && !["FROM", "WHERE", "GROUP", "ORDER", "LIMIT", "HAVING"].includes(pk().u) ? name() : src.slice(T[s].p, T[i - 1].e).toLowerCase().replace(/\s+/g, " ").replace(/^\w+\.(\w+)$/, "$1");
         items.push({ e, alias }); } while (eat(","));
-      let rs = [{}]; if (eat("FROM")) rs = table().slice();
+      let rs = [{}]; if (eat("FROM")) { let [t, a] = tref(); rs = t.map(r => tag({}, r, a));
+        for (;;) { const left = !!eat("LEFT"); eat("OUTER"); const inner = !!eat("INNER"); if (!left && !inner && !is("JOIN")) break; need("JOIN");
+          [t, a] = tref(); need("ON"); const on = expr(), nul = Object.fromEntries((t.cols || Object.keys(t[0] || {})).map(c => [c, null])), nr = [];
+          rs.forEach(l => { let hit = false; t.forEach(r => { const o = tag(cl(l), r, a); if (on(o)) { nr.push(o); hit = true; } });
+            if (left && !hit) nr.push(tag(cl(l), nul, a)); }); rs = nr; } }
       const w = where(); rs = rs.filter(r => w(r, null));
       let groups; if (eat("GROUP")) { need("BY"); const ks = [expr()]; while (eat(",")) ks.push(expr()); const m = new Map();
         rs.forEach(r => { const k = JSON.stringify(ks.map(f => f(r))); m.has(k) ? m.get(k).push(r) : m.set(k, [r]); }); groups = [...m.values()]; }
@@ -71,11 +80,16 @@ function __sqlEngine(seed) {
       res.forEach(x => { x.o = {}; items.forEach(it => it === "*" ? Object.assign(x.o, x.r) : x.o[it.alias] = it.e(x.r, x.g)); });
       if (dis) { const seen = new Set(); res = res.filter(x => { const k = JSON.stringify(x.o); return !seen.has(k) && seen.add(k); }); }
       if (eat("ORDER")) { need("BY"); const ks = []; do { const e = expr(); ks.push({ e, d: eat("DESC") ? -1 : (eat("ASC"), 1) }); } while (eat(","));
-        res.forEach(x => x.k = ks.map(k => k.e(Object.assign({}, x.r, x.o), x.g)));
+        res.forEach(x => x.k = ks.map(k => k.e(Object.assign(cl(x.r), x.o), x.g)));
         res.sort((a, b) => { for (let j = 0; j < ks.length; j++) { const p = a.k[j], q = b.k[j]; if (p !== q) return (p == null ? -1 : q == null ? 1 : p < q ? -1 : 1) * ks[j].d; } return 0; }); }
       if (eat("LIMIT")) { const n = T[i++].v, off = eat("OFFSET") ? T[i++].v : 0; res = res.slice(off, off + n); }
       return res.map(x => x.o);
     }
+    // Simplified EXPLAIN: an index is used ("ref") when its leftmost column is compared with = in WHERE.
+    function explain(s, e, n) { const at = u => { for (let j = s; j < e; j++) if (T[j].u === u) return j; return -1; }, f = at("FROM"), w = at("WHERE");
+      const tn = f < 0 ? null : T[f + 1].v.toLowerCase(), t = db[tn] || [], eq = [];
+      if (w >= 0) for (let j = w; j < e - 1; j++) if (T[j].k === "w" && T[j + 1].v === "=") eq.push(T[j].v.toLowerCase().split(".").pop());
+      const k = (t.idx || []).find(x => eq.includes(x.cols[0])); return { id: 1, table: tn, type: k ? "ref" : "ALL", key: k ? k.name : null, rows: k ? n : t.length }; }
     while (i < T.length) {
       if (eat(";")) continue;
       if (eat("SELECT")) out.rows = select();
@@ -84,11 +98,14 @@ function __sqlEngine(seed) {
         need("VALUES"); do { need("("); const v = [expr()(null)]; while (eat(",")) v.push(expr()(null)); need(")");
           const c = cols || Object.keys(t[0] || {}); if (c.length !== v.length) err("column count doesn't match value count");
           const r = {}; (t.cols || Object.keys(t[0] || {}).concat(c)).forEach(k => r[k] = null); c.forEach((k, j) => r[k] = v[j]);
-          if ("id" in r && r.id == null) r.id = t.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1; t.push(r); out.affected++; } while (eat(",")); }
+          if ("id" in r && r.id == null) r.id = t.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1; (t.idx || []).forEach(x => x.unique && t.some(o => x.cols.every(c => o[c] === r[c])) && err("Duplicate entry for key " + x.name)); t.push(r); out.affected++; } while (eat(",")); }
       else if (eat("UPDATE")) { const t = table(); need("SET"); const sets = []; do { const c = name(); need("="); sets.push([c, expr()]); } while (eat(","));
         const w = where(); t.forEach(r => { if (w(r)) { const v = sets.map(s => s[1](r)); sets.forEach((s, j) => r[s[0]] = v[j]); out.affected++; } }); }
       else if (eat("DELETE")) { need("FROM"); const t = table(), w = where(), keep = t.filter(r => !w(r)); out.affected += t.length - keep.length; t.length = 0; t.push(...keep); }
-      else if (eat("CREATE")) { need("TABLE"); const n = name(), cols = []; need("("); let d = 1; cols.push(name());
+      else if (eat("EXPLAIN")) { need("SELECT"); const s = i, n = select().length; out.rows = [explain(s, i, n)]; }
+      else if (eat("CREATE")) { const uq = !!eat("UNIQUE"); if (eat("INDEX")) { const n = name(); need("ON"); const t = table(); need("("); const cs = [name()]; while (eat(",")) cs.push(name()); need(")");
+        if (uq && new Set(t.map(r => JSON.stringify(cs.map(c => r[c])))).size < t.length) err("Duplicate entry for unique index " + n);
+        (t.idx = t.idx || []).push({ name: n, cols: cs, unique: uq }); continue; } need("TABLE"); const n = name(), cols = []; need("("); let d = 1; cols.push(name());
         while (d && i < T.length) { const t = T[i++]; if (t.v === "(") d++; else if (t.v === ")") d--; else if (t.v === "," && d === 1 && pk().k === "w" && !["PRIMARY", "UNIQUE", "FOREIGN", "CHECK", "CONSTRAINT"].includes(pk().u)) cols.push(name()); }
         db[n] = []; db[n].cols = cols; }
       else err("unsupported statement '" + (pk().v || "") + "'");
@@ -107,7 +124,7 @@ var SQL_SEED = { customers: [{ id: 1, name: "Asha", city: "Chennai" }, { id: 2, 
     { id: 4, account_id: 104, type: "credit", amount: 5000 }, { id: 5, account_id: 102, type: "debit", amount: 300 }, { id: 6, account_id: 104, type: "debit", amount: 250 }] };
 function sqlProgram(code) {
   return "var __E=(" + __sqlEngine + ")(" + JSON.stringify(SQL_SEED) + "),db=__E.db,sql=q=>__E.run(q).rows,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);\n" +
-    "var __o=__E.run(" + JSON.stringify(code) + "),rows=__o.rows||[];console.log(__o.rows?__E.show(rows)+'\\n('+rows.length+' rows)':'OK, '+__o.affected+' row(s) affected');\n";
+    "var src=" + JSON.stringify(code) + ",__o=__E.run(src),rows=__o.rows||[];console.log(__o.rows?__E.show(rows)+'\\n('+rows.length+' rows)':'OK, '+__o.affected+' row(s) affected');\n";
 }
 const SQL_SCHEMA = "-- customers(id, name, city)  accounts(id, customer_id, type, balance)  transactions(id, account_id, type, amount)\n";
 LESSONS["database:sql"] = {

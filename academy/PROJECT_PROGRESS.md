@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 21 (completed) · **Next session:** 22
+**Branch:** `study` · **Current session:** 22 (completed) · **Next session:** 23
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -18,14 +18,14 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Module | Status |
 |---|---|
 | Dashboard | ✅ Foundation (overall %, up next, track cards) |
-| Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; Node.js, Express.js, REST APIs and Authentication (Backend Phase 1 complete) have full lessons; HTML5, CSS3, JavaScript, DOM Manipulation, Responsive Design, jQuery, Bootstrap, React, TypeScript, Tailwind CSS and Angular (concepts-first) have full lessons |
+| Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; Node.js, Express.js, REST APIs and Authentication (Backend Phase 1 complete) have full lessons; SQL, MySQL, Joins and Indexes (Database Phase 1) have full lessons; HTML5, CSS3, JavaScript, DOM Manipulation, Responsive Design, jQuery, Bootstrap, React, TypeScript, Tailwind CSS and Angular (concepts-first) have full lessons |
 | Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js`, `js/lessons-async.js`, `js/lessons-extras2.js`, `js/lessons-s17.js` append extra chapters) |
 | JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in, mock `fetch("/api/accounts")`, async tests (test runs 300ms after the code, awaited) |
 | Coding Playground | ✅ HTML + CSS + JS editor (tabs), Run button, console panel, sandboxed preview |
 | Progress Tracker | ✅ Per-track %, reset |
-| Daily Challenges | ✅ 4 timed JS + 2 DOM + 1 TypeScript (`lang: "ts"` → `runTS`, Run button type-checks via a `data-ts` wrapper) + 1 React (`lib: "react"`) + 1 Angular-style TS service (`js/lessons-s17.js`) + 1 Express rate-limit (`lang: "node"`, `js/lessons-express.js`) challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
+| Daily Challenges | ✅ 4 timed JS + 2 DOM + 1 TypeScript (`lang: "ts"` → `runTS`, Run button type-checks via a `data-ts` wrapper) + 1 React (`lib: "react"`) + 1 Angular-style TS service (`js/lessons-s17.js`) + 1 Express rate-limit (`lang: "node"`, `js/lessons-express.js`) + 1 SQL (`lang: "sql"`, `js/lessons-joins.js`) challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
 | Notes | ✅ One note per topic + General (`js/notes.js`), saves as you type (localStorage, memory fallback), filterable list, download all as .txt |
-| Interview Preparation | ✅ 25 banking-flavoured questions in 8 sections (incl. Node.js; Express, REST and Auth) (HTML/CSS/JS, React/jQuery, TypeScript/Tailwind, DSA) with reveal answers (`js/modules.js`) |
+| Interview Preparation | ✅ 25 banking-flavoured questions in 8 sections (incl. Node.js; Express, REST and Auth; SQL with joins/indexes) (HTML/CSS/JS, React/jQuery, TypeScript/Tailwind, DSA) with reveal answers (`js/modules.js`) |
 | Quiz System | ✅ 10 random MCQs from every lesson's pool, per-question right/wrong marking, New quiz (`js/modules.js`) |
 | jQuery lesson | ✅ `js/lessons-jquery.js`; `lib: "jquery"` makes the DOM runner inline vendored jQuery 3.6.1 (`js/vendor/jquery-src.js`, works offline and from file://) with a mocked `$.ajax` |
 | React lesson | ✅ `js/lessons-react.js`; `lib: "react"` makes the DOM runner inline vendored React 19.2.8 + ReactDOM client (`js/vendor/react-src.js`, esbuild IIFE bundle from local node_modules). No JSX compiler offline, so lessons use `React.createElement` (aliased `h`) with JSX shown in comments |
@@ -36,7 +36,8 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Node.js lesson | ✅ `js/lessons-node.js`; `lang: "node"` makes `runCode` prepend `NODE_PRELUDE` (Worker-side `require` with in-memory `fs` incl. `fs.promises` + ENOENT errors, `path`, `events` EventEmitter, `http.createServer` stub; `inject(method, url, body)` calls the handler with fake req/res; `module.exports`, `process.env`) |
 | Express.js + REST APIs lessons | ✅ `js/lessons-express.js` (`lang: "node"`): appends a mini `express()` to `NODE_PRELUDE` (now `var`): app.get/post/put/patch/delete/all/use, `:params`, `req.query`, `req.get()`, middleware + `next()`, `next(err)`/thrown errors → 4-arg error middleware, `express.json()`, `express.Router()` mounting, `res.status/json/send/sendStatus/set`, default 404. `inject(method, url, body, headers)` now takes headers. Challenges with `lang: "node"` get the prelude (Run via `data-node`) |
 | Authentication lesson | ✅ `js/lessons-auth.js` (`lang: "node"`): adds to NODE_PRELUDE `crypto` (real SHA-256 verified against Node, createHmac, randomBytes, timingSafeEqual), a `bcryptjs`/`bcrypt` stand-in (salted, 2^cost SHA-256 rounds, `$2b$cost$salt$hash`) and a real HS256 `jsonwebtoken` (sign with expiresIn, verify throws JsonWebTokenError/TokenExpiredError, decode) |
-| SQL + MySQL lessons | ✅ `js/lessons-sql.js`; `lang: "sql"` makes `runCode` call `runJS(sqlProgram(code))`: an in-Worker SQL subset (`__sqlEngine`: CREATE TABLE (types/constraints parsed, not enforced), INSERT multi-row with auto id, UPDATE, DELETE, SELECT with DISTINCT, aliases, WHERE (AND/OR/NOT, BETWEEN, IN, LIKE, IS NULL), GROUP BY, HAVING, ORDER BY multi-key, LIMIT/OFFSET, COUNT/SUM/AVG/MIN/MAX, UPPER/LOWER/LENGTH/ROUND/ABS/COALESCE/CONCAT) on a seeded banking schema; result printed as a text table. Tests see `rows`, `db`, `sql(q)`, `same(a,b)`. No JOINs yet |
+| SQL + MySQL lessons | ✅ `js/lessons-sql.js`; `lang: "sql"` makes `runCode` call `runJS(sqlProgram(code))`: an in-Worker SQL subset (`__sqlEngine`: CREATE TABLE (types/constraints parsed, not enforced), INSERT multi-row with auto id, UPDATE, DELETE, SELECT with DISTINCT, aliases, WHERE (AND/OR/NOT, BETWEEN, IN, LIKE, IS NULL), GROUP BY, HAVING, ORDER BY multi-key, LIMIT/OFFSET, COUNT/SUM/AVG/MIN/MAX, UPPER/LOWER/LENGTH/ROUND/ABS/COALESCE/CONCAT) on a seeded banking schema; result printed as a text table. Tests see `rows`, `db`, `sql(q)`, `same(a,b)`, `src` (learner query). Session 22: `[INNER|LEFT [OUTER]] JOIN ... ON` with aliases (rows keep bare keys, first table wins, plus hidden `alias.col` keys), `IN (SELECT ...)` (uncorrelated), `CREATE [UNIQUE] INDEX` (stored in `table.idx`, unique enforced on create/INSERT), simplified `EXPLAIN` (ref when an index's leftmost column is compared with =, else ALL) |
+| Joins + Indexes lessons | ✅ `js/lessons-joins.js` (`lang: "sql"`): Joins 4 chapters, Indexes 2 chapters; SQL Daily Challenge (`lang: "sql"` → `data-sql`, Run/Submit via `sqlProgram`) |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
 
@@ -46,7 +47,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1 started: SQL (3 chapters), MySQL (2).
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2).
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -65,9 +66,11 @@ REST APIs: Resources/methods/status codes (CRUD), Validation and error responses
 Authentication: Password hashing with bcrypt (register/login, identical 401s), JWT login + Bearer auth middleware, Roles and ownership (requireRole, 403 vs 401, IDOR).
 SQL: SELECT/WHERE/ORDER BY/LIMIT, INSERT/UPDATE/DELETE (transfer), Aggregates/GROUP BY/HAVING.
 MySQL: CREATE TABLE + data types + constraints, Functions (strings, numbers, COALESCE).
+Joins: INNER JOIN + aliases, LEFT JOIN + IS NULL anti-join, Joins with GROUP BY, Subqueries IN (SELECT ...).
+Indexes: CREATE INDEX + EXPLAIN, Composite (leftmost prefix) and UNIQUE indexes.
 
 ## Pending chapters
-React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); Database Phase 1: Joins, Indexes, Stored Procedures, Database Design; then MongoDB, DevOps, Cloud tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); Database Phase 1: Stored Procedures, Database Design (normalisation), transactions (START TRANSACTION/COMMIT/ROLLBACK); then MongoDB, DevOps, Cloud tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -207,12 +210,24 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; Node script exercising every statement type, NULL handling, LIKE/IN/BETWEEN, GROUP BY/HAVING, CREATE TABLE with constraints, error messages; headless Chromium from file:// at 1200px and 375px: all 5 exercises reject the starter and pass with a correct solution, Run prints the result table, Auth starter still rejected (regression), no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed (during development): select-list aliases picked up trailing whitespace (token end offset was overwritten by whitespace matches); INSERT into seeded tables didn't auto-fill id.
 
-## Next session objectives (Session 22)
-1. Joins lesson (`database:joins`): extend `__sqlEngine` with FROM a [AS] x JOIN b ON ..., LEFT JOIN (NULL-filled), table-qualified columns (lookup already strips `t.`; rows need prefixed keys), and 3 checked chapters (INNER, LEFT + IS NULL anti-join, join + GROUP BY).
-2. Indexes lesson (concepts + EXPLAIN-style explanation; exercise could count rows scanned) and/or Database Design (normalisation, 1NF–3NF exercise).
-3. Optional SQL Daily Challenge (challenges.js would need `lang: "sql"` → sqlProgram); subqueries (IN (SELECT ...)).
-4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; vendor strings still load on every page; SQL engine: no JOINs/subqueries/transactions, types and constraints not enforced, string comparison case-sensitive except LIKE.
+### Session 22 (2026-12-05)
+- New `js/lessons-joins.js`: Joins lesson (4 chapters: INNER JOIN + aliases, LEFT JOIN anti-join, joins + GROUP BY, IN (SELECT) subqueries; 6 MCQs; statement-queries assignment), Indexes lesson (2 chapters: CREATE INDEX + EXPLAIN, composite + UNIQUE; 5 MCQs; index-plan assignment), SQL Daily Challenge (richest customer per city).
+- `js/lessons-sql.js`: engine gains JOIN/LEFT JOIN with aliases, qualified-column output names (`c.name` → `name`), uncorrelated `IN (SELECT ...)`, `CREATE [UNIQUE] INDEX`, unique checks on INSERT, simplified `EXPLAIN`; `src` exposed to tests. `js/app.js`: `runCode(..., sql)` + Run passes `[data-sql]`. `js/challenges.js`: `data-sql` wrapper, Submit via `sqlProgram`. `js/modules.js`: 2 SQL interview Q&A (joins, when not to index). `index.html`: script tag.
+- Code lines: 189 added, 13 modified (`git diff --numstat`, new file 156).
+- Tests: `node --check` on all JS; Node script: inner/left/3-table joins, anti-join, join + GROUP BY, subquery, SELECT * over a join, qualified single-table columns, CREATE INDEX + EXPLAIN ref/ALL, UNIQUE index rejecting existing and inserted duplicates; headless Chromium from file:// at 1200px and 375px: all 6 new exercises reject the starter and pass with a correct solution, Run prints the result table, SQL challenge rejects starter / passes solution / Run works, SQL Group-by starter still rejected and JS challenge still checks (regression), Database track shows Joins and Indexes Lessons buttons, no horizontal scroll at 375px. 0 console errors.
+- Bugs fixed (during development): ORDER BY over joined rows threw "Cannot assign to read only property 'c.name'" (hidden alias keys now writable).
+
+## Next session objectives (Session 23)
+1. Stored Procedures lesson (`database:stored-procedures`): engine support for a minimal `CREATE PROCEDURE name(IN p INT) BEGIN ... END` + `CALL name(args)` (parameter substitution into the body statements), plus transactions `START TRANSACTION` / `COMMIT` / `ROLLBACK` (snapshot of db) with a transfer exercise.
+2. Database Design lesson (`database:database-design`): ER modelling, keys, 1NF–3NF normalisation; exercise: CREATE TABLEs splitting a denormalised table, checked via `db.<table>.cols`.
+3. Optional: correlated subqueries / EXISTS; enforce NOT NULL / UNIQUE column constraints from CREATE TABLE.
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; vendor strings still load on every page; SQL engine: no RIGHT/FULL JOIN, no correlated subqueries, ambiguous bare columns resolve to the first table instead of erroring, EXPLAIN is heuristic, types/column constraints not enforced, string comparison case-sensitive except LIKE.
 Budget: 500 lines.
+
+## Previous objectives (Session 22)
+1. Joins lesson with engine JOIN support. ✅ (4 chapters incl. subqueries)
+2. Indexes lesson. ✅ (2 chapters, CREATE INDEX + EXPLAIN); Database Design — not done.
+3. SQL Daily Challenge + subqueries. ✅
 
 ## Previous objectives (Session 21)
 1. Database Phase 1 kickoff: SQL/MySQL lessons with an offline SQL engine. ✅ (hand-written in-Worker subset)

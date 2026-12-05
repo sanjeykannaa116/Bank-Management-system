@@ -41,7 +41,9 @@ const INTERVIEW = {
   ],
   SQL: [
     ["WHERE vs HAVING?", "WHERE filters individual rows before grouping and can't use aggregates; HAVING filters groups after GROUP BY, e.g. HAVING SUM(amount) > 10000."],
-    ["Why DECIMAL instead of FLOAT for money?", "FLOAT is binary floating point and can't represent 0.1 exactly, so sums drift (0.1 + 0.2 = 0.30000000000000004). DECIMAL(12,2) stores exact base-10 digits."]
+    ["Why DECIMAL instead of FLOAT for money?", "FLOAT is binary floating point and can't represent 0.1 exactly, so sums drift (0.1 + 0.2 = 0.30000000000000004). DECIMAL(12,2) stores exact base-10 digits."],
+    ["INNER JOIN vs LEFT JOIN?", "INNER JOIN returns only rows with a match in both tables; LEFT JOIN returns every left row and fills the right side with NULLs when there is no match, which is how you find customers with no accounts (WHERE right.id IS NULL)."],
+    ["When would you not add an index?", "On small tables, low-selectivity columns or write-heavy tables: every index costs disk and slows INSERT/UPDATE/DELETE. Index columns used in WHERE, JOIN and ORDER BY of frequent queries and confirm with EXPLAIN."]
   ],
   DSA: [
     ["How do you find two transactions that sum to a target in O(n)?", "Walk the list once with a Map of value → index; for each amount check whether target − amount is already in the map."],
