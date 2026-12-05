@@ -33,6 +33,12 @@ const INTERVIEW = {
     ["What is the event loop and why must you not block it?", "Node runs your JS on one thread; slow I/O happens in the background and its callbacks are queued. The event loop runs the next callback when the stack is empty, so a long synchronous loop or readFileSync in a handler stalls every other customer's request."],
     ["module.exports vs exports?", "require() returns module.exports. exports is just a shortcut reference to it, so exports.fn = ... works but exports = {...} breaks the link; assign module.exports = {...} to export a whole object."]
   ],
+  "Express, REST and Auth": [
+    ["What is middleware in Express?", "A function (req, res, next) that runs before the route handler. It can read or change req, end the response (e.g. 401), or call next(). Order matters: express.json() and auth must be registered before the routes that need them."],
+    ["PUT vs PATCH?", "PUT replaces the whole resource with the body sent; PATCH updates only the fields sent. Both should be idempotent in practice for a bank API, and neither should let the client change the id."],
+    ["401 vs 403?", "401: not authenticated (missing, invalid or expired token). 403: authenticated but not allowed, e.g. a customer calling an admin endpoint or reading another customer's account."],
+    ["Session cookie vs JWT?", "A session keeps state on the server and can be revoked instantly; a JWT is self-contained and scales without a session store but can't be revoked before it expires, so keep it short-lived and pair it with a refresh token."]
+  ],
   DSA: [
     ["How do you find two transactions that sum to a target in O(n)?", "Walk the list once with a Map of value → index; for each amount check whether target − amount is already in the map."],
     ["Which data structure checks balanced brackets in an expression?", "A stack: push opening brackets, pop and compare on closing ones; it is balanced if the stack is empty at the end."]
