@@ -12,4 +12,12 @@ function checkDecision(request, checkerId) {
   return null;
 }
 
-module.exports = { checkDecision };
+/** MFA reset adds one rule: nobody may approve a reset of their own MFA. */
+function checkMfaResetDecision(request, checkerId) {
+  const err = checkDecision(request, checkerId);
+  if (err) return err;
+  if (String(request.target) === String(checkerId)) return 'SELF_TARGET';
+  return null;
+}
+
+module.exports = { checkDecision, checkMfaResetDecision };

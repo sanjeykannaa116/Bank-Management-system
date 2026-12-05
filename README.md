@@ -31,6 +31,9 @@ BMS_ADMIN_EMAIL=admin@example.com BMS_ADMIN_PASSWORD='<strong password>' npm run
 | POST | `/api/auth/mfa/enable` | JWT | Confirm with `{otp}`; MFA then required at login (`otp` field, `401 MFA_REQUIRED` if missing); returns 10 single-use `recoveryCodes` once. Login also accepts `recoveryCode` instead of `otp` |
 | POST | `/api/auth/mfa/recovery-codes` | JWT | `{otp}`; replace all recovery codes (old ones invalidated) |
 | POST | `/api/auth/mfa/disable` | JWT | `{password, otp}`; revokes all refresh tokens |
+| POST | `/api/admin/users/:id/mfa-reset` | ADMIN | Maker: `{reason}`; request MFA reset for a user (not yourself) |
+| GET | `/api/admin/mfa-reset-requests` | ADMIN | `?status=PENDING\|APPROVED\|REJECTED&page=` |
+| POST | `/api/admin/mfa-reset-requests/:id/decision` | ADMIN | Checker: `{approve, note?}`; must differ from maker and target; approval clears MFA + revokes sessions in one transaction |
 | GET | `/api/auth/login-history?page=` | JWT | Own login attempts (IP, device, suspicious reasons), 20 per page |
 | POST | `/api/auth/refresh` | – | Rotate refresh token (replay of an old token revokes the whole session) |
 | POST | `/api/auth/logout` | – | Revoke the session's refresh tokens |

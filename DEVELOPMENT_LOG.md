@@ -154,3 +154,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** n/a (one-off script).
 11. **Remaining issues:** two concurrent seed runs could in theory each upsert (no unique index on role) — acceptable for a manual one-off but noted; no audited admin MFA reset; no notifications; no integration tests; no KYC; no frontend.
 12. **Next priorities:** integration test suite once installs work; admin MFA reset under maker-checker; customer KYC profile; notifications on suspicious login / recovery-code use; force step-up for suspicious non-MFA logins.
+
+---
+
+## Cycle 10 — 2026-12-05 16:15 IST
+
+1. **Existing condition:** Cycle 9 backend (TOTP MFA + recovery codes, login history, double-entry ledger, reversals under maker-checker, first-admin seed); 39 unit tests. A user who lost both authenticator and recovery codes had no supported recovery path.
+2. **Problems identified:** **security/operations** — MFA recovery required direct DB edits (unaudited, single-person, no control against an admin silently stripping someone's MFA).
+3. **Features implemented:** maker-checker MFA reset: `MfaResetRequest` model (one PENDING per user via partial unique index); admin maker requests with a reason (cannot target self; target must have MFA); a different admin who is also not the target approves/rejects; claim + MFA clear + refresh-token revocation run in one MongoDB transaction with an atomic conditional claim (`status:PENDING, maker≠checker, target≠checker`); all steps audited (`MFA_RESET_REQUESTED/APPROVED/REJECTED`); paginated listing; ObjectId params validated.
+4. **Files created:** `backend/src/services/mfaReset.js`, `backend/test/cycle10.test.js`
+5. **Files modified:** `backend/src/models/index.js`, `backend/src/services/makerChecker.js`, `backend/src/routes/admin.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 115 source + 35 test
+7. **Tests performed:** `npm test` (node:test); 3 new tests (decision rule allow/deny incl. SELF_TARGET, route/service wiring and guards); `node --check` on all source files
+8. **Test results:** 42/42 passed. **Not run:** HTTP/MongoDB integration tests for the reset routes and transaction — npm packages still cannot be installed (no network; `node_modules` absent). DB behaviour is **not verified**.
+9. **Security:** two-person control over MFA removal; no self-reset; sessions revoked on reset; full audit trail; no DB hand edits needed.
+10. **Performance:** indexed status + partial unique index; negligible.
+11. **Remaining issues:** after reset the user logs in with password only until re-enrolling (no forced re-enrollment flag yet); no notification to the user on reset; seed race on concurrent runs; no integration tests; no KYC; no frontend.
+12. **Next priorities:** integration test suite once installs work; notify user on MFA reset / suspicious login / recovery-code use; force MFA re-enrollment after reset; customer KYC profile; step-up for suspicious non-MFA logins.

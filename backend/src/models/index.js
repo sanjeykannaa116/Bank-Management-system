@@ -76,6 +76,18 @@ const reversalRequestSchema = new Schema({
 // Only one open request per transaction.
 reversalRequestSchema.index({ reference: 1 }, { unique: true, partialFilterExpression: { status: 'PENDING' } });
 
+// Maker-checker: an admin requests an MFA reset for a user (lost device); a different admin approves it.
+const mfaResetRequestSchema = new Schema({
+  target: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  reason: { type: String, required: true, maxlength: 300 },
+  maker: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  status: { type: String, enum: ['PENDING', 'APPROVED', 'REJECTED'], default: 'PENDING', index: true },
+  checker: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  note: { type: String, maxlength: 400 },
+  decidedAt: { type: Date, default: null },
+}, { timestamps: true });
+mfaResetRequestSchema.index({ target: 1 }, { unique: true, partialFilterExpression: { status: 'PENDING' } });
+
 const loginEventSchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   success: { type: Boolean, required: true },
@@ -103,6 +115,7 @@ module.exports = {
   Transaction: mongoose.model('Transaction', transactionSchema),
   RefreshToken: mongoose.model('RefreshToken', refreshTokenSchema),
   ReversalRequest: mongoose.model('ReversalRequest', reversalRequestSchema),
+  MfaResetRequest: mongoose.model('MfaResetRequest', mfaResetRequestSchema),
   LoginEvent: mongoose.model('LoginEvent', loginEventSchema),
   AuditLog: mongoose.model('AuditLog', auditSchema),
 };
