@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 16 (completed) · **Next session:** 17
+**Branch:** `study` · **Current session:** 17 (completed) · **Next session:** 18
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -19,11 +19,11 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 |---|---|
 | Dashboard | ✅ Foundation (overall %, up next, track cards) |
 | Frontend / Backend / Database / DevOps / Cloud | ✅ Roadmap with topic checklists; HTML5, CSS3, JavaScript, DOM Manipulation, Responsive Design, jQuery, Bootstrap, React, TypeScript, Tailwind CSS and Angular (concepts-first) have full lessons |
-| Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js`, `js/lessons-async.js`, `js/lessons-extras2.js` append extra chapters) |
+| Lesson system | ✅ Chapters (explanation, syntax, real-world example, checked exercise), MCQ quiz, assignment (`js/lessons.js`, `js/lessons-js.js`, `js/lessons-dom.js`, `js/lessons-responsive.js`, `js/lessons-extras.js`, `js/lessons-async.js`, `js/lessons-extras2.js`, `js/lessons-s17.js` append extra chapters) |
 | JS runner | ✅ Run button + console panel; code runs in a Web Worker (no DOM access, 3s timeout kills infinite loops); exercises checked by a test expression. DOM runner: HTML/CSS/JS tabs, runs in a sandboxed iframe (`allow-scripts allow-forms`, opaque origin), results via postMessage, loop guard, in-memory localStorage stand-in, mock `fetch("/api/accounts")`, async tests (test runs 300ms after the code, awaited) |
 | Coding Playground | ✅ HTML + CSS + JS editor (tabs), Run button, console panel, sandboxed preview |
 | Progress Tracker | ✅ Per-track %, reset |
-| Daily Challenges | ✅ 4 timed JS + 2 DOM + 1 TypeScript (`lang: "ts"` → `runTS`, Run button type-checks via a `data-ts` wrapper) + 1 React (`lib: "react"`) challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
+| Daily Challenges | ✅ 4 timed JS + 2 DOM + 1 TypeScript (`lang: "ts"` → `runTS`, Run button type-checks via a `data-ts` wrapper) + 1 React (`lib: "react"`) + 1 Angular-style TS service (`js/lessons-s17.js`) challenges (`js/challenges.js`, DOM ones run in `runDOM`), daily featured pick, Worker-checked, solved count + time vs target |
 | Notes | ✅ One note per topic + General (`js/notes.js`), saves as you type (localStorage, memory fallback), filterable list, download all as .txt |
 | Interview Preparation | ✅ 21 banking-flavoured questions in 6 sections (HTML/CSS/JS, React/jQuery, TypeScript/Tailwind, DSA) with reveal answers (`js/modules.js`) |
 | Quiz System | ✅ 10 random MCQs from every lesson's pool, per-question right/wrong marking, New quiz (`js/modules.js`) |
@@ -176,10 +176,17 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 5 Angular exercises and the useReducer exercise reject the starter and pass with a correct solution, useContext starter still rejected (regression), Angular quiz 6/6, assignment Run type-checks and logs, Angular Lessons button on Frontend page, theme toggle switches to dark, no horizontal scroll at 375px. 0 console errors.
 - Bugs fixed: none found.
 
-## Next session objectives (Session 17)
-1. React extras: custom hook useFetch (loading/error/data with mock fetch) with a checked exercise; optional Angular challenge in Daily Challenges (TS, e.g. an injectable service).
-2. TypeScript extras: enums, custom type guards (`x is T`), typing React props via interfaces (runtime-checked).
-3. Backend Phase 1 kickoff: Node.js concepts lesson (modules, event loop, fs/http simulated in the Worker) — plan how to mock `require`.
+## Next session objectives (Session 18)
+1. Backend Phase 1 kickoff: Node.js concepts lesson (`js/lessons-node.js`: modules/require, event loop, fs and http simulated). Plan: a Worker-side mock `require` exposing an in-memory `fs` (readFileSync/writeFileSync), `path`, `events` (EventEmitter) and an `http.createServer` stub whose handler the test calls with fake req/res objects.
+2. Add Backend track lesson button + 1–2 Node interview questions.
+3. Optional: React useMemo/useCallback chapter; TS `satisfies` + discriminated union exhaustiveness (`never`).
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery/bootstrap/react vendor strings still load on every page (reuse lazy `loadTS`/`loadTW` pattern).
+Budget: 500 lines.
+
+## Previous objectives (Session 17)
+1. React extras: custom hook useFetch (loading/error/data with mock fetch) with a checked exercise; optional Angular challenge in Daily Challenges (TS, e.g. an injectable service). ✅
+2. TypeScript extras: enums, custom type guards (`x is T`), typing React props via interfaces (runtime-checked). ✅
+3. Backend Phase 1 kickoff: Node.js concepts lesson — planned (see Session 18), not built.
 4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; jquery/bootstrap/react vendor strings still load on every page (reuse lazy `loadTS`/`loadTW` pattern).
 Budget: 500 lines.
 
@@ -231,3 +238,10 @@ Budget: 500 lines.
 3. Quiz module: random 10-question mixed quiz from all lesson MCQs.
 4. Known limitation: loop guard covers simple for/while/do loops only; challenge timer starts at page render.
 Budget: 500 lines.
+
+### Session 17 (2026-12-05)
+- New `js/lessons-s17.js`: React chapter Custom hooks: useFetch (data/loading/error, res.ok → "HTTP 404") + 1 MCQ; TypeScript chapters Enums and literal unions, Custom type guards (`v is T` + filter), Typing React props with interfaces (destructured defaults, optional callback) + 2 MCQs (TS quiz now 10, 10 chapters); Angular-style injectable service Daily Challenge (constructor injection, `lang: "ts"`).
+- `index.html`: script tag (after challenges.js so it can push to CHALLENGES).
+- Code lines: 117 added, 0 modified (`git diff --numstat` incl. new file 116).
+- Tests: `node --check` on all JS; headless Chromium from file:// at 1200px and 375px: all 4 new exercises and the Angular challenge reject the starter and pass with a correct solution, useReducer starter still rejected (regression), no horizontal scroll at 375px on React, TypeScript and Challenges pages. 0 console errors.
+- Bugs fixed: none found.
