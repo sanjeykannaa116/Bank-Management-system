@@ -76,10 +76,21 @@ function __dkEngine(yaml) {
   function kube(src, opts) { opts = opts || {}; var r = { errors: [], warnings: [], pods: [], services: {}, deployments: {}, logs: [] };
     var nodes = (opts.nodes || [{ name: "node-1", cpu: 1000, mem: 2048 }, { name: "node-2", cpu: 1000, mem: 2048 }]).map(function (n) { return { name: n.name, cpu: n.cpu, mem: n.mem, fc: n.cpu, fm: n.mem }; });
     var docs = String(src).split(/^---\s*$/m).map(function (d) { return yaml(d); }).filter(function (d) { return d && Object.keys(d).length; });
+    var cfg = { ConfigMap: {}, Secret: {} }; r.configMaps = cfg.ConfigMap; r.secrets = cfg.Secret;
+    docs.forEach(function (d) { if (!cfg[d.kind]) return; var o = {}, dt = d.data || {};
+      Object.keys(dt).forEach(function (k) { try { o[k] = d.kind === "Secret" ? atob(String(dt[k])) : String(dt[k]); } catch (e) { r.errors.push("Secret/" + (d.metadata || {}).name + ": data." + k + " is not valid base64"); } });
+      Object.keys(d.stringData || {}).forEach(function (k) { o[k] = String(d.stringData[k]); }); cfg[d.kind][(d.metadata || {}).name] = o; });
+    function ref(kind, name, key, who) { var m = cfg[kind][name]; if (!m) { var em = who + ": " + kind.toLowerCase() + " \"" + name + "\" not found"; if (r.errors.indexOf(em) < 0) r.errors.push(em); return; }
+      if (key != null && !(key in m)) r.errors.push(who + ": key \"" + key + "\" not found in " + kind + " " + name); return key == null ? m : m[key]; }
+    function probe(c, k, who) { var pr = c[k]; if (!pr) return null; if (!pr.httpGet && !pr.tcpSocket && !pr.exec) r.errors.push(who + ": " + k + " needs httpGet, tcpSocket or exec"); return pr; }
     function addPod(name, labels, spec, owner) { var cs = (spec && spec.containers) || [], rc = 0, rm = 0;
       if (!cs.length) r.errors.push(owner + ": spec.containers is empty"); cs.forEach(function (c, i) { if (!c.name || !c.image) r.errors.push(owner + ": containers[" + i + "] needs name and image"); var q = (c.resources || {}).requests || {}; rc += cpu(q.cpu); rm += mem(q.memory); });
       var best = nodes.filter(function (n) { return n.fc >= rc && n.fm >= rm; }).sort(function (a, b) { return b.fc - a.fc; })[0], p = { name: name, labels: labels || {}, cpu: rc, mem: rm, ports: [], status: best ? "Running" : "Pending", node: best ? best.name : null };
       cs.forEach(function (c) { (c.ports || []).forEach(function (pt) { p.ports.push(pt.containerPort); }); });
+      p.env = {}; p.probes = {}; cs.forEach(function (c) { (c.envFrom || []).forEach(function (e) { var m = e.configMapRef ? ref("ConfigMap", e.configMapRef.name, null, owner) : e.secretRef ? ref("Secret", e.secretRef.name, null, owner) : null;
+          Object.keys(m || {}).forEach(function (k) { p.env[(e.prefix || "") + k] = m[k]; }); });
+        (c.env || []).forEach(function (e) { var v = e.valueFrom || {}; p.env[e.name] = v.configMapKeyRef ? ref("ConfigMap", v.configMapKeyRef.name, v.configMapKeyRef.key, owner) : v.secretKeyRef ? ref("Secret", v.secretKeyRef.name, v.secretKeyRef.key, owner) : e.value == null ? "" : String(e.value); });
+        p.probes.readiness = p.probes.readiness || probe(c, "readinessProbe", owner); p.probes.liveness = p.probes.liveness || probe(c, "livenessProbe", owner); });
       if (best) { best.fc -= rc; best.fm -= rm; } else p.reason = "0/" + nodes.length + " nodes are available: insufficient cpu or memory"; r.pods.push(p); }
     docs.forEach(function (d, i) { var md = d.metadata || {}, id = (d.kind || "?") + "/" + (md.name || "?");
       if (!d.apiVersion) r.errors.push("document " + (i + 1) + ": missing apiVersion"); if (!md.name) r.errors.push("document " + (i + 1) + ": missing metadata.name");
@@ -89,9 +100,20 @@ function __dkEngine(yaml) {
         if (!Object.keys(sel).length) r.errors.push(id + ": spec.selector.matchLabels is required");
         Object.keys(sel).forEach(function (k) { if (tl[k] !== sel[k]) r.errors.push(id + ": selector " + k + "=" + sel[k] + " does not match template labels"); });
         r.deployments[md.name] = { replicas: n, ready: 0 }; for (var k = 0; k < n; k++) addPod(md.name + "-7d9f-" + "abcdefghij"[k % 10] + k, tl, (sp.template || {}).spec, id);
-        r.deployments[md.name].ready = r.pods.filter(function (p) { return p.name.indexOf(md.name + "-") === 0 && p.status === "Running"; }).length; }
+        r.deployments[md.name].ready = r.pods.filter(function (p) { return p.name.indexOf(md.name + "-") === 0 && p.status === "Running"; }).length;
+        r.deployments[md.name].rollout = rollout(md.name, n, sp.strategy || {}, ((sp.template || {}).spec || {}).containers || []); }
       else if (d.kind === "Service") r.services[md.name] = d.spec || {};
-      else if (d.kind !== "ConfigMap") r.errors.push(id + ": unsupported kind " + d.kind); });
+      else if (!cfg[d.kind]) r.errors.push(id + ": unsupported kind " + d.kind); });
+    function rollout(name, n, st, cs) { var ru = st.rollingUpdate || {}, id = "Deployment/" + name;
+      function amt(v, def, up) { v = v == null ? def : v; var m = String(v).match(/^(\d+)%$/); return m ? Math[up ? "ceil" : "floor"](n * m[1] / 100) : Number(v); }
+      if (st.type === "Recreate") return { type: "Recreate", steps: [{ old: 0, new: 0 }, { old: 0, new: n }], maxPods: n, minAvailable: 0 };
+      var s = amt(ru.maxSurge, "25%", 1), u = amt(ru.maxUnavailable, "25%", 0), o = n, w = 0, steps = [], maxP = n, minA = n;
+      if (!s && !u) { r.errors.push(id + ": maxSurge and maxUnavailable cannot both be 0"); return null; }
+      if (!cs.some(function (c) { return c.readinessProbe; })) r.warnings.push(id + ": no readinessProbe, new pods get traffic before the app is ready");
+      for (var g = 0; g < 100 && (w < n || o > 0); g++) { var add = Math.max(0, Math.min(n + s - o - w, n - w)); w += add; maxP = Math.max(maxP, o + w);
+        var kill = Math.max(0, Math.min(o, o + w - (n - u))); o -= kill; minA = Math.min(minA, o + w); steps.push({ old: o, new: w }); }
+      return { type: "RollingUpdate", maxSurge: s, maxUnavailable: u, steps: steps, maxPods: maxP, minAvailable: minA }; }
+    Object.keys(r.deployments).forEach(function (n) { var ro = r.deployments[n].rollout; if (ro) r.logs.push("rollout deployment/" + n + ": " + ro.steps.map(function (x) { return x.old + "old+" + x.new + "new"; }).join(" → ") + " (max pods " + ro.maxPods + ", min available " + ro.minAvailable + ")"); });
     Object.keys(r.services).forEach(function (n) { var s = r.services[n], sel = s.selector || {}; s.type = s.type || "ClusterIP";
       s.endpoints = r.pods.filter(function (p) { return p.status === "Running" && Object.keys(sel).length && Object.keys(sel).every(function (k) { return p.labels[k] === sel[k]; }); }).map(function (p) { return p.name; });
       if (!s.endpoints.length) r.warnings.push("Service/" + n + ": selector matches no running pods (no endpoints)");
