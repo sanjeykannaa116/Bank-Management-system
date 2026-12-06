@@ -222,3 +222,18 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** one extra bulk insert per transaction inside the existing session.
 11. **Remaining issues:** joint accounts would alert only the primary owner (joint holders not modelled); no email/SMS/Socket.IO delivery; no notification retention/TTL; seed race on concurrent runs; no integration tests; no KYC; no frontend.
 12. **Next priorities:** integration test suite once installs work; customer KYC profile; step-up for suspicious non-MFA logins; notification retention/TTL; account statements.
+
+## Cycle 14 — 2026-12-06 11:15 IST
+
+1. **Existing condition:** Cycle 13 backend (MFA, maker-checker, login risk, in-app security + debit/credit alerts, double-entry ledger, reversals); 50 unit tests.
+2. **Problems identified:** **missing essential banking feature** — no account statement: customers could only page through raw history with no opening/closing balance, running balance, totals, date range or export.
+3. **Features implemented:** `GET /api/accounts/:number/statement?from&to[&format=csv]` (owner or staff; customers get 404 for others' accounts). Asia/Kolkata calendar-day ranges with strict date validation (≤366 days); balances derived backwards from the authoritative current balance using only postings since `from` (BigInt, minor units, no floats); per-entry running balance, debit/credit totals; 1000-entry cap (422 → narrow range); CSV export with spreadsheet formula-injection neutralisation and proper quoting.
+4. **Files created:** `backend/src/services/statements.js`, `backend/test/cycle14.test.js`
+5. **Files modified:** `backend/src/routes/accounts.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 85 source + 45 test
+7. **Tests performed:** `npm test` (node:test); 3 new tests (IST boundaries + invalid/oversized/reversed ranges; opening/closing/running balances with an 18-digit amount and post-range transactions; size cap and CSV injection/quoting); `node --check` on all source files
+8. **Test results:** 53/53 passed. **Not run:** HTTP/MongoDB integration tests for the route (ownership 404, query against real data) — npm packages cannot be installed (no network; `node_modules` absent). Route/DB behaviour is **not verified**.
+9. **Security:** ownership check reused; strict query validation (string-cast, regex) prevents NoSQL operator injection; CSV formula injection blocked; bounded result size.
+10. **Performance:** uses existing `{postings.account, createdAt}` index; reads only history since `from`; `.lean()` documents. Very old `from` on busy accounts reads all later postings (bounded by the 366-day window plus time since `to`).
+11. **Remaining issues:** statement is not snapshotted/signed (it is computed on read); no PDF; no KYC; no joint accounts; no email/SMS/Socket.IO; no notification TTL; no integration tests; no frontend.
+12. **Next priorities:** integration test suite once installs work; customer KYC profile; step-up for suspicious non-MFA logins; notification retention/TTL; statement period closing snapshots.

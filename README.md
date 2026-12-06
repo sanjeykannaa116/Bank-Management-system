@@ -48,6 +48,7 @@ BMS_ADMIN_EMAIL=admin@example.com BMS_ADMIN_PASSWORD='<strong password>' npm run
 | POST | `/api/accounts/reversal-requests/:id/decision` | JWT (EMPLOYEE/ADMIN, not the maker) | **Checker step:** `{approve, note}`; approval posts mirror entries, one reversal per transaction |
 | POST | `/api/admin/staff` | JWT (ADMIN) | Create an EMPLOYEE or ADMIN user (audited) |
 | GET | `/api/accounts/:number/transactions?page=` | JWT | Paginated history |
+| GET | `/api/accounts/:number/statement?from=YYYY-MM-DD&to=YYYY-MM-DD[&format=csv]` | JWT (owner or staff) | Statement for an IST date range (≤366 days, ≤1000 entries): opening/closing balance, debit/credit totals, running balance per entry; CSV export with formula-injection protection |
 
 Amounts are sent and returned as decimal strings (`"1500.00"`) and stored as integer paise. No floating-point math.
 

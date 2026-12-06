@@ -9,6 +9,7 @@ const { validate } = require('../middleware/validate');
 const { execute } = require('../services/transactions');
 const { requestReversal, decideReversal } = require('../services/approvals');
 const { STAFF } = require('../services/ledger');
+const { parseRange, buildStatement, toCsv } = require('../services/statements');
 const { formatAmount } = require('../utils/money');
 const { AppError } = require('../utils/errors');
 
@@ -78,6 +79,21 @@ router.post('/reversal-requests/:id/decision', authorize(...STAFF), validate(z.o
       request: requestView(request),
       transaction: transaction && { reference: transaction.reference, type: transaction.type, reverses: transaction.reverses, amount: formatAmount(transaction.amount), createdAt: transaction.createdAt },
     });
+  } catch (e) { next(e); }
+});
+
+// Statement for an IST date range: opening/closing balance, totals, running balance per entry.
+router.get('/:number/statement', async (req, res, next) => {
+  try {
+    const account = await Account.findOne({ number: String(req.params.number) });
+    if (!account || (req.user.role === 'CUSTOMER' && String(account.owner) !== req.user.id)) throw new AppError(404, 'NOT_FOUND', 'Account not found');
+    const { start, end } = parseRange(String(req.query.from || ''), String(req.query.to || ''));
+    const txns = await Transaction.find({ 'postings.account': account.number, createdAt: { $gte: start } })
+      .sort({ createdAt: 1, _id: 1 }).lean();
+    const st = buildStatement({ number: account.number, balance: account.balance, start, end, txns });
+    if (req.query.format === 'csv') {
+      res.type('text/csv').attachment(`statement-${account.number}.csv`).send(toCsv(st));
+    } else res.json(st);
   } catch (e) { next(e); }
 });
 
