@@ -242,3 +242,23 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 10 — 2026-12-06 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-06, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 30 / 3,000 (git diff --numstat added lines: tour.js 27 (11 replaced), style.css 3).
+
+### Implemented
+- **Custom tournaments:** the Tournament setup has an *Opponents* option (Random 7 / Pick 7). Picking shows a checkbox grid of all clubs (your team excluded, counter "Selected n / 7", further boxes disabled at 7, Start disabled until exactly 7). Works with both formats (Champions Cup groups, Knockout Cup).
+- **Custom name:** optional tournament name (max 30 chars) shown in the hub header (with "(custom)" tag for picked fields), on the win toast and in the trophy cabinet. Saved with the tournament; older saves without the fields still load (name falls back to the format name).
+
+### Testing performed
+- Headless Node: 6 AI-vs-AI engine matches (120 s halves, three difficulties): all finished, no NaN, avg 1.7–1.8 goals. Tournament logic in Node with DOM stubs: custom groups and knockout with 7 picked teams contain exactly user + picks, trimmed name, played to a champion; user-winning runs put "My Cup" in the trophy cabinet; random setup unchanged (no name, not custom, 8 distinct teams incl. user); an invalid pick list (3 teams) falls back to random.
+- Playwright in /usr/bin/google-chrome: all 11 menu tiles open their screens (the first click in the script initially landed on the loading screen — a harness timing issue, verified by waiting for the title screen), custom tournament: Start disabled before 7 picks, remaining boxes disabled after 7, named knockout created and a round simulated; full 4-minute CPU-vs-CPU Kick Off match through half-time to the post-match screen (378 s); save (coins, history, custom tournament) identical across reload; 390 px mobile tournament screen without horizontal overflow. Zero console errors.
+
+### Next session priorities
+1. Player Career polish: playable cup ties, sub appearances, contract talks; drill XP feeding growth.
+2. Goalkeeper practice with a controllable keeper.
+3. Smarter off-ball support runs / overlapping full-backs; in-page price picker for transfer listing.
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.

@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Next sessions
-1. **Session 10:** custom tournaments (pick the 8 teams).
-2. Player Career polish (playable cup ties, sub appearances, contract talks), drill XP feeding growth.
-3. Goalkeeper practice with a controllable keeper; overlapping full-backs and smarter support runs.
+1. **Session 11:** Player Career polish (playable cup ties, sub appearances, contract talks), drill XP feeding growth.
+2. Goalkeeper practice with a controllable keeper.
+3. Overlapping full-backs and smarter support runs; in-page transfer price picker.
 4. Later: advanced animations, performance passes, Node.js + MySQL cloud saves.
 
 ## Done
@@ -15,6 +15,7 @@
 - Session 7: Training drills (6, on the match engine), daily/weekly objectives, login streak, achievements, dipping direct free kicks.
 - Session 8: AI crosses, box runs, headers (goals, clearances, knock-downs), blocked crosses/flicked headers for corners (~1.5/match).
 - Session 9: pass assist (open lanes, receiver lead), open-side shot aim, human header steering, auto run to own cross, crossing drill.
+- Session 10: custom tournaments (pick 7 opponents, custom name).
 - Session 3: transfer market, Team of the Week + Icon cards and packs, second league (192 players), corners from parries/blocks/clearances.
 
 ## Improvement opportunities

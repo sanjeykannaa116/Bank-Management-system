@@ -1,6 +1,6 @@
 # Project Status
 
-**Phase:** Core gameplay, Ultimate Team, careers, tournaments, training drills, objectives and achievements done. AI crosses and headers, human pass assist/header steering and a crossing drill added. Last session: 9 (2026-12-05).
+**Phase:** Core gameplay, Ultimate Team, careers, tournaments, training drills, objectives and achievements done. AI crosses and headers, human pass assist/header steering, crossing drill and custom tournaments added. Last session: 10 (2026-12-06).
 **Run:** open `fc27/index.html` in a browser. No server or build needed.
 
 ## Architecture
@@ -23,7 +23,7 @@
 Main menu, Kick Off mode, full match engine, AI (incl. crosses, box runs, headers), goalkeeper AI, match rules (ends swap at half-time, free-kick walls), statistics, player database browser, profile, settings, saves, match rewards.
 Ultimate Team: cards (bronze/silver/gold/rare), starter club, squad builder with 7 formations, subs, reserves, chemistry, team rating, packs with reveal and duplicates (incl. TOTW and Icon packs), quick sell, UT matches.
 Transfer market: search, position/rating/club/nation/price filters, buy, transfer-list with sale chances after matches, 5% tax, history. Special cards: weekly Team of the Week, 10 Icons.
-Tournaments: Champions Cup (groups + semis + final) and Knockout Cup, tables, results, rewards, trophy cabinet, saved progress. Penalty shootout (in tournaments and standalone).
+Tournaments: Champions Cup (groups + semis + final) and Knockout Cup, custom tournaments (pick the 7 opponents, optional name), tables, results, rewards, trophy cabinet, saved progress. Penalty shootout (in tournaments and standalone).
 
 Career Mode (manager): any club, league seasons with fixtures/table, board objectives and confidence, transfers, contracts, focused training and player development/ageing, team selection, promotion/relegation, history and titles. Federation Cup (8-club knockout between league matchdays).
 Training: 7 drills (shooting, dribbling, passing, crossing, defending, free kicks, penalties) played on the match engine, best scores, 1–3 stars, coins for new stars.

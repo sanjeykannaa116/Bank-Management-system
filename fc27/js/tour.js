@@ -24,10 +24,11 @@
   }
 
   /* ---------- tournament structure ---------- */
-  function create(user, fmt, difficulty, duration) {
-    const others = shuffle(DB.teams.map((t, i) => i).filter(i => i !== user)).slice(0, 7);
+  function create(user, fmt, difficulty, duration, picked, name) {
+    const pool = picked && picked.length === 7 ? picked.filter(i => i !== user && T(i)) : null;
+    const others = pool && pool.length === 7 ? pool.slice() : shuffle(DB.teams.map((t, i) => i).filter(i => i !== user)).slice(0, 7);
     const teams = shuffle([user].concat(others));
-    const t = { fmt, user, teams, groups: null, fixtures: [], round: 0, difficulty, duration, champion: null, created: Date.now(), stadium: Math.floor(Math.random() * D.STADIUMS.length) };
+    const t = { fmt, user, teams, groups: null, fixtures: [], round: 0, difficulty, duration, champion: null, name: (name || '').trim().slice(0, 30) || null, custom: !!(pool && pool.length === 7), created: Date.now(), stadium: Math.floor(Math.random() * D.STADIUMS.length) };
     if (fmt === 'groups') {
       t.groups = [teams.slice(0, 4), teams.slice(4, 8)];
       const md = [[0, 1, 2, 3], [0, 2, 1, 3], [0, 3, 1, 2]];
@@ -64,11 +65,11 @@
     const cur = roundFx(t, t.round); if (cur.some(f => f.hs == null)) return;
     const F = FORMATS[t.fmt], next = t.round + 1;
     if (next >= F.rounds.length) {
-      t.champion = cur[0].w;
+      t.champion = cur[0].w; const tn = t.name || F.name;
       if (t.champion === t.user) {
         const bonus = Math.round(REWARD.title * G.DIFF_MULT[t.difficulty]);
-        S.coins += bonus; S.trophies.unshift({ name: F.name, team: T(t.user).name, date: Date.now(), bonus });
-        G.toast(F.name + ' won! +' + bonus.toLocaleString() + ' coins');
+        S.coins += bonus; S.trophies.unshift({ name: tn, team: T(t.user).name, date: Date.now(), bonus });
+        G.toast(tn + ' won! +' + bonus.toLocaleString() + ' coins');
       }
       return;
     }
@@ -116,7 +117,7 @@
   }
 
   /* ---------- rendering ---------- */
-  let setup = { user: 0, fmt: 'groups' };
+  let setup = { user: 0, fmt: 'groups', pick: false, picked: [], name: '' };
   const crest = i => `<i class="crest-sm" style="background:linear-gradient(135deg,${T(i).color} 50%,${T(i).alt} 50%)"></i>`;
   const nm = (t, i) => `<span class="${i === t.user ? 'me' : ''}">${crest(i)}${esc(T(i).name)}</span>`;
   const score = f => f.hs == null ? '<b class="vs">vs</b>' : `<b>${f.hs} - ${f.as}</b>${f.ph != null ? `<small>(${f.ph}-${f.pa} p)</small>` : ''}`;
@@ -126,21 +127,36 @@
     const fmts = Object.keys(FORMATS).map(k => [k, FORMATS[k].name + ' – ' + FORMATS[k].desc]);
     $('#tr-body').innerHTML = `<div class="opts">
       <label>Your team<select id="tr-team"></select></label><label>Format<select id="tr-fmt"></select></label>
-      <label>Difficulty<select id="tr-diff"></select></label><label>Match length<select id="tr-dur"></select></label></div>
+      <label>Difficulty<select id="tr-diff"></select></label><label>Match length<select id="tr-dur"></select></label>
+      <label>Name (optional)<input id="tr-name" maxlength="30" placeholder="Custom tournament name"></label><label>Opponents<select id="tr-pick"></select></label></div>
+      <div id="tr-picker"></div>
       <button class="btn primary wide" id="tr-start">Start Tournament</button>
       <h3 class="sub">Trophy cabinet</h3><div class="history">${S.trophies.map(x => `<div class="h W"><em>🏆</em><span>${esc(x.name)} · ${esc(x.team)}</span><small>${new Date(x.date).toLocaleDateString()} · +${x.bonus.toLocaleString()}</small></div>`).join('') || '<p class="hint">No trophies yet.</p>'}</div>`;
     G.opt($('#tr-team'), DB.teams.map((t, i) => [i, `${t.name} (OVR ${t.ovr})`]), setup.user);
     G.opt($('#tr-fmt'), fmts, setup.fmt);
     G.opt($('#tr-diff'), G.DIFFS, S.settings.difficulty); G.opt($('#tr-dur'), G.DURS.map(d => [d, d + ' minutes']), S.settings.duration);
-    $('#tr-team').onchange = e => { setup.user = +e.target.value; };
+    G.opt($('#tr-pick'), [['0', 'Random 7 opponents'], ['1', 'Pick 7 opponents']], setup.pick ? '1' : '0');
+    $('#tr-name').value = setup.name; $('#tr-name').oninput = e => { setup.name = e.target.value; };
+    const picker = () => {
+      setup.picked = setup.picked.filter(i => i !== setup.user);
+      const el = $('#tr-picker'), n = setup.picked.length; $('#tr-start').disabled = setup.pick && n !== 7;
+      if (!setup.pick) return void (el.innerHTML = '');
+      el.innerHTML = `<p class="hint">Selected ${n} / 7 opponents</p><div class="tr-pick">${DB.teams.map((t, i) => i === setup.user ? '' :
+        `<label class="${setup.picked.includes(i) ? 'on' : ''}"><input type="checkbox" data-t="${i}"${setup.picked.includes(i) ? ' checked' : ''}${!setup.picked.includes(i) && n >= 7 ? ' disabled' : ''}>${crest(i)}${esc(t.name)} <small>${t.ovr}</small></label>`).join('')}</div>`;
+      el.querySelectorAll('input').forEach(c => c.onchange = () => { const i = +c.dataset.t; setup.picked = c.checked ? setup.picked.concat(i) : setup.picked.filter(x => x !== i); picker(); });
+    };
+    $('#tr-pick').onchange = e => { setup.pick = e.target.value === '1'; picker(); };
+    $('#tr-team').onchange = e => { setup.user = +e.target.value; picker(); };
     $('#tr-fmt').onchange = e => { setup.fmt = e.target.value; };
-    $('#tr-start').onclick = () => { S.tour = create(setup.user, setup.fmt, $('#tr-diff').value, +$('#tr-dur').value); save(); render(); };
+    $('#tr-start').onclick = () => { if (setup.pick && setup.picked.length !== 7) return G.toast('Pick exactly 7 opponents');
+      S.tour = create(setup.user, setup.fmt, $('#tr-diff').value, +$('#tr-dur').value, setup.pick ? setup.picked : null, setup.name); save(); render(); };
+    picker();
   }
 
   function render() {
     const t = S.tour; if (!t) return renderSetup();
     const F = FORMATS[t.fmt], f = userFx(t);
-    let head = `<div class="tr-head"><h3>${F.name}</h3><small>${crest(t.user)}${esc(T(t.user).name)} · ${t.champion != null ? 'Finished' : F.rounds[t.round]}</small></div>`;
+    let head = `<div class="tr-head"><h3>${esc(t.name || F.name)}${t.custom ? ' <small>(custom)</small>' : ''}</h3><small>${crest(t.user)}${esc(T(t.user).name)} · ${t.champion != null ? 'Finished' : F.rounds[t.round]}</small></div>`;
     if (t.champion != null) head += `<div class="tr-next champ"><b>🏆 Champions: ${esc(T(t.champion).name)}</b><p class="hint">${t.champion === t.user ? 'Your team won the trophy!' : 'Better luck next time.'}</p>
       <div class="row"><button class="btn primary" id="tr-new">New tournament</button></div></div>`;
     else if (f) head += `<div class="tr-next"><span class="hint">Next match · ${F.rounds[t.round]}${isKO(t, f.r) ? ' (draws go to penalties)' : ''}</span>${fxRow(t, f)}
