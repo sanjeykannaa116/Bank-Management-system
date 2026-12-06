@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 29 (completed) · **Next session:** 30
+**Branch:** `study` · **Current session:** 30 (completed) · **Next session:** 31
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -45,6 +45,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | Linux, Shell Scripting, Git lessons | ✅ `js/lessons-sh.js`; `lang: "sh"` makes `runCode` (9th arg / `data-sh`) call `runJS(shProgram(code))`: in-Worker mini bash (`__shEngine`) on an in-memory FS seeded with ~/logs/app.log, ~/logs/auth.log, ~/bank/accounts.csv: pwd/cd/ls (-a -l)/cat/echo/mkdir -p/touch/rm -r/cp/mv/chmod/grep (-i -v -c -n)/wc/head/tail/sort (-n -r -u)/uniq -c/cut -d -f/export/test [ ], pipes, < > >> 2>, variables, quoting, $(cmd), $((math)), globs, && ||, $?, for/while (1000-iteration guard)/if-elif-else. Mini git: init/add/status/commit -m/log [--oneline]/branch [-d]/checkout or switch [-b/-c]/merge (fast-forward only). Tests see `out`, `file(p)`, `isDir`, `mode`, `env`, `cwd`, `git`, `src`, `same` |
 | Jenkins, CI/CD, GitHub Actions lessons | ✅ `js/lessons-cicd.js`; `lang: "ci"` makes `runCode` call `runJS(ciProgram(code))`: in-Worker mini Jenkins (declarative subset: pipeline/agent/environment/stages/stage/when branch/steps sh·echo·error·archiveArtifacts·script/post always·success·failure; `sh` steps run line by line in the mini bash, non-zero exit fails the stage, later stages NOT_RUN) and mini GitHub Actions (YAML subset parser: maps, lists, `- key:` items, inline [a, b], `|`/`>` blocks, tab/indent errors; validator for on/jobs/runs-on/steps/needs; triggers with branch filters, needs topo order + skip, matrix cartesian product, `${{ secrets/matrix/github/env }}`, job/step `if:` ==/!=, env, fresh runner per job, actions/checkout + setup-node). Fake npm ci/test/run build and docker build/push. Tests call `jenkins(branch, {failTests})` / `gha(event, branch, secrets)` |
 | Docker + Kubernetes lessons | ✅ `js/lessons-docker.js`; `lang: "dk"` makes `runCode` call `runJS(dkProgram(code))`: in-Worker mini Docker (`__dkEngine`, reuses the YAML parser from `__ciEngine`): `build()` parses/lints a Dockerfile (unpinned tags, root user, shell-form CMD, ADD, apt lists, npm ci after COPY of src), layer cache keyed on instruction + copied file contents (`rebuild(changedFiles)`), size estimate per base image, multi-stage with `COPY --from`; `cli()` docker build/run (-d --name -p -e -v)/ps/logs/stop/rm/images/volume with port-conflict and MYSQL_ROOT_PASSWORD checks; `compose()` validator + depends_on start order; `kube(opts)` multi-doc Pod/Deployment/Service validation, selector/template label match, scheduler by cpu/memory requests on 2×1000m nodes (Pending when nothing fits), Service endpoints + targetPort warnings. Run auto-detects Dockerfile / docker CLI / compose / k8s |
+| Nginx lesson | ✅ `js/lessons-nginx.js`; `lang: "ngx"` makes `runCode` call `runJS(ngxProgram(code))`: in-Worker mini nginx (`__ngxEngine`): tokenizer + block parser, `nginx -t` errors (missing `;`, unbalanced braces, unknown directives, bad listen params, bad location modifier, unknown upstream host, ssl listen without certificate); request router `req(url, {scheme, host, port})`: server selection by port + server_name + default_server, location priority (= → longest prefix/^~ → regex ~/~* in order → prefix), root/index/try_files incl. `=404`, return (redirect Location / body) with $host/$request_uri/$uri/$scheme, add_header, proxy_pass with URI stripping, upstream round robin + weight, proxy_set_header. Run prints test result for 5 sample requests |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
 
@@ -54,7 +55,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete. Database Phase 2: MongoDB (2 chapters), Documents + Collections (2, shared lesson), Aggregation (2), MongoDB Atlas (3) — Database Phase 2 complete. Database Phase 3: Elasticsearch + Indexing (3 chapters, shared lesson), Searching (2), Kibana (1) — Database Phase 3 complete. DevOps Foundations: Linux (3 chapters), Shell Scripting (2), Git and GitHub (2) — DevOps Foundations complete. DevOps Automation: Jenkins (2 chapters), CI/CD (2), GitHub Actions (2) — DevOps Automation complete. DevOps Containers: Docker (5 chapters), Kubernetes (2) — Nginx pending.
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete. Database Phase 2: MongoDB (2 chapters), Documents + Collections (2, shared lesson), Aggregation (2), MongoDB Atlas (3) — Database Phase 2 complete. Database Phase 3: Elasticsearch + Indexing (3 chapters, shared lesson), Searching (2), Kibana (1) — Database Phase 3 complete. DevOps Foundations: Linux (3 chapters), Shell Scripting (2), Git and GitHub (2) — DevOps Foundations complete. DevOps Automation: Jenkins (2 chapters), CI/CD (2), GitHub Actions (2) — DevOps Automation complete. DevOps Containers: Docker (5 chapters), Kubernetes (2), Nginx (4) — DevOps Containers complete.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -89,11 +90,18 @@ Jenkins: Declarative pipeline (agent/stages/steps/archiveArtifacts), environment
 
 Docker: Dockerfile instructions, Layers/cache/image size, Multi-stage builds, docker run/ps/logs/volumes, docker compose.
 Kubernetes: Pods + Deployments (selector, requests), Services + scheduling.
+Nginx: Server blocks/root/index/try_files, Location matching priority, Reverse proxy + load balancing, HTTPS + redirect.
 
 ## Pending chapters
 React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); SQL extras (correlated subqueries/EXISTS, NOT NULL/UNIQUE column enforcement, procedure OUT params/IF); Mongo extras ($elemMatch, $addFields, ObjectId, compound-index explain); ES extras (match_phrase, fuzzy, highlight, date_histogram, BM25); Shell extras (functions, case, sed/awk/find, script args), Git extras (merge commits/conflicts, remotes, reset/revert); CI extras (Jenkins parallel/input/parameters, GHA caching/artifacts/reusable workflows/schedule); Docker extras (.dockerignore, HEALTHCHECK, networks), Kubernetes extras (ConfigMap/Secret env, probes, rolling updates, Ingress, HPA); then Nginx, Observability, Observability, Cloud tracks.
 
 ## Development history
+### Session 30 (2026-12-06)
+- Added `js/lessons-nginx.js` (134 lines): mini nginx engine + Nginx lesson (4 chapters with checked exercises, 6 MCQs, assignment). `js/app.js` +1 (ngx branch in `runCode`), `index.html` +1 (script tag).
+- Lines: 136 added, 0 modified (code). Total code lines now ~7,360 (excl. notes).
+- Tests: `node --check` on all JS files OK; Node harness: every exercise fails on its starter code and passes with a reference solution, every syntax example passes `nginx -t`; Playwright/Chromium at 1280px and 375px: lesson renders, Run shows `nginx -t` output, a correct answer shows "Correct! Exercise passed.", no horizontal scroll, 0 console errors.
+- Bugs fixed: starter config with a missing `;` after `listen 80` passed the config test (args swallowed) → listen parameters are now validated like real nginx.
+
 ### Session 1 (2026-12-03)
 - Built app shell: `index.html`, `css/styles.css`, `js/data.js`, `js/progress.js`, `js/app.js`.
 - Features: hash routing, sidebar for 16 modules, dashboard, 5 track roadmaps (57 topics), progress saved in localStorage, search, theme toggle, responsive layout.
@@ -287,7 +295,19 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; Node vm harness: all 7 exercises reject their starter and pass with a reference solution; every syntax example and both assignments run without engine errors. Headless Chromium from file:// at 1280px and 375px: docker-cache Check rejects starter / passes solution, docker-cli Run prints containers, k8s Run prints validation errors, Jenkins lesson still runs, no horizontal scroll, 0 console errors.
 - Bugs fixed (during development): node:20-slim size estimate made a correct cache solution exceed the size limit (adjusted to 200MB); Service task text said 3 endpoints while the test required 4.
 
-## Next session objectives (Session 30)
+## Next session objectives (Session 31)
+1. Kubernetes extras (1 chapter): ConfigMap/Secret → env/envFrom, readiness/liveness probes, rolling update simulation (maxSurge/maxUnavailable) in `__dkEngine.kube`.
+2. DevOps Observability kickoff: Monitoring + Prometheus lesson (`devops:monitoring`, `devops:prometheus`): metrics types, scrape config, a mini PromQL evaluator (rate, sum by, thresholds) on seeded bank API series; alert rule exercise.
+3. Optional: CI/Docker/Nginx Daily Challenge (needs `data-ci`/`data-dk`/`data-ngx` branch in Run/Submit); 2 Docker/K8s/Nginx interview Q&A.
+4. Known limitations: mini nginx has no rewrite, map, named locations (@), nested locations, alias, gzip/limit_req behaviour (parsed only), regex captures, health checks/max_fails or ip_hash/least_conn; `server_name` wildcards/regex not matched.
+Budget: 500 lines.
+
+## Previous objectives (Session 30)
+1. Nginx lesson with mini parser + router. ✅ (4 chapters, 6 MCQs, assignment)
+2. Kubernetes extras — not done (moved to Session 31).
+3. Optional challenge / interview Q&A — not done.
+
+## Previous-previous objectives (Session 30, original)
 1. Nginx lesson (`devops:nginx`): server blocks, location matching (prefix/exact/regex priority), proxy_pass to upstreams with load balancing, static files + try_files, TLS redirect — with an in-Worker mini nginx.conf parser + request router and checked exercises (`lang: "dk"` or a new `ngx`).
 2. Kubernetes extras: ConfigMap/Secret → env, readiness/liveness probes, rolling update simulation (maxUnavailable), 1 extra chapter.
 3. Optional: CI/Docker Daily Challenge (needs `data-ci`/`data-dk` branch in Run/Submit); 2 Docker/K8s interview Q&A.
