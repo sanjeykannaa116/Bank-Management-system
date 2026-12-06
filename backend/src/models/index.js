@@ -106,7 +106,7 @@ for (const op of ['updateOne', 'updateMany', 'findOneAndUpdate', 'replaceOne']) 
 // In-app notifications: content is immutable once created; only readAt may be set.
 const notificationSchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  type: { type: String, required: true, enum: ['SUSPICIOUS_LOGIN', 'MFA_RECOVERY_CODE_USED', 'MFA_RESET_APPROVED', 'MFA_ENABLED', 'MFA_DISABLED'] },
+  type: { type: String, required: true, enum: ['SUSPICIOUS_LOGIN', 'MFA_RECOVERY_CODE_USED', 'MFA_RESET_APPROVED', 'MFA_ENABLED', 'MFA_DISABLED', 'ACCOUNT_DEBITED', 'ACCOUNT_CREDITED'] },
   message: { type: String, required: true, maxlength: 300 },
   meta: Schema.Types.Mixed,
   readAt: { type: Date, default: null },

@@ -205,3 +205,20 @@ Rules: one cycle every 5 hours, at most **2,500** new meaningful source lines pe
 10. **Performance:** none (one extra boolean claim check).
 11. **Remaining issues:** restricted token stays restricted until expiry/refresh (by design); no email/SMS/Socket.IO delivery; no notification retention; seed race on concurrent runs; no integration tests; no KYC; no frontend.
 12. **Next priorities:** integration test suite once installs work; customer KYC profile; debit/credit transaction notifications; step-up for suspicious non-MFA logins; notification retention/TTL.
+
+---
+
+## Cycle 13 — 2026-12-06 06:20 IST
+
+1. **Existing condition:** Cycle 12 backend (TOTP MFA + recovery codes, maker-checker MFA reset, forced re-enrollment, login history + suspicious-login detection, in-app security notifications, double-entry ledger, reversals); 48 unit tests.
+2. **Problems identified:** **financial integrity / fraud visibility** — customers were never told when money left or entered their accounts (including staff cash postings and reversals), so unauthorised debits could go unnoticed.
+3. **Features implemented:** debit/credit alerts: `postingAlerts()` builds one `ACCOUNT_DEBITED`/`ACCOUNT_CREDITED` notification per customer-account posting (cash account skipped, account number masked, amount kept as a minor-unit string, formatted only for display); `applyPostings` returns account→owner map; alerts are inserted inside the same ledger transaction as the postings and audit log.
+4. **Files created:** `backend/test/cycle13.test.js`
+5. **Files modified:** `backend/src/services/notifications.js`, `backend/src/services/transactions.js`, `backend/src/models/index.js`, `README.md`, `DEVELOPMENT_LOG.md`
+6. **Meaningful new lines:** about 20 source + 35 test
+7. **Tests performed:** `npm test` (node:test); 2 new tests (alert building with an 18-digit BigInt amount, masking, cash skip, string meta; transactional wiring + model enum); `node --check` on all source files
+8. **Test results:** 50/50 passed. **Not run:** HTTP/MongoDB integration tests (transfer → alerts for both owners; rollback → no alerts) — npm packages still cannot be installed (no network; `node_modules` absent). DB behaviour is **not verified**.
+9. **Security:** customers are alerted to every movement on their accounts; no full account numbers in notification text; alerts cannot exist for transactions that did not commit.
+10. **Performance:** one extra bulk insert per transaction inside the existing session.
+11. **Remaining issues:** joint accounts would alert only the primary owner (joint holders not modelled); no email/SMS/Socket.IO delivery; no notification retention/TTL; seed race on concurrent runs; no integration tests; no KYC; no frontend.
+12. **Next priorities:** integration test suite once installs work; customer KYC profile; step-up for suspicious non-MFA logins; notification retention/TTL; account statements.

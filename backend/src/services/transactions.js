@@ -2,7 +2,8 @@
 
 const crypto = require('node:crypto');
 const mongoose = require('mongoose');
-const { Account, Transaction, AuditLog } = require('../models');
+const { Account, Transaction, AuditLog, Notification } = require('../models');
+const { postingAlerts } = require('./notifications');
 const { buildPostings, buildReversalPostings, assertBalanced, checkDebit, applyDailyDebit, istDay, canInitiate, CASH_ACCOUNT } = require('./ledger');
 const { AppError } = require('../utils/errors');
 
@@ -11,6 +12,7 @@ const isDuplicateKey = (e) => e && e.code === 11000;
 
 /** Applies postings to account balances inside a session. Reversals skip ownership/limit checks but not balance checks. */
 async function applyPostings(postings, user, session, { isReversal = false } = {}) {
+  const owners = new Map();
   for (const p of postings) {
     if (p.account === CASH_ACCOUNT) continue;
     const acct = await Account.findOne({ number: p.account }).session(session);
@@ -36,7 +38,9 @@ async function applyPostings(postings, user, session, { isReversal = false } = {
     const delta = p.side === 'CREDIT' ? p.amount : -p.amount;
     acct.balance = String(BigInt(acct.balance) + delta);
     await acct.save({ session });
+    owners.set(acct.number, acct.owner);
   }
+  return owners;
 }
 
 async function commit({ type, postings, user, idempotencyKey, ip, reverses = null, isReversal = false, meta, inTransaction }) {
@@ -46,7 +50,7 @@ async function commit({ type, postings, user, idempotencyKey, ip, reverses = nul
     await session.withTransaction(async () => {
       // Optional hook run inside the same transaction (e.g. claiming a maker-checker request).
       if (inTransaction) await inTransaction(session);
-      await applyPostings(postings, user, session, { isReversal });
+      const owners = await applyPostings(postings, user, session, { isReversal });
       [txn] = await Transaction.create([{
         reference: newReference(),
         type,
@@ -56,6 +60,8 @@ async function commit({ type, postings, user, idempotencyKey, ip, reverses = nul
         idempotencyKey,
         reverses,
       }], { session });
+      // Debit/credit alerts commit atomically with the postings: no alert for a rolled-back transaction.
+      await Notification.create(postingAlerts(postings, owners, { reference: txn.reference, txnType: type }), { session });
       await AuditLog.create([{ actor: user.id, action: `TXN_${type}`, target: txn.reference, ip, meta }], { session });
     });
     return txn;
