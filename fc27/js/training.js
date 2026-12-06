@@ -12,7 +12,7 @@
   function renderTraining() {
     const t = TS(), teams = DB.teams.map((x, i) => `<option value="${i}"${i === t.team ? ' selected' : ''}>${esc(x.name)} (${x.ovr})</option>`).join('');
     const res = lastResult ? `<div class="tr-next"><b>${esc(lastResult.name)} – ${lastResult.score} ${esc(lastResult.unit)}</b><span class="tn-stars">${starStr(lastResult.stars)}</span>
-      <small>${lastResult.best ? 'New personal best! ' : ''}${lastResult.coins ? '+' + lastResult.coins + ' coins for new stars' : 'Best: ' + lastResult.prev}</small>
+      <small>${lastResult.best ? 'New personal best! ' : ''}${lastResult.coins ? '+' + lastResult.coins + ' coins for new stars' : 'Best: ' + lastResult.prev}${lastResult.pxp ? ' · Player Career +' + lastResult.pxp + ' XP' : ''}</small>
       <div class="row"><button class="btn primary sm" data-drill="${lastResult.type}">Try again</button></div></div>` : '';
     $('#tn-body').innerHTML = `<div class="tr-head"><h3>Training Ground</h3><small>Drills run on the real match engine. Earn up to 3 stars per drill (${STAR_COINS} coins per new star).</small></div>${res}
       <div class="opts"><label>Your team<select id="tn-team">${teams}</select></label><label>Opposition level<select id="tn-diff"></select></label></div>
@@ -37,7 +37,8 @@
     t.runs++; if (prev == null || drill.score > prev) t.best[k] = drill.score; if (stars > prevStars) t.stars[k] = stars;
     S.coins += coins; save();
     P.event('drill', { type: k, stars, score: drill.score });
-    lastResult = { type: k, name: d.name, unit: d.unit, score: drill.score, stars, coins, best: prev != null && drill.score > prev, prev: prev == null ? drill.score : prev };
+    const pxp = window.FCPlayer ? FCPlayer.drillXp(stars) : 0; if (pxp) save();
+    lastResult = { type: k, name: d.name, unit: d.unit, score: drill.score, stars, coins, best: prev != null && drill.score > prev, prev: prev == null ? drill.score : prev, pxp };
     G.go('training');
   }
 

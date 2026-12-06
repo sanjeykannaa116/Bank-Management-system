@@ -1,6 +1,6 @@
 # Project Status
 
-**Phase:** Core gameplay, Ultimate Team, careers, tournaments, training drills, objectives and achievements done. AI crosses and headers, human pass assist/header steering, crossing drill and custom tournaments added. Last session: 10 (2026-12-06).
+**Phase:** Core gameplay, Ultimate Team, careers, tournaments, training drills, objectives and achievements done. AI crosses and headers, human pass assist/header steering, crossing drill and custom tournaments added; Player Career has playable cup ties, sub appearances, contract talks and drill XP. Last session: 11 (2026-12-06).
 **Run:** open `fc27/index.html` in a browser. No server or build needed.
 
 ## Architecture
@@ -28,10 +28,10 @@ Tournaments: Champions Cup (groups + semis + final) and Knockout Cup, custom tou
 Career Mode (manager): any club, league seasons with fixtures/table, board objectives and confidence, transfers, contracts, focused training and player development/ageing, team selection, promotion/relegation, history and titles. Federation Cup (8-club knockout between league matchdays).
 Training: 7 drills (shooting, dribbling, passing, crossing, defending, free kicks, penalties) played on the match engine, best scores, 1–3 stars, coins for new stars.
 Objectives: 3 daily + 3 weekly objectives (rotating by date), claimable coin rewards, daily login reward with 7-day streak, 14 achievements with coin rewards.
-Player Career: create a player, win selection, control only him in matches (engine `lockIdx`), match ratings, form, drills, growth, season history, transfer offers.
+Player Career: create a player, win selection, control only him in matches (engine `lockIdx`), playable Federation Cup ties, substitute appearances (simulated), contract talks, match ratings, form, weekly drills plus Training Ground drill XP, growth, season history, transfer offers.
 
 ## Partially implemented
-- Career: transfers always open, no CPU-to-CPU transfers. Player Career: cup ties simulated, no substitute appearances or contract talks.
+- Career: transfers always open, no CPU-to-CPU transfers. Player Career: substitute appearances are simulated only (cannot play a match from the bench).
 - Club management / player profile: read-only database browser only.
 - Economy: coins from matches, packs, quick sell, transfer market, drills, objectives, login and achievements.
 - Goalkeeper practice: no human-controlled keeper (keepers are AI in all modes).

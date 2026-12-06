@@ -262,3 +262,25 @@ Updated by fast-forward from `fc27-december-2026` after all tests passed.
 
 ### fc27-main
 Updated by fast-forward from `fc27-december-2026` after all tests passed.
+
+## Session 11 — 2026-12-06 (branch `fc27-december-2026`)
+- **Start / end:** 2026-12-06, single scheduled working session (no six-hour runtime claimed).
+- **New / replaced source-code lines:** 53 / 3,000 (git diff --numstat added lines: pcareer.js 50 (19 replaced), training.js 3 (2 replaced)).
+
+### Implemented
+- **Playable cup ties in Player Career:** when a Federation Cup tie is due, the hub shows "Federation Cup tie" and *Play match* starts the cup match on the engine (locked control); the result goes through `cupRound` (penalties if drawn). Simulating also resolves the cup tie. Cup appearances are tracked.
+- **Substitute appearances:** when not in the XI, simulating gives a 45% chance to come off the bench (reduced goal/assist chances, small rating penalty, news line). Hub shows sub and unused counts.
+- **Contract talks:** new players sign 3-year contracts (old saves with the 99-year placeholder are converted to 3). With one year left the club opens talks: *Sign* or *Ask for more* once (success chance from average rating, +20% wage). An expired contract auto-renews. Accepting a transfer gives a fresh 3-year deal.
+- **Drill XP:** Training Ground drills give the Player Career player stars × 10 XP once per matchday (shown on the drill result and Attributes tab, with a "Go to Training Ground" button).
+
+### Testing performed
+- Headless Node: 6 engine matches (120 s halves, three difficulties, incl. `lockIdx`): all reached full time, no NaN, avg 1.5 goals.
+- Playwright in /usr/bin/google-chrome: all 11 menu tiles open their screens; Player Career created through the UI; 120 simulated matchdays (16 seasons) with cup ties, contract talks (ask-more + sign → 3 years), transfer offers, no exceptions; bench player (40 OVR) got 4 sub appearances in 6 bench matchdays; drill XP granted once per matchday (20 then 0); a full 4-minute Player Career **cup tie** played on the engine through half-time to the post-match screen (251 s), result recorded via the cup (knocked out 0-1, cup apps 1); save identical across reload; Attributes → Training Ground button works; 390 px mobile career screen without horizontal overflow. Zero console errors. Hub stat bug found in testing (unused count subtracted subs twice) and fixed.
+
+### Next session priorities
+1. Goalkeeper practice with a controllable keeper.
+2. Smarter off-ball support runs / overlapping full-backs.
+3. In-page price picker for transfer listing; Player Career: playing a match as a substitute (from the bench at ~60').
+
+### fc27-main
+Updated by fast-forward from `fc27-december-2026` after all tests passed.
