@@ -1,6 +1,6 @@
 # Full-Stack Developer Academy — Project Progress
 
-**Branch:** `study` · **Current session:** 27 (completed) · **Next session:** 28
+**Branch:** `study` · **Current session:** 28 (completed) · **Next session:** 29
 
 ## How to run
 Open `academy/index.html` in a browser. No build step, no dependencies.
@@ -43,6 +43,7 @@ Open `academy/index.html` in a browser. No build step, no dependencies.
 | MongoDB Atlas lesson | ✅ `js/lessons-atlas.js` (`lang: "mongo"`): appends `ATLAS_PRELUDE` to `MONGO_PRELUDE`: `process.env` (DB_USER/DB_PASS/DB_HOST), `require("mongodb")` → `__MongoClient` stand-in (validates SRV/standard URIs, unescaped @/# → MongoParseError, connect() required → MongoNotConnectedError, async methods, cursor wrapper with async toArray, close). Engine gains per-collection indexes: `createIndex` (name `field_1`, `{unique}` enforced on build + insert with E11000), `getIndexes`, `dropIndex`, `find(q).explain()` (COLLSCAN vs FETCH/IXSCAN on leftmost key, executionStats). Async exercise tests use `wait(ms).then(...)`. Mongo Daily Challenge (`data-mongo`, `runCode` 7th arg) |
 | Elasticsearch lessons | ✅ `js/lessons-es.js`; `lang: "es"` makes `runCode` (8th arg / `data-es`) prepend `ES_PRELUDE`: in-Worker mini Elasticsearch (`__esEngine`, JS-client-style sync API `es.indices.create/exists/delete/getMapping`, `es.index/get/count/search/analyze`): text vs keyword/double/date mappings + dynamic mapping, lowercase alnum analyzer, inverted index, match (or/and, TF-IDF score), term/terms, range, bool must/filter/should/must_not, match_all, sort, from/size, aggs terms/avg/sum/min/max. Seeded `transactions` index (8 docs), helpers `ids(r)`, `same`, `src`. Elasticsearch + Indexing share one lesson; Searching; Kibana (KQL → bool query). ES Daily Challenge |
 | Linux, Shell Scripting, Git lessons | ✅ `js/lessons-sh.js`; `lang: "sh"` makes `runCode` (9th arg / `data-sh`) call `runJS(shProgram(code))`: in-Worker mini bash (`__shEngine`) on an in-memory FS seeded with ~/logs/app.log, ~/logs/auth.log, ~/bank/accounts.csv: pwd/cd/ls (-a -l)/cat/echo/mkdir -p/touch/rm -r/cp/mv/chmod/grep (-i -v -c -n)/wc/head/tail/sort (-n -r -u)/uniq -c/cut -d -f/export/test [ ], pipes, < > >> 2>, variables, quoting, $(cmd), $((math)), globs, && ||, $?, for/while (1000-iteration guard)/if-elif-else. Mini git: init/add/status/commit -m/log [--oneline]/branch [-d]/checkout or switch [-b/-c]/merge (fast-forward only). Tests see `out`, `file(p)`, `isDir`, `mode`, `env`, `cwd`, `git`, `src`, `same` |
+| Jenkins, CI/CD, GitHub Actions lessons | ✅ `js/lessons-cicd.js`; `lang: "ci"` makes `runCode` call `runJS(ciProgram(code))`: in-Worker mini Jenkins (declarative subset: pipeline/agent/environment/stages/stage/when branch/steps sh·echo·error·archiveArtifacts·script/post always·success·failure; `sh` steps run line by line in the mini bash, non-zero exit fails the stage, later stages NOT_RUN) and mini GitHub Actions (YAML subset parser: maps, lists, `- key:` items, inline [a, b], `|`/`>` blocks, tab/indent errors; validator for on/jobs/runs-on/steps/needs; triggers with branch filters, needs topo order + skip, matrix cartesian product, `${{ secrets/matrix/github/env }}`, job/step `if:` ==/!=, env, fresh runner per job, actions/checkout + setup-node). Fake npm ci/test/run build and docker build/push. Tests call `jenkins(branch, {failTests})` / `gha(event, branch, secrets)` |
 | DSA Practice | ✅ 8 banking array/string/hash-map problems with hints, Worker-checked, solved count (`js/dsa.js`) |
 | Projects, Calendar, Certifications | ⏳ Placeholder |
 
@@ -52,7 +53,7 @@ Also done: dark/light mode, search across topics and modules, responsive layout 
 HTML5, CSS3, JavaScript, DOM Manipulation and Responsive Design content are built and tested (HTML5 9 chapters, CSS3 9, JavaScript 12, DOM 8, Responsive 6; every chapter has a checked exercise; 5–8 MCQs each; 1 assignment each). CSS exercises are checked with computed styles in a hidden same-origin iframe (scripts disabled). In the app a topic auto-completes only when all its exercises pass and the quiz score is ≥80%.
 
 ## Current learning phase
-Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete. Database Phase 2: MongoDB (2 chapters), Documents + Collections (2, shared lesson), Aggregation (2), MongoDB Atlas (3) — Database Phase 2 complete. Database Phase 3: Elasticsearch + Indexing (3 chapters, shared lesson), Searching (2), Kibana (1) — Database Phase 3 complete. DevOps Foundations: Linux (3 chapters), Shell Scripting (2), Git and GitHub (2) — DevOps Foundations complete.
+Frontend Phase 1 complete (HTML5, CSS3, JavaScript, DOM, Responsive Design). Phase 2 complete: jQuery (5 chapters), Bootstrap (4), React (8). Phase 3: TypeScript (10 chapters), Tailwind CSS (5), Angular concepts (5). Backend Phase 1: Node.js (4 chapters), Express.js (4), REST APIs (3), Authentication (3) — Backend Phase 1 complete. Database Phase 1: SQL (3 chapters), MySQL (2), Joins (4), Indexes (2), Stored Procedures + transactions (3), Database Design (2) — Database Phase 1 complete. Database Phase 2: MongoDB (2 chapters), Documents + Collections (2, shared lesson), Aggregation (2), MongoDB Atlas (3) — Database Phase 2 complete. Database Phase 3: Elasticsearch + Indexing (3 chapters, shared lesson), Searching (2), Kibana (1) — Database Phase 3 complete. DevOps Foundations: Linux (3 chapters), Shell Scripting (2), Git and GitHub (2) — DevOps Foundations complete. DevOps Automation: Jenkins (2 chapters), CI/CD (2), GitHub Actions (2) — DevOps Automation complete.
 
 ## Completed chapters
 HTML5: Document structure, Headings/paragraphs/text, Links, Images, Forms, Semantic tags, Tables, Audio and video, Accessibility.
@@ -83,9 +84,10 @@ Elasticsearch/Indexing: Indices/documents/mappings, Analyzers + inverted index (
 Searching: Range filters + sort + from/size pagination, terms + sum/avg aggregations.
 Kibana: Discover + KQL translated to a bool query (filter/range/must_not).
 DevOps: Linux — Filesystem navigation/files, Reading files + grep, Pipes (sort/uniq/cut). Shell Scripting — Variables/quoting/substitution, Conditions and loops. Git and GitHub — init/add/commit/status/log, Branches/checkout/merging.
+Jenkins: Declarative pipeline (agent/stages/steps/archiveArtifacts), environment + when + post. CI/CD: Build once/test/package fail-fast (guard exit 1, image tag = build number), Staging → production promotion on main. GitHub Actions: Workflow file (on with branch filters, jobs, checkout/setup-node, run |), Matrix + needs + secrets + if.
 
 ## Pending chapters
-React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); SQL extras (correlated subqueries/EXISTS, NOT NULL/UNIQUE column enforcement, procedure OUT params/IF); Mongo extras ($elemMatch, $addFields, ObjectId, compound-index explain); ES extras (match_phrase, fuzzy, highlight, date_histogram, BM25); Shell extras (functions, case, sed/awk/find, script args), Git extras (merge commits/conflicts, remotes, reset/revert); then DevOps Automation/Containers/Monitoring, Cloud tracks.
+React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS with React, enums/type guards), React useMemo/useCallback, TS `satisfies`/exhaustiveness; Auth extras (refresh tokens, cookie sessions); SQL extras (correlated subqueries/EXISTS, NOT NULL/UNIQUE column enforcement, procedure OUT params/IF); Mongo extras ($elemMatch, $addFields, ObjectId, compound-index explain); ES extras (match_phrase, fuzzy, highlight, date_histogram, BM25); Shell extras (functions, case, sed/awk/find, script args), Git extras (merge commits/conflicts, remotes, reset/revert); CI extras (Jenkins parallel/input/parameters, GHA caching/artifacts/reusable workflows/schedule); then DevOps Containers (Docker, Kubernetes, Nginx), Observability, Cloud tracks.
 
 ## Development history
 ### Session 1 (2026-12-03)
@@ -267,7 +269,26 @@ React extras (custom hooks, useReducer, JSX compiler), TypeScript extras (TS wit
 - Tests: `node --check` on all JS; Node vm harness: all 7 exercises reject their starter and pass with a reference solution, every syntax example and assignment snippet runs without shell errors, error paths (unknown command, missing file + $?, unterminated if) give bash-style messages; headless Chromium from file:// at 1280px and 375px: Shell vars exercise passes via Check, loops starter fails, Linux pipeline Run prints uniq -c output and Check passes, DevOps page lists the 3 lessons, existing ES chapter still checks, no horizontal scroll (scrollWidth = viewport), 0 console errors.
 - Bugs fixed (during development): head/tail -n flag rejected by the option parser; unterminated if reported "missing elif" instead of "fi".
 
-## Next session objectives (Session 28)
+### Session 28 (2026-12-06)
+- New `js/lessons-cicd.js`: mini Jenkins + mini GitHub Actions runner on top of the mini bash; lessons Jenkins (2 chapters), CI/CD (2), GitHub Actions (2), each with explanation, runnable syntax, real-world example, checked exercise; 5 MCQs each; 3 assignments.
+- `js/app.js`: `runCode` `ci` branch (1 added). `index.html`: script tag (1 added).
+- Code lines: 209 added, 0 modified (`git diff --numstat`; new file 207).
+- Tests: `node --check` on all JS; Node vm harness: all 6 exercises reject their starter and pass with a reference solution, every syntax example and assignment runs without engine errors; headless Chromium from file:// at 1280px and 375px: Check rejects starter / passes solution for jenkins-basics, gha-matrix-deploy, cicd-promote; Run prints the pipeline log; Linux lesson still checks; DevOps page lists 6 lessons; no horizontal scroll; 0 console errors.
+- Bugs fixed (during development): unescaped `${BUILD_NUMBER}` inside a template literal crashed the file; `environment { K = 'v' }` lost its value ('=' token dropped); docker tag didn't expand $VARS; CI/CD fragment syntax example detected as YAML (wrapped in pipeline { }).
+
+## Next session objectives (Session 29)
+1. DevOps Containers: Docker lesson (`devops:docker`): Dockerfile (FROM/WORKDIR/COPY/RUN/ENV/EXPOSE/CMD), layers + cache, build/run/ps/logs, volumes, docker compose — with an in-Worker mini Dockerfile builder/linter (layer list, cache hits, image size estimate) and checked exercises.
+2. Kubernetes lesson (`devops:kubernetes`): Pod/Deployment/Service YAML (reuse the YAML parser from lessons-cicd.js), replicas, labels/selectors, a validator + mini scheduler exercise.
+3. Optional: Shell or CI Daily Challenge (`lang: "ci"` needs a `data-ci` branch in Run/Submit); 2 CI/CD interview Q&A.
+4. Known limitations: loop guard covers simple for/while/do loops only; challenge timer starts at page render; vendor strings load on every page; mini Jenkins has no parallel/input/parameters/agent labels/credentials; mini GHA YAML has no anchors, flow maps or multi-doc, `if:` only supports ==/!= on simple values, no cache/artifacts/services.
+Budget: 500 lines.
+
+## Previous objectives (Session 28)
+1. Jenkins + CI/CD lessons with mini pipeline runner. ✅ (2 + 2 chapters)
+2. GitHub Actions lesson with YAML parser + validator. ✅ (2 chapters, also runs the workflow)
+3. Optional Shell challenge / interview Q&A / sed-awk — not done.
+
+## Previous-previous objectives (Session 28, original)
 1. DevOps Automation: Jenkins + CI/CD lessons (`devops:jenkins`, `devops:ci-cd`): stages, agents, declarative Jenkinsfile syntax, with an in-Worker mini pipeline runner that runs stage steps through the mini bash and fails on non-zero exit; checked exercises.
 2. GitHub Actions lesson (`devops:github-actions`): workflow YAML (on, jobs, steps, uses/run, matrix, secrets) with a small YAML-subset parser + validator exercise.
 3. Optional: Shell Daily Challenge (`lang: "sh"` in challenges.js; needs a `data-sh` branch in Run/Submit); 2 Linux/Git interview Q&A; sed/awk/find in the mini bash.
